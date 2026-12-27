@@ -1,0 +1,1 @@
+{ "name": "burrow", "private": true, "type": "module", "scripts": { "test": "node --test", "bots": "node sim/bots.mjs", "build": "node tools/bundle.mjs", "dev": "node tools/serve.mjs" } }
