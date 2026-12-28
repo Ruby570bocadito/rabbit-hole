@@ -1,0 +1,30 @@
+// Waiting, with the right to be impatient. A tap never skips the story: it
+// only hurries the line on screen.
+
+export class Pace {
+  constructor(stage, world) {
+    this.world = world;
+    this.stop = new AbortController();
+    this.hurry = () => {};
+    const on = (target, type, fn) => target.addEventListener(type, fn, { signal: this.stop.signal });
+    const faster = () => { if (world.poked) return; this.hurry(); world.speed = 2.6; };
+    const calm = () => { world.speed = 1; };
+    on(stage, 'pointerdown', faster);
+    on(stage, 'pointerup', calm);
+    on(stage, 'pointercancel', calm);
+    on(window, 'keydown', (e) => { if ([' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) { world.poked = false; faster(); setTimeout(calm, 500); } });
+  }
+
+  wait(ms) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, ms);
+      this.hurry = () => { clearTimeout(timer); resolve(); };
+    });
+  }
+
+  // From here on, everything waits for a button.
+  end() {
+    this.stop.abort();
+    this.world.speed = 1;
+  }
+}

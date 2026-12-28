@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The picture that stands for the project</title>
+<!-- For the README, the gallery and links: #w=1600&h=800 · #w=1500&h=1000 · #w=1200&h=630 · words=0 without the sentence -->
+<link rel="stylesheet" href="../src/style.css">
+<style>html, body { height: auto; overflow: visible; background: #333; display: block; } canvas { display: block; }</style>
+<script type="module">
+  import { CAVES, cave, shape4 } from '../src/cave.js';
+  import { C, at, fill, line, page } from '../src/ink.js';
+  import { Mole } from '../src/mole.js';
+  import { POSTS, misleads } from '../src/posts.js';
+  import { Rabbit } from '../src/rabbit.js';
+  import { Soil } from '../src/soil.js';
+  import { TITLE } from '../src/title.js';
+  import { picture } from '../src/videos.js';
+
+  const o = new URLSearchParams(location.hash.slice(1));
+  const [W, H] = [Number(o.get('w') ?? 1600), Number(o.get('h') ?? 800)];
+  await Promise.all(['800 20px Album', '700 20px Page'].map((f) => document.fonts.load(f)));
+  const c = page(W, H);
+  document.body.append(c);
+  const ctx = c.getContext('2d');
+
+  // 2000 units across, whatever the size. The mole is under the rabbit, at the right
+  const z = W / 2000;
+  const sky = Math.min(400, (H / z) * 0.4);
+  const view = { z, left: -1000, right: 1000, top: -sky, bottom: H / z - sky };
+  const den = { x: 440, y: Math.min(560, view.bottom * 0.5 + 118), r: 250 };
+  const rooms = [ // where, from the mole; how wide; which video
+    [-318, -218, 82, 'food-9'], [-480, 6, 98, 'gym-26'], [-352, 226, 84, 'mind-24'],
+    [322, -212, 90, 'gym-27'], [458, 16, 80, 'gym-4'], [352, 232, 92, 'food-24'],
+    [-560, 330, 78, 'skin-1'], [180, 392, 84, 'mind-26'], [-150, 400, 90, 'gym-21'],
+  ].map(([x, y, r, id]) => { const post = POSTS.find((p) => p.id === id); return { x: den.x + x, y: den.y + y, r, post, lies: misleads(post) }; }).filter((p, i) => i < 6 || p.y + p.r < view.bottom + 60);
+  const free = (x, y, r) => Math.hypot(x - den.x, y - den.y) > den.r + r + 40 && rooms.every((p) => Math.hypot(p.x - x, p.y - y) > p.r + r + 30) && !(x < -60 && y > 40 && y < 470);
+  const soil = new Soil({ bottom: 1000, busy: (...one) => !free(...one) });
+
+  ctx.setTransform(z, 0, 0, z, 1000 * z, sky * z);
+  soil.sky(ctx, view, 0, { sun: [view.right - 170, view.top + 130] });
+  soil.ground(ctx, view, 0, null);
+  soil.grass(ctx, view, 0);
+  // The tunnel goes from one to the next and ends where the mole is
+  const [a, b, d, e, f, g, ...more] = rooms;
+  const bend = (p, q, out) => `Q${(p.x + q.x) / 2 + out} ${(p.y + q.y) / 2} ${q.x} ${q.y}`;
+  const way = `M${den.x} ${den.y - 200}${bend(den, a, -40)}${bend(a, b, -50)}${bend(b, d, -50)}${bend(d, den, 0)}M${den.x} ${den.y - 150}${bend(den, e, 40)}${bend(e, f, 50)}${bend(f, g, 50)}${bend(g, den, 0)}${more.map((p, i) => `M${[d, g, d][i].x} ${[d, g, d][i].y}${bend([d, g, d][i], p, 0)}`).join('')}`;
+  line(ctx, C.tunnelDark, 74, way);
+  line(ctx, C.tunnel, 56, way);
+  at(ctx, den.x, den.y, 0, den.r / 100, den.r / 100, () => { fill(ctx, C.tunnelDark, CAVES[5].halo); fill(ctx, C.tunnel, CAVES[5].room); });
+  for (const [i, p] of rooms.entries()) { const film = await picture(p.post); at(ctx, p.x, p.y, 0, p.r / 100, p.r / 100, () => cave(ctx, { shape: shape4(i, p.post), lies: p.lies }, film)); }
+
+  const mole = new Mole();
+  mole.settle();
+  at(ctx, den.x, den.y + 156, 0, 1.46, 1.46, () => { mole.body(ctx); mole.hands(ctx); });
+  const rabbit = new Rabbit();
+  rabbit.settle();
+  at(ctx, den.x - 10, 6, 0, 1.3, 1.3, () => rabbit.draw(ctx, { phone: true, turn: 1 }));
+  soil.blade(ctx, view);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const img = new Image();
+  const wide = 560 * z;
+  img.src = `data:image/svg+xml,${encodeURIComponent(TITLE.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${wide * 0.7}" `))}`;
+  await img.decode();
+  ctx.drawImage(img, 80 * z, (sky - 384) * z);
+  if (o.get('words') !== '0') {
+    ctx.fillStyle = C.cream;
+    ctx.font = `800 ${62 * z}px Album`;
+    for (const [i, text] of ["You didn't fall", 'down the rabbit hole.', 'It was dug for you.'].entries()) ctx.fillText(text, 84 * z, (sky + 160 + i * 68 + (i > 1 ? 26 : 0)) * z);
+  }
+  document.body.dataset.ready = 1;
+</script>

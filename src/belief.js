@@ -1,6 +1,10 @@
 // A small Bayesian linear model that learns one thing: how many seconds
 // this person will stay on a post. It starts knowing nothing about them and
 // is updated after every swipe, inside the browser.
+//
+// Its memory fades: each new post makes every older stop count 3% less.
+// Without that, the feed would never let go of an old taste. The number comes
+// from repeating a published audit of TikTok inside this feed (sim/audit.mjs).
 
 export function seededRandom(seed) {
   let a = seed >>> 0;
@@ -25,27 +29,55 @@ export const dot = (a, b) => {
   return sum;
 };
 
+// Inverse of a small symmetric positive definite matrix.
+function invert(matrix) {
+  const n = matrix.length;
+  const rows = matrix.map((row, i) => [...row, ...row.map((_, j) => Number(i === j))]);
+  for (let i = 0; i < n; i++) {
+    const pivot = rows[i][i];
+    for (let j = i; j < 2 * n; j++) rows[i][j] /= pivot;
+    for (let r = 0; r < n; r++) {
+      const factor = rows[r][i];
+      if (r === i || factor === 0) continue;
+      for (let j = i; j < 2 * n; j++) rows[r][j] -= factor * rows[i][j];
+    }
+  }
+  return rows.map((row) => Float64Array.from(row.slice(n)));
+}
+
+// Cholesky: the triangular L with L times its own transpose equal to the matrix.
+function lowerRoot(matrix) {
+  const L = matrix.map(() => new Float64Array(matrix.length));
+  for (let i = 0; i < matrix.length; i++) {
+    for (let j = 0; j <= i; j++) {
+      let sum = matrix[i][j];
+      for (let k = 0; k < j; k++) sum -= L[i][k] * L[j][k];
+      L[i][j] = i === j ? Math.sqrt(Math.max(sum, 1e-9)) : sum / L[j][j];
+    }
+  }
+  return L;
+}
+
 export class Belief {
-  constructor({ size, baseSeconds = 3, baseSpread = 1.5, spread = 1.2, noise = 1.5 }) {
+  constructor({ size, baseSeconds = 3, baseSpread = 1.5, spread = 1.2, noise = 1.5, memory = 0.97 }) {
     this.size = size;
     this.noise = noise;
-    this.prior = new Float64Array(size);
-    this.prior[0] = baseSeconds;
-    this.mean = Float64Array.from(this.prior);
-    this.cov = Array.from({ length: size }, (_, i) => {
-      const row = new Float64Array(size);
-      row[i] = (i === 0 ? baseSpread : spread) ** 2;
-      return row;
-    });
+    this.memory = memory;
+    this.prior = Float64Array.from({ length: size }, (_, i) => (i === 0 ? baseSeconds : 0));
+    this.trust = Float64Array.from({ length: size }, (_, i) => 1 / (i === 0 ? baseSpread : spread) ** 2);
+    // What the stops have said so far. Recent ones are louder.
+    this.evidence = Array.from({ length: size }, () => new Float64Array(size));
+    this.pull = new Float64Array(size);
+    this.#settle();
   }
 
   clone() {
-    const copy = Object.create(Belief.prototype);
-    copy.size = this.size;
-    copy.noise = this.noise;
+    const copy = new Belief({ size: this.size, noise: this.noise, memory: this.memory });
     copy.prior = this.prior;
-    copy.mean = Float64Array.from(this.mean);
-    copy.cov = this.cov.map((row) => Float64Array.from(row));
+    copy.trust = this.trust;
+    copy.evidence = this.evidence.map((row) => Float64Array.from(row));
+    copy.pull = Float64Array.from(this.pull);
+    copy.#settle();
     return copy;
   }
 
@@ -54,15 +86,23 @@ export class Belief {
   }
 
   // One observation: this person stayed `seconds` on the post described by x.
-  learn(x, seconds) {
-    const { cov, mean, size, noise } = this;
-    const gain = cov.map((row) => dot(row, x));
-    const variance = noise ** 2 + dot(gain, x);
-    const surprise = seconds - dot(mean, x);
-    for (let i = 0; i < size; i++) mean[i] += (gain[i] * surprise) / variance;
+  // `weight` is how many ordinary stops it counts as.
+  learn(x, seconds, weight = 1) {
+    const { evidence, pull, size, memory } = this;
+    const strength = weight / this.noise ** 2;
+    const surprise = strength * (seconds - dot(this.prior, x));
     for (let i = 0; i < size; i++) {
-      for (let j = 0; j < size; j++) cov[i][j] -= (gain[i] * gain[j]) / variance;
+      pull[i] = memory * pull[i] + surprise * x[i];
+      for (let j = 0; j < size; j++) evidence[i][j] = memory * evidence[i][j] + strength * x[i] * x[j];
     }
+    this.#settle();
+  }
+
+  // Joins what was assumed at the start with what the stops have said.
+  #settle() {
+    this.cov = invert(this.evidence.map((row, i) => row.map((v, j) => v + (i === j ? this.trust[i] : 0))));
+    this.mean = this.prior.map((m, i) => m + dot(this.cov[i], this.pull));
+    this.lower = null;
   }
 
   // One plausible version of the person, drawn from what is known so far.
@@ -70,15 +110,8 @@ export class Belief {
   // More evidence gives similar draws, so the feed insists.
   // `curiosity` scales how far a draw may stray from the best guess.
   sample(random, curiosity = 1) {
-    const { cov, mean, size } = this;
-    const L = cov.map(() => new Float64Array(size));
-    for (let i = 0; i < size; i++) {
-      for (let j = 0; j <= i; j++) {
-        let sum = cov[i][j];
-        for (let k = 0; k < j; k++) sum -= L[i][k] * L[j][k];
-        L[i][j] = i === j ? Math.sqrt(Math.max(sum, 1e-9)) : sum / L[j][j];
-      }
-    }
+    const { mean, size } = this;
+    const L = (this.lower ??= lowerRoot(this.cov)); // the same until it learns again
     const z = Array.from({ length: size }, () => gaussian(random));
     return mean.map((m, i) => {
       let stray = 0;
@@ -87,10 +120,10 @@ export class Belief {
     });
   }
 
-  // How much one past stop moved each weight. Adding this up over every stop
-  // gives exactly mean - prior, so the explanation is the model, not a story.
-  influence(x, seconds) {
-    const surprise = (seconds - dot(this.prior, x)) / this.noise ** 2;
+  // How much one past stop moved each weight, `age` posts later. Adding this up
+  // over every stop gives exactly mean - prior: the explanation is the model.
+  influence(x, seconds, { age = 0, weight = 1 } = {}) {
+    const surprise = (weight * this.memory ** age * (seconds - dot(this.prior, x))) / this.noise ** 2;
     return this.cov.map((row) => dot(row, x) * surprise);
   }
 }

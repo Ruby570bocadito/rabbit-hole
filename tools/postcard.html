@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The picture people can keep, for looking at it: tools/postcard.html#seed=21&like=gym&skip=26&lang=en -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../src/style.css">
+<style>html, body { height: auto; overflow: auto; background: #333; } img { width: 540px; display: block; } #stage { position: absolute; left: -999px; width: 390px !important; height: 844px !important; }</style>
+<div id="stage"></div>
+<script type="module">
+  import { en, es } from '../src/copy.js';
+  import { postcard } from '../src/postcard.js';
+  import { POSTS } from '../src/posts.js';
+  import { Session, explain } from '../src/session.js';
+  import { openWorld } from '../src/way-out.js';
+
+  const o = new URLSearchParams(location.hash.slice(1));
+  const session = new Session({ posts: POSTS, seed: Number(o.get('seed') ?? 21) });
+  for (let i = 0; i < Number(o.get('skip') ?? 26); i++) session.commit(2 + (session.current.topic === (o.get('like') ?? 'gym') ? 2.2 : 0) + session.current.hooks.length * Number(o.get('hooks') ?? 0.5));
+  await document.fonts.load('800 20px Album'); await document.fonts.load('700 20px Page');
+  const info = explain(session);
+  const copy = o.get('lang') === 'en' ? en : es;
+  const world = await openWorld({ stage: document.querySelector('#stage'), session, info, copy });
+  const t = performance.now();
+  const card = await postcard(world, info, copy);
+  console.log(`${Math.round(performance.now() - t)} ms`);
+  world.destroy();
+  document.body.append(Object.assign(new Image(), { src: card.toDataURL() }));
+  setTimeout(() => { document.body.dataset.ready = 1; }, 300);
+</script>
