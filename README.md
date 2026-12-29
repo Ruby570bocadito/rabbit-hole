@@ -1,8 +1,8 @@
 # Rabbit Hole
 
-![The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, a yellow one seems to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper. Then a friend writes: a video says that they have anxiety. The answer that works is a question, how are you doing?, and then a paper with three gaps that helps them say it. The mole has never thought of asking, and he asks you too.](docs/story.webp)
+![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper. Then Alex writes again: the flowers say that they have a lot of stress. The answer that works is a question, how are you doing?, and a paper with three gaps helps them say it. The mole has never thought of asking, and he asks you too.](docs/story.webp)
 
-**Are the flowers moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
+A friend sends you some flowers. **Are they moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
 Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. So who hands out these papers?
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
@@ -25,8 +25,8 @@ leaves the page.
    it is about to pass *ten seconds without breathing, healthy lungs*.
 4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
    words, for a doctor or someone you trust. The rabbit eats the other one, and keeps yours behind its ear.
-5. **Answer Alex.** A video has told your friend that they have anxiety. You can send the joke about the rock, tell them that it's fake,
-   or ask how they are. Two of the three make Alex stop writing. Then help Alex find the words: a paper with three gaps.
+5. **Answer Alex.** The friend who sent you the flowers writes again: *it says i have a lot of stress*. You can send the joke about the
+   rock, tell them that it's fake, or ask how they are. Two of the three make Alex stop writing.
 6. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
@@ -66,12 +66,12 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
   [the WHO warned](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters).
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
-still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story Alex writes *"4 fingers
-down out of 5. it says i have anxiety"*. Send the rock, and Alex says *"haha ok"*, starts to write something, and deletes it. Say that
-it's fake, and the same happens: **the test is fake, and what Alex feels isn't.** Ask *"how are you doing?"*, and Alex tells you. Being right
-about the test was the easy part.
+still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story Alex writes *"they move for
+me. it says i have a lot of stress"*. By then you know the trick, and you want to tell them. Say that it's fake, and Alex says *"oh. ok"*, starts
+to write something, and deletes it. Send the rock, and the same happens. **The test is fake, and what Alex feels isn't.** Ask *"how are you
+doing?"*, and Alex tells you. Being right about the test was the easy part.
 
-But Alex doesn't know how to say it at home. So you help with a paper that has three gaps, and Alex fills them in: *Like this since
+But Alex doesn't know how to say it at home. So you send a paper with three gaps, and Alex fills them in: *Like this since
 September. It happens in class. It's hard to sleep.* No test asks that, and it is what
 [YoungMinds](https://www.youngminds.org.uk/young-person/your-guide-to-support/how-to-speak-to-your-gp/) and
 [the NIMH](https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider) advise you to write down before you talk to
