@@ -104,6 +104,9 @@ const EFFECTS = {
   toc: 'knock 760 1.1 0, knock 380 .6 0 .01',
   switch: 'knock 1900 .9 0, knock 1100 .7 0 .07',
   tick: 'knock 2300 .35 0',
+  buzz: 'drum 150+150+150+150+150 .6 .02 0 .034, knock 420+420+420+420 .16 0 0 .04',
+  brush: 'air 1900>2700 .22 .05',
+  sent: 'air 700>1900 .3 .05, glass 5 .16 .1 .05',
 };
 
 // Four claws that never arrive together, and what they loosen

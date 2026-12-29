@@ -123,6 +123,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .dots .big { top: 15cqh; font-size: min(17cqw, 150cqw / var(--n, 8), 9cqh); text-align: center; opacity: 0; }
 .dots .big.in { animation: say .28s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 .dots[data-now="said"] > :not(canvas, .big, .slip) { opacity: 0; pointer-events: none; }
+#stage.rub { cursor: grab; }
 /* The words of the story: always at the foot, and right above what there is to press */
 .words { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .3s; }
 .words.gone { opacity: 0; }
@@ -134,7 +135,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .says { position: absolute; left: 6cqw; right: 6cqw; bottom: max(3.4cqh, 22px); display: grid; justify-items: center; gap: min(1.7cqh, 14px); text-align: center; color: var(--cream); }
 .said { display: grid; justify-items: center; gap: min(1cqh, 8px); }
 .said h2 { font-size: min(9.6cqw, 5cqh); line-height: 1.04; text-wrap: balance; }
-.said h2 span { display: block; text-wrap: balance; }
+.said :is(h2, p) span { display: block; text-wrap: balance; }
 .said p { font-size: min(4.7cqw, 2.5cqh); font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .said small { font-size: min(3.9cqw, 15px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .said a { color: inherit; font-weight: 800; text-underline-offset: 3px; pointer-events: auto; }
@@ -144,7 +145,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .said.mole::before { content: ""; position: absolute; left: var(--tail, 72%); bottom: calc(100% - 3px); width: 30px; height: 22px; margin-left: -15px; background: #472f54; clip-path: polygon(0 100%, 62% 0, 100% 100%); }
 .said.mole h2 { max-width: 21em; font-size: min(7.6cqw, 4cqh); line-height: 1.1; }
 .says .answers { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 10px; width: 100%; max-width: 460px; min-height: 66px; margin: 0; }
-.says button { flex: 1 1 0; min-height: 62px; padding: 8px 10px; border-radius: 24px 28px 23px 27px; background: var(--cream); color: var(--ink); font-size: min(5cqw, 20px); font-weight: 800; line-height: 1.12; box-shadow: 0 4px 0 #0d2a20; pointer-events: auto; }
+.says button { flex: 1 1 0; min-height: 62px; padding: 8px 10px; border-radius: 24px 28px 23px 27px; background: var(--cream); color: var(--ink); font-size: min(5cqw, 20px); font-weight: 800; line-height: 1.12; text-wrap: balance; box-shadow: 0 4px 0 #0d2a20; pointer-events: auto; }
 .says button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
 .says .tall button { flex: 1 0 100%; }
 .says .pairs button { flex: 1 0 calc(50% - 5px); }
@@ -166,6 +167,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .dark.in { opacity: 1; pointer-events: auto; }
 .dark.off { opacity: 0; transition-duration: .22s; }
 #stage[data-step="lights"] :is(.corner, .mute) { opacity: 0; transition: opacity .3s; }
+#stage[data-step="lights"] .said { filter: brightness(.45); transition: filter 1.2s 3.4s; } /* once you have read it, it keeps quiet */
 /* A paper that somebody holds up to read, and its other side */
 .paper { position: absolute; z-index: 3; inset: 0 0 max(12cqh, 104px); display: grid; place-items: center; padding: 58px 5cqw 0; pointer-events: none; }
 .leaf { width: min(100%, 460px); outline: none; pointer-events: auto; }
@@ -181,6 +183,41 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .leaf cite { display: block; font-size: 14px; font-style: normal; line-height: 1.5; }
 .leaf cite span { white-space: nowrap; }
 .leaf a { display: inline-block; padding: 3px 0; color: inherit; font-weight: 700; text-underline-offset: 3px; }
+/* The phone of somebody with a friend */
+.leaf.chat { width: min(100%, 400px); overflow: hidden; border-radius: 26px 29px 25px 28px; background: #efe6d2; box-shadow: 0 0 0 7px #12141f, 0 12px 0 7px #0006; }
+.leaf.chat h3 { display: flex; align-items: center; gap: 10px; padding: 7px 14px; background: #1a1d2b; color: var(--cream); font: 800 min(5.4cqw, 21px)/1.05 var(--text); letter-spacing: 0; }
+.leaf.chat h3 small { display: block; min-height: 1.2em; font-size: 14px; font-weight: 600; color: #cfe7a0; }
+.leaf.chat .body { padding: 0; }
+.talk { display: flex; flex-direction: column; justify-content: flex-end; height: min(43cqh, 372px); padding: 4px 12px 12px; overflow: hidden; }
+@media (max-height: 700px) { .talk { height: 39cqh; } }
+.bubble { display: grid; flex: none; grid-template-rows: 0fr; transition: grid-template-rows .22s ease-out; }
+.bubble.in { grid-template-rows: 1fr; }
+.bubble > div { min-height: 0; display: flex; }
+.bubble.me > div { justify-content: flex-end; }
+.leaf .bubble p { max-width: 84%; margin-top: 7px; padding: 8px 13px 9px; border-radius: 6px 19px 18px 20px; background: #fffaf0; font-size: min(4.5cqw, 18px); font-weight: 600; line-height: 1.25; text-wrap: balance; transform-origin: 0 100%; animation: bubble .3s cubic-bezier(.2, 1.5, .4, 1) both; }
+.leaf .bubble.me p { border-radius: 19px 6px 20px 18px; background: #cfe7a0; transform-origin: 100% 100%; }
+.bubble canvas { display: block; width: min(100%, 165px); height: auto; margin: 0 auto 4px; }
+.film { display: block; width: min(58cqw, 225px); margin: -3px -8px -4px; border-radius: 12px; overflow: hidden; background: #1a1d2b; color: var(--cream); }
+.film b { display: block; padding: 5px 10px 7px; font-size: min(3.9cqw, 15px); line-height: 1.2; }
+.bubble.typing p { display: flex; gap: 5px; padding: 13px 15px; }
+.bubble.typing i { width: 8px; height: 8px; border-radius: 50%; background: #7b8498; animation: typing 1s ease-in-out infinite; }
+.bubble.typing i:nth-child(2) { animation-delay: .15s; }
+.bubble.typing i:nth-child(3) { animation-delay: .3s; }
+.film g { animation: down 3.6s ease-in infinite; animation-delay: calc(var(--n) * .42s + .3s); }
+@keyframes down { 0% { transform: none; } 7%, 62% { transform: translateY(26px); } 72%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .film g, .bubble.typing i { animation: none; } .film g:nth-of-type(-n+3) { transform: translateY(26px); } }
+@keyframes bubble { from { opacity: 0; transform: scale(.6); } }
+@keyframes typing { 0%, 55%, 100% { transform: none; opacity: .5; } 25% { transform: translateY(-5px); opacity: 1; } }
+.alex { flex: none; width: 46px !important; height: 46px; margin: -1px 0; border-radius: 50%; }
+.alex * { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; transform-box: fill-box; transform-origin: center; }
+.alex .up, .alex[data-mood="glad"] .down { opacity: 0; }
+.alex[data-mood="glad"] .up { opacity: 1; }
+.alex[data-mood="glad"] .spines { transform: scale(1.06) rotate(12deg); }
+.alex[data-mood="glad"] .brow { transform: translateY(-3px); }
+.alex:is([data-mood="worried"], [data-mood="sad"]) .left { transform: rotate(-20deg); }
+.alex:is([data-mood="worried"], [data-mood="sad"]) .right { transform: rotate(20deg); }
+.alex[data-mood="sad"] .spines { transform: scale(.88) translateY(3px); }
+.alex[data-mood="sad"] .eyes { transform: scaleY(.45) translateY(3px); }
 /* For whoever is worried for real: always there */
 /* The one that you write: a sheet of a notebook, and three gaps */
 .paper.high { align-items: start; padding-top: max(60px, 9cqh); }

@@ -4,6 +4,13 @@
 import { $ } from './dom.js';
 import { sound } from './sound.js';
 
+// Sentences with their own line are balanced one by one, so that no word ends up alone
+function lines(box, text) {
+  const all = text.split('\n');
+  if (all[1]) box.replaceChildren(...all.flatMap((one) => [Object.assign(document.createElement('span'), { textContent: one }), ' ']));
+  else box.textContent = text;
+}
+
 export class Words {
   constructor(stage, title = '') {
     this.page = Object.assign(document.createElement('section'), { className: 'words', innerHTML: `<div class="says">${title}<div class="said none" aria-live="polite"><h2></h2><p></p><small></small></div><div class="answers"></div></div>` });
@@ -26,11 +33,8 @@ export class Words {
     said.classList.toggle('none', !text);
     said.style.setProperty('--tail', `${Math.round(tail * 100)}%`);
     const h2 = $(box, 'h2');
-    const lines = (text || '').split('\n');
-    h2.textContent = lines[0];
-    // Sentences with their own line are balanced one by one, so that no word ends up alone
-    if (lines[1]) h2.replaceChildren(...lines.flatMap((one) => [Object.assign(document.createElement('span'), { textContent: one }), ' ']));
-    $(box, 'p').textContent = small;
+    lines(h2, text || '');
+    lines($(box, 'p'), small);
     $(box, 'small').innerHTML = help;
     $(box, '.answers').replaceChildren();
     // The bubble is as wide as its words, also when they take two lines

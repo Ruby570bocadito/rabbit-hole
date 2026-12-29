@@ -2,8 +2,9 @@
 // goes on: he has been giving his tests to a rock, and he is sure that it is you.
 
 import { stopwatch } from './breath.js';
+import { chat } from './chat.js';
 import { inTheDark } from './dark.js';
-import { send, wait } from './dom.js';
+import { wait } from './dom.js';
 import { miniDots } from './dots.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
 import { hand } from './mole.js';
@@ -25,6 +26,7 @@ export function below({ place, words, stage, copy, step, still }) {
   const { rabbit, mole, den } = world;
   const t = copy.story;
   const own = yours({ place, words, stage, copy, step });
+  const friend = chat({ place, words, stage, copy, step, still });
   let quiet;
   let last = {}; // the words of the end
 
@@ -131,12 +133,11 @@ export function below({ place, words, stage, copy, step, still }) {
     await pace.wait(260);
     mole.pose('oops');
     world.shake = 0.3;
-    says(t.blind);
-    await words.answers([t.other], { patience: PATIENCE });
+    await says(t.blind);
+    await pace.wait(200);
 
     /* ---- Your turn: you know what a rock does ---- */
     step('lungs');
-    words.hush();
     mole.holding = stopwatch;
     says(t.lungs, { pose: 'show' });
     const fails = await words.answers(t.lung, { patience: PATIENCE });
@@ -176,30 +177,34 @@ export function below({ place, words, stage, copy, step, still }) {
     };
     await read({ text: paper, html: truth(), button: t.eat, link: t.real, meanwhile: next });
 
-    /* ---- And you? ---- */
+    /* ---- Somebody else needs you ---- */
+    const tries = await friend();
+
+    /* ---- And you? He has just seen how it is done ---- */
     step('how');
-    says(t.how, { pose: 'rest' });
-    let how = await words.answers(t.hows, { patience: PATIENCE });
-    mole.pose('open');
+    says(t.how, { pose: 'think', small: t.secret });
+    const how = await words.answers(t.hows, { patience: PATIENCE });
+    mole.pose(how === 0 ? 'cheer' : 'open');
     rabbit.act(how === 0 ? 'nod' : 'doubt');
-    // If you are fine, you can ask somebody else. If you are not, you can tell somebody
-    let line = [t.well, t.soso][how] ?? t.free;
-    let links = [[t.ask], [t.who]][how] ?? [];
+    if (how === 0) {
+      says(t.well);
+      await pace.wait(1000);
+      return { gone, tries };
+    }
+    // If you are not that well, you can tell somebody
+    let [line, links] = how ? [t.soso, [t.who]] : [t.free, []];
     for (;;) {
       says(line);
       if (await words.answers([t.up], { links }) !== 1) break;
-      if (!how) send(t.asking, false).then((copied) => { if (copied) words.note(t.passed); }); // and the story doesn't wait for it
-      else {
-        lit(true);
-        rabbit.feel('curious'); // it listens
-        await own.write({ from: inHands(), done: copy.sheet.store });
-        lit(false);
-        rabbit.feel('calm');
-        step('how');
-        [line, links] = [t.about, []];
-      }
+      lit(true);
+      rabbit.feel('curious'); // it listens
+      await own.write({ from: inHands(), done: copy.sheet.store });
+      lit(false);
+      rabbit.feel('calm');
+      step('how');
+      [line, links] = [t.about, []];
     }
-    return { gone };
+    return { gone, tries };
   }
 
   // The back of your paper: little to read, and how we know it one touch away
@@ -306,7 +311,7 @@ export function below({ place, words, stage, copy, step, still }) {
   /* ---- The meadow again ---- */
 
   async function ending({ papers, fitted, view, links = [], short }) {
-    last = { title: t.end(papers, own.written), small: `${fitted ? `${t.fitted} ` : ''}${t.next}`, list: short ? [copy.next] : [t.pass, t.again], links };
+    last = { title: t.end(papers, own.written), small: `${fitted ? `${t.fitted}\n` : ''}${t.next}`, list: short ? [copy.next] : [t.pass, t.again], links };
     // The words are in their place before anybody sees them: the camera has to know how high they are
     words.hide();
     await wait(still ? 0 : 260);

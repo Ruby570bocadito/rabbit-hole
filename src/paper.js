@@ -46,7 +46,7 @@ export class Paper {
 
   // A side to read. `kind`: the truth, or the paper that you write
   #write({ title, html, kind }) {
-    this.root.classList.toggle('high', kind === 'yours'); // the questions go right under it
+    this.root.classList.toggle('high', kind !== 'truth'); // the questions go right under it
     this.leaf.className = `leaf back ${kind}`;
     this.leaf.innerHTML = `<h3>${title}</h3><div class="body">${html.replace(/(\d) %/g, '$1&nbsp;%')}</div>`;
   }
