@@ -149,8 +149,8 @@ export class Garden {
   draw(ctx, view) {
     if (view.top > 10) return;
     const old = this.sheet;
-    // Much closer than when they were drawn, they would look blurred
-    if (!old || (view.z > old.z * 1.15 && this.world.quiet)) this.#plant(view);
+    // Much closer than when they were drawn, they would look blurred. And there are flowers as far as you can see
+    if (!old || (view.z > old.z * 1.15 && this.world.quiet) || view.left < old.x || view.right > old.x + old.w) this.#plant(view);
     const { sheets, x, y, w, h } = this.sheet;
     if (sheets[1]) ctx.drawImage(sheets[1], x, y, w, h);
     if (!sheets[0]) return;

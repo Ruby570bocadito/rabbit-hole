@@ -20,6 +20,7 @@ export class Words {
       this.box.addEventListener(type, (e) => { this.keys = type === 'keydown'; if (e.target.closest('button, a')) e.stopPropagation(); }); // these touches hurry nobody
     }
     stage.append(this.page);
+    new ResizeObserver(() => this.#fit()).observe(this.page); // the phone turns, and the bubble too
   }
 
   // `mole`: he says it. `small`: a second line. `help`: who to call, with links. `tail`: where he is, from 0 to 1.
@@ -36,15 +37,21 @@ export class Words {
     lines(h2, text || '');
     lines($(box, 'p'), small);
     $(box, 'small').innerHTML = help;
+    said.querySelector('.unseen')?.remove();
     $(box, '.answers').replaceChildren();
-    // The bubble is as wide as its words, also when they take two lines
-    h2.style.width = '';
-    if (mole) {
-      const range = document.createRange();
-      range.selectNodeContents(h2);
-      h2.style.width = `${Math.ceil(range.getBoundingClientRect().width) + 1}px`;
-    }
+    this.#fit();
     if (!flat) box.classList.add('in');
+  }
+
+  // The bubble is as wide as its words, also when they take two lines
+  #fit() {
+    const [said, h2] = ['.said', 'h2'].map((one) => $(this.box, one));
+    h2.style.width = '';
+    if (!said.classList.contains('mole') || !said.offsetWidth) return;
+    const range = document.createRange();
+    range.selectNodeContents(h2);
+    const grown = said.getBoundingClientRect().width / said.offsetWidth; // it may be coming in
+    h2.style.width = `${Math.ceil(range.getBoundingClientRect().width / grown) + 1}px`;
   }
 
   // Which one, or null if nobody touches any and there is no more patience. The links go below, and count on from there.
@@ -75,6 +82,9 @@ export class Words {
   }
 
   ask(text, list, how = {}) { this.say(text, how); return this.answers(list, how); }
+
+  // What can be seen in the picture, for whoever listens to it
+  tell(text) { $(this.box, '.said').append(Object.assign(document.createElement('span'), { className: 'unseen', textContent: text })); }
 
   // Something has just happened: the second line says it
   note(text) { $(this.box, 'p').textContent = text; }

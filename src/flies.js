@@ -1,7 +1,7 @@
 // A ball of fireflies. It turns to the left, or to the right: nothing in it says which. Every light goes from side to side
 // along its own line, all the same size and just as bright, and your head does the rest.
 
-import { seededRandom } from './ink.js';
+import { clamp, seededRandom } from './ink.js';
 
 const HOW_MANY = 84;
 const TURN = 0.95; // radians a second
@@ -16,8 +16,9 @@ const LIGHTS = (() => {
 })();
 
 export class Flies {
-  constructor(canvas, { centre = 0.44, still = false, lines = 0 } = {}) {
-    Object.assign(this, { canvas, centre, still, lines, angle: 0, cue: 0, side: 1, clock: 0 });
+  // It fits between `above` and `below`
+  constructor(canvas, { above, below, centre = 0.44, still = false, lines = 0 }) {
+    Object.assign(this, { canvas, above, below, centre, still, lines, angle: 0, cue: 0, side: 1, clock: 0 });
     let last = performance.now();
     const loop = (now) => {
       if (this.gone) return;
@@ -39,7 +40,7 @@ export class Flies {
   }
 
   #draw() {
-    const { canvas, side, clock } = this;
+    const { canvas, above, below, side, clock } = this;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -48,7 +49,9 @@ export class Flies {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#0d1a33';
     ctx.fillRect(0, 0, w, h);
-    ballOf(ctx, w / 2, h * this.centre, Math.min(w * 0.37, h * 0.2), { angle: this.angle, cue: Math.min(1, this.cue * 1.5) * side, clock, lines: this.lines });
+    const [top, bottom] = [above.offsetTop + above.offsetHeight + 16, below.offsetTop - 14];
+    const R = Math.min(w * 0.37, h * 0.2, (bottom - top) / 2);
+    ballOf(ctx, w / 2, clamp(h * this.centre, top + R, bottom - R), R, { angle: this.angle, cue: Math.min(1, this.cue * 1.5) * side, clock, lines: this.lines });
   }
 
   end() { this.gone = true; }

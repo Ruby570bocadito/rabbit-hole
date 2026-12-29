@@ -71,13 +71,17 @@ export class World {
     this.canvas.height = Math.round(high * this.dpr);
     this.drawn = false;
     this.garden?.grow();
+    if (this.framing) this.look(this.framing, 90);
   }
 
   /* ---- Camera and time ---- */
 
   // `w` is how much ground fits across the screen; `ay` where the middle goes, 0 top, 1 bottom.
   // `beside` is how it looks when the words go at one side, on a wide window, and there is room to come closer.
-  look({ beside, ...view }, force = 40) {
+  // A view that has to measure something comes as a function. If the window changes, it is asked again
+  look(framing, force = 40) {
+    this.framing = framing;
+    const { beside, ...view } = typeof framing === 'function' ? framing() : framing;
     const { x, y, w, ay } = beside && this.beside ? { ...view, ...beside } : view;
     const to = { x, y, ay, w: w && Math.log(w) };
     for (const [k, v] of Object.entries(to)) {
@@ -180,6 +184,7 @@ export class World {
     const { x, y } = this.toWorld(px, py);
     const { den, you, mole, rabbit } = this;
     const reach = 26 / this.view.z; // a finger
+    if (this.others?.(x, y, reach)) return true;
     if (den.rise.value > 0.6 && Math.hypot(x - den.x - mole.n.noseX.value * 12 * den.s, y - den.y + 102 * den.s) < 40 * den.s + reach) {
       mole.kick({ noseY: -26, mouth: 16, daisy: 420, lean: 70 });
       this.burst(den.x, den.y - 92 * den.s, 5, { colours: [C.cream], size: 1.6, push: 60, up: 50 });

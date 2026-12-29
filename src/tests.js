@@ -62,7 +62,7 @@ export const TESTS = {
   flies: {
     page: (test, still) => page(`<h1>${test.title}<small>${test.sub}</small></h1><div class="foot"><h2>${test.ask}</h2>${buttons(test.answers)}</div>${FOOT}`, 'ask'),
     async play(screen, test, { still }) {
-      const ball = new Flies($(screen, 'canvas'), { still });
+      const ball = new Flies($(screen, 'canvas'), { above: $(screen, 'h1'), below: $(screen, '.foot'), still });
       this.off = () => ball.end();
       const side = await choice(screen);
       sound.play('tap');
@@ -76,7 +76,7 @@ export const TESTS = {
       stage.append(again);
       again.style.visibility = 'hidden';
       const inside = new Phone(world, again, { turned: 1, spot });
-      const ball = new Flies($(again, 'canvas'), { still, centre: 0.42, lines: 0.13 });
+      const ball = new Flies($(again, 'canvas'), { above: $(again, '.look'), below: $(again, '.bands'), still, centre: 0.42, lines: 0.13 });
       await inside.enter();
       shout($(again, '.look'), test.both);
       $(again, '.bands').classList.add('in');
