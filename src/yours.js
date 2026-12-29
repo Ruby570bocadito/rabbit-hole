@@ -20,37 +20,33 @@ export function yours({ place, words, stage, copy, step }) {
 
   return { write, get written() { return Boolean(said); } };
 
-  // `paper`: the one that you are reading, and it turns over. If there is none, this one comes `from` somebody's hands.
-  // `attention`: about that, and not about how you are. `done`: the button that goes on
-  async function write({ paper, from, attention = false, done }) {
+  // It comes `from` somebody's hands. `done`: the button that goes on
+  async function write({ from, done }) {
     step('yours');
     words.hush();
-    const told = said ?? { attention, picks: [] };
+    const picks = said ?? [];
     const line = ([, text, list], i) => {
-      const word = told.picks[i] && list[told.picks[i][0]][1];
+      const word = picks[i] && list[picks[i][0]][1];
       return word === '' ? '' : `<p>${text.replace('…', `<i${word ? ' class="ink"' : ''}>${word ?? ''}</i>`)}</p>`;
     };
-    const side = { title: s.mine, kind: 'yours', html: `<div class="lines" aria-live="polite" aria-atomic="true"><p>${s.starts[told.attention ? 1 : 0]}</p>${s.three.map(line).join('')}</div>` };
-    if (paper) await paper.turn(side);
-    else {
-      paper = new Paper(stage, world, copy);
-      if (said) rabbit.keep(false);
-      await paper.show(side, said ? ear() : from);
-    }
+    const side = { title: s.mine, kind: 'yours', html: `<div class="lines" aria-live="polite" aria-atomic="true"><p>${s.starts[0]}</p>${s.three.map(line).join('')}</div>` };
+    const paper = new Paper(stage, world, copy);
+    if (said) rabbit.keep(false);
+    await paper.show(side, said ? ear() : from);
     const gaps = paper.leaf.querySelectorAll('i');
     for (const [i, [question, , list]] of s.three.entries()) {
-      if (told.picks[i]) continue;
+      if (picks[i]) continue;
       gaps[i].classList.add('now');
       const n = await words.ask(question, list.map(([label]) => label), { pairs: true });
-      told.picks[i] = [n];
+      picks[i] = [n];
       await ink(world, gaps[i], list[n][1]);
     }
-    said = told;
+    said = picks;
     // Nobody eats this one
     sound.play('seeing');
     words.say(s.keep, { small: s.whom, help: s.help });
     while (await words.answers([s.give, done]) === 0) {
-      send(letter(s, told.attention, told.picks), false).then((copied) => { if (copied) words.note(t.passed); }); // and nobody waits for it
+      send(letter(s, false, picks), false).then((copied) => { if (copied) words.note(t.passed); }); // and nobody waits for it
     }
     words.hush();
     await paper.back(ear());

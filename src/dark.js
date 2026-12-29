@@ -8,13 +8,13 @@ import { offer } from './slip.js';
 import { sound } from './sound.js';
 import { RABBIT } from './world.js';
 
-const LONG = 8000; // with your eyes on the middle light. The first one goes after some five seconds (Bonneh and others, 2014), and when the clock is over you can also say that none does
+const LONG = 7000; // with your eyes on the middle light. The first one goes after some five seconds (Bonneh and others, 2014), and when the clock is over you can also say that none does
 const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
 // The rabbit against the dark, from between its eyes: one ear up, the other one down
 const SHAPE = 'M-22 -23C-35 -52 -39 -86 -27 -101C-16 -103 -5 -68 -4 -32H5C7 -54 16 -74 28 -76C43 -77 60 -63 64 -44C53 -45 43 -50 37 -55C35 -42 30 -31 25 -25C33 -20 40.500 -5 40.500 8C40.500 18 31 24 21 26C32 36 37 52 36 72H-36C-37 52 -32 36 -21 26C-31 24 -40.500 18 -40.500 8C-40.500 -5 -33 -18 -22 -23Z';
 
-// It gets ready while you are still up there, unseen, and `begin()` is when you fall into it. `play()` gives how many lights
-// went out for you (null, if you skipped it) and its paper. `out()` turns the light on.
+// It gets ready while you are still up there, unseen, and `begin()` is when you fall into it. `play()` gives
+// its paper. `out()` turns the light on.
 export function inTheDark({ stage, place, words, copy, step, still, says }) {
   const { world, pace } = place;
   const { story: t, tests: { dots: test } } = copy;
@@ -176,11 +176,13 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
         eyes.still = true; // nothing else moves
         const from = lights.clock;
         const timer = setInterval(() => { lights.ring = (lights.clock - from) * 1000 / LONG; }, 60);
-        // One of them goes out, and you say so. Later on you can also say that none has
-        const touch = touched();
-        const late = pace.wait(LONG, true).then(() => null);
-        let seen = await Promise.race([words.answers([t.one]), touch, late]);
-        if (seen === null) seen = await Promise.race([words.answers([t.one], { links: [t.none] }), touch]);
+        // One of them goes out, and you say so. Later on you can also say that none has: that button has its place from the
+        // start, so that nothing moves under your finger
+        const early = (on) => words.box.classList.toggle('early', on);
+        early(true);
+        pace.wait(LONG, true).then(() => early(false));
+        const seen = await Promise.race([words.answers([t.one], { links: [t.none] }), touched()]);
+        early(false);
         clearInterval(timer);
         lights.ring = 0;
         eyes.still = false;
@@ -223,7 +225,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       await pace.wait(420);
       sound.play('effect', { name: 'snap' });
       await words.ask(gone === null ? t.skipped : t.was, [t.light], { small: t.viral[gone ?? 1] });
-      return { gone, paper: note };
+      return note;
     },
     async out() {
       sound.play('effect', { name: 'switch' });

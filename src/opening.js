@@ -1,5 +1,6 @@
 // The first minute, up in the meadow. A friend has sent you some flowers: they seem to spin, and they are perfectly still.
-// Nobody says this is a test until its paper comes out of the ground. Then the yellow goes away, and the same test changes its mind about you.
+// Nobody says this is a test until its paper comes out of the ground. Then the yellow goes away, the same test changes its
+// mind about you, and you can't wait to tell your friend.
 
 import { ALEX } from './chat.js';
 import { C, Spring, at } from './ink.js';
@@ -11,8 +12,8 @@ import { sound } from './sound.js';
 // The grass hangs down a little, and it ends above the words in any window
 export const above = (world, words, view) => ({ ...view, ay: Math.min(view.ay, (words.box.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
 
-// `ready` prepares what is under the ground
-export async function opening({ place, words, stage, copy, step, still, ready }) {
+// `ready` prepares what is under the ground, and `friend` is the chat
+export async function opening({ place, words, stage, copy, step, still, ready, friend }) {
   const { world, pace } = place;
   const { rabbit } = world;
   const f = copy.tests.flowers;
@@ -25,7 +26,7 @@ export async function opening({ place, words, stage, copy, step, still, ready })
 
   // The hand of somebody very polite. It comes up with a paper, waits, and goes down again
   const claw = { up: new Spring(0, 150, 13), lean: new Spring(0, 90, 7), paper: null };
-  let calls = 0; // it waves you down
+  let calls = 0; // it waves at you
   world.sprout = (ctx) => {
     if (claw.up.value < 0.01) return;
     const { x, y } = WHERE;
@@ -133,11 +134,17 @@ export async function opening({ place, words, stage, copy, step, still, ready })
     await pace.wait(300);
   }
 
-  /* ---- Who gives out these papers? ---- */
+  /* ---- You know the trick, and somebody doesn't. And who gives out these papers? ---- */
 
   step('down');
-  waves = true;
-  await ask(moves ? f.now : f.still[2], f.spared, [f.who]);
+  await ask(moves ? f.now : f.still[2], f.spared, [f.tell]);
+  if (world.split) world.look({ ...near, x: HOLE + 92 }, 12); // the phone in the middle, and next to it somebody who reads
+  sinks();
+  await friend(moves);
+  world.look(near, 12);
+  waves = true; // «me!»
+  await rises(claw.paper);
+  await pace.wait(480);
   waves = false;
   rabbit.take(claw.paper);
   claw.paper = null;

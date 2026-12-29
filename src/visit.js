@@ -1,8 +1,9 @@
-// One visit. Up in the meadow you answer a question about some flowers, and it was a health test. You go down to see who
-// hands out the papers, and it is a mole who never looks at anybody: he gives the same tests to a rock. At the end
-// somebody asks how you are. And if you go down again, the hall is full of things, each one hiding another test.
+// One visit. A friend sends you some flowers, and they were a health test. You know the trick, and your friend needs
+// something else. Then you go down to see who hands out the papers, and it is a mole who never looks at anybody: he gives
+// the same tests to a rock. At the end somebody asks how you are. And if you go down again, the hall is full of things, each one hiding another test.
 
 import { below } from './below.js';
+import { chat } from './chat.js';
 import { TITLE } from './logo.js';
 import { muteButton } from './mute.js';
 import { above, opening } from './opening.js';
@@ -37,9 +38,16 @@ export async function visit({ stage, copy, step, from, short }) {
     corner({ stage, copy, waiting });
     papers += await hall.visit(from);
   } else {
-    const up = await opening({ ...scene, ready: tale.ready });
-    muteButton(stage, copy);
-    corner({ stage, copy, waiting });
+    const talk = chat(scene);
+    const up = await opening({
+      ...scene,
+      ready: tale.ready,
+      friend(moves) { // from here on, there is always somebody to ask for help
+        muteButton(stage, copy);
+        corner({ stage, copy, waiting });
+        return talk(moves);
+      },
+    });
     fitted = up.fits;
     await tale.story();
     papers = 2;

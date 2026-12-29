@@ -2,7 +2,6 @@
 // goes on: he has been giving his tests to a rock, and he is sure that it is you.
 
 import { stopwatch } from './breath.js';
-import { chat } from './chat.js';
 import { inTheDark } from './dark.js';
 import { wait } from './dom.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
@@ -25,7 +24,6 @@ export function below({ place, words, stage, copy, step, still }) {
   const { rabbit, mole, den } = world;
   const t = copy.story;
   const own = yours({ place, words, stage, copy, step });
-  const friend = chat({ place, words, stage, copy, step, still });
   let quiet;
   let last = {}; // the words of the end
 
@@ -77,7 +75,7 @@ export function below({ place, words, stage, copy, step, still }) {
     says(t.me[0], { tail: 0.5, small: t.me[1] }); // you fall, and somebody answers you
     await place.fall(night.begin);
     night.begin();
-    const { gone, paper } = await night.play();
+    const paper = await night.play();
 
     /* ---- Only you ---- */
     step('hall');
@@ -164,12 +162,9 @@ export function below({ place, words, stage, copy, step, still }) {
       world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
       mole.pose('doff');
     };
-    await read({ text: paper, html: truth(), button: t.eat, link: t.real, meanwhile: next });
+    await read({ text: paper, html: truth(), button: t.eat, meanwhile: next });
 
-    /* ---- Somebody else needs you ---- */
-    const tries = await friend();
-
-    /* ---- And you? He has just seen how it is done ---- */
+    /* ---- And you? He has run out of papers, so he has to ask ---- */
     step('how');
     says(t.how, { pose: 'think', small: t.secret });
     let how = await words.answers(t.hows, { patience: PATIENCE });
@@ -178,7 +173,7 @@ export function below({ place, words, stage, copy, step, still }) {
     if (how === 0) {
       says(t.well);
       await pace.wait(1000);
-      return { gone, tries };
+      return;
     }
     // If you are not that well, you can tell somebody
     says(how ? t.soso : t.free);
@@ -193,7 +188,6 @@ export function below({ place, words, stage, copy, step, still }) {
       how = null;
     }
     if (how === null) await words.answers([t.up]);
-    return { gone, tries };
   }
 
   // The back of your paper: little to read, and how we know it one touch away
@@ -206,8 +200,7 @@ export function below({ place, words, stage, copy, step, still }) {
   /* ---- A paper, both sides ---- */
 
   // Out of the rabbit's hands, over, and down its throat. `front`: it stays a moment on the side that you know.
-  // `link`: something else to ask before you eat it
-  async function read({ text, html, button, link, front, meanwhile }) {
+  async function read({ text, html, button, front, meanwhile }) {
     step('paper');
     words.hush();
     const paper = new Paper(stage, world, copy);
@@ -220,14 +213,10 @@ export function below({ place, words, stage, copy, step, still }) {
     else await pace.wait(260);
     step('truth');
     await paper.turn({ title: t.truth, html, kind: 'truth' });
-    let wrote = false; // your own: that one isn't eaten
-    while (!wrote && await words.answers([button], { links: link ? [link] : [] }) === 1) {
-      await own.write({ paper, attention: true, done: copy.sheet.eat });
-      wrote = true;
-    }
+    await words.answers([button]);
     lit(false);
     words.hush();
-    if (!wrote) await paper.back(inHands());
+    await paper.back(inHands());
     rabbit.take(text);
     meanwhile?.();
     const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
