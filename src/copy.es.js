@@ -221,7 +221,7 @@ export const es = {
   story: {
     moves: 'Unas luces van a girar. Si eso le marea, no lo haga.',
     moving: ['Adelante', 'Me lo salto'],
-    me: ['¡Yo!', 'El doctor Topo, a su servicio.'],
+    me: ['¡Yo! Pase, pase.', 'El doctor Topo, a su servicio.'],
     stare: 'Mire fijo al centro.\n¿Se apaga alguna luz?',
     wait: 'Tarda unos segundos.',
     one: '¡Se ha apagado una!',
@@ -278,8 +278,8 @@ export const es = {
     told: 'regular, desde septiembre. no se lo he dicho a nadie 😕',
     together: '¿Se lo decimos a alguien? Te acompaño',
     thanks: 'vale. a mi madre, esta noche. gracias por preguntar',
-    about: 'Ningún test se lo había preguntado.',
-    makes: '¿Y quién hace estos tests?',
+    makes: 'oye, ¿y quién hace estos tests? 🤔',
+    find: 'Voy a averiguarlo',
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

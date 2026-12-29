@@ -143,8 +143,9 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
   await friend(moves);
   world.look(near, 12);
   waves = true;
+  hello(); // his words stay there while you fall
   await rises(claw.paper);
-  await hello(); // and his words stay there while you fall
+  await pace.wait(560);
   waves = false;
   rabbit.take(claw.paper);
   claw.paper = null;

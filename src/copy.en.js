@@ -216,7 +216,7 @@ export const en = {
   story: {
     moves: 'Some lights are going to turn. If that makes you dizzy, skip it.',
     moving: ['Go ahead', 'Skip it'],
-    me: ['I do!', 'Doctor Mole, at your service.'],
+    me: ['I do! Come in, come in.', 'Doctor Mole, at your service.'],
     stare: 'Stare at the middle.\nDoes a light go out?',
     wait: 'It takes a few seconds.',
     one: 'One went out!',
@@ -273,8 +273,8 @@ export const en = {
     told: 'not great, since september. haven’t told anyone 😕',
     together: 'Want to tell someone? I’ll go with you',
     thanks: 'ok. my mom, tonight. thanks for asking',
-    about: 'No test had asked them that.',
-    makes: 'So who makes these tests?',
+    makes: 'but who makes these tests? 🤔',
+    find: 'I’ll find out',
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

@@ -1,9 +1,9 @@
 # Rabbit Hole
 
-![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". Then Alex writes again: they move for me too, it says I have a lot of stress. Saying that it's fake makes Alex stop writing. Asking "how are you doing?" works, and a paper with three gaps helps them say it. The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper, and the mole, with no paper left, has to ask: how are you?](docs/story.webp)
+![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". Then Alex writes again: they move for me too, it says I have a lot of stress. Saying that it's fake makes Alex stop writing. Asking "how are you doing?" works, and so does offering to go with them to tell someone. Who makes these tests? A hand comes out of the ground: I do! Come in, come in. The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper, and the mole, with no paper left, has to ask: how are you?](docs/story.webp)
 
 A friend sends you some flowers. **Are they moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
-Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. You run to tell your friend. And being right isn't what your friend needs.
+Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. You run to tell your friend. And being right isn't what they need.
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
@@ -49,7 +49,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, haven't told anyone. You answer: want to tell someone? I'll go with you. And Alex: ok, my mom, tonight, thanks for asking"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
+<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, haven't told anyone. You answer: want to tell someone? I'll go with you. And Alex: ok, my mom, tonight, thanks for asking. But who makes these tests?"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -74,6 +74,7 @@ you doing?"*, and Alex tells you. Being right about the test was the easy part.
 Alex has been like this since September, and hasn't told anyone. You are not a doctor, and you don't need to be. You say
 *"want to tell someone? I'll go with you"*. It is what [the NHS](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/) advises: ask, listen, don't force
 it, and offer to go with them. And Alex decides who: *"ok. my mom, tonight. thanks for asking"*.
+Then Alex wants to know something: *"but who makes these tests?"* That is why you go down the hole.
 
 At the end it is your turn. You have eaten the last paper, so the mole has to ask you the one thing that no test asked: *How are you?* He
 doesn't write it down. If you are fine, the next button sends the flowers to somebody else.

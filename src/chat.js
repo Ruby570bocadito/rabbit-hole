@@ -90,8 +90,9 @@ export function chat({ place, words, stage, copy, step }) {
     feels('glad');
     sound.play('seeing');
     rabbit.feel('happy');
-    await pace.wait(350);
-    await words.ask(c.about, [c.makes]);
+    await pace.wait(450);
+    await says(c.makes, 700); // and that is why you go down
+    await words.answers([c.find]);
     words.hush();
     await paper.back(world.phone);
     world.showPhone = false;
