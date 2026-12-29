@@ -354,7 +354,7 @@ export const es = {
       <tr><th>7–10</th><td><b>Tres preguntas.</b> Se prueban con un test de salud que circule. Solo el nombre: ni quién lo hizo ni qué le salió.</td></tr>
       <tr><th>10–12</th><td><b>La misma pregunta.</b> Otra vez con los ojos cerrados, y se cuenta.</td></tr>
       <tr><th>12–14</th><td><b>Antes y ahora.</b> Se mira entre todos. ¿Qué os ha hecho cambiar?</td></tr>
-      <tr><th>14–15</th><td><b>La última página.</b> Se queda en la pantalla mientras salen: dice qué contarle a un médico y a quién llamar.</td></tr></table>
+      <tr><th>14–15</th><td><b>La última página.</b> Se queda en la pantalla mientras salen: a quién llamar y dónde escribir, a solas, qué contarle a un médico.</td></tr></table>
       <h2>Con cuidado</h2><ul><li>No se pregunta quién tiene qué, y se corta cualquier broma con el resultado de alguien.</li><li>Una piedra enseña que un test puede fallar. Nunca que alguien esté bien.</li><li>Si alguien se queda a hablar: escuchar, no adivinar qué es, y acompañar al orientador.</li><li><b>Si alguien habla de hacerse daño</b>, no dejes sola a esa persona: acompáñala ahora mismo a Orientación y avisa a la dirección, que abre el protocolo del centro. Si no puede esperar, 112. A cualquier hora: 024, y ANAR para menores, 900 20 20 10.</li><li>Los números se quedan en esta página. Apúntalos si los quieres.</li></ul><p><small>Qué hacer si alguien habla de hacerse daño: Junta de Andalucía, protocolo del 17 de octubre de 2023; Suicide Prevention Resource Center, <i>The Role of High School Teachers in Preventing Suicide</i>, 2012.</small></p>`,
   },
   friend: {
@@ -394,5 +394,7 @@ export const es = {
     said: ['¿Te dicen «eso es de TikTok»?', 'Puede que lo vieras allí. Pero te pasa a ti: enseña tu papel.'],
     help: '¿Piensas en hacerte daño? <a href="tel:024">024</a>. ¿Eres menor? ANAR, <a href="tel:900202010">900&nbsp;20&nbsp;20&nbsp;10</a>. ¿Es urgente? <a href="tel:112">112</a>. Gratis, a cualquier hora. Fuera de España, <a href="https://findahelpline.com">findahelpline.com</a>.',
     again: 'Otra vez',
+    alone: 'Escríbelo a solas, en tu móvil:',
+    where: 'papel',
   },
 };

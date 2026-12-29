@@ -256,6 +256,8 @@ body.night { background: #000; }
 .file .mark { position: absolute; left: 32%; bottom: -6%; width: 78%; rotate: -4deg; }
 .file .mark svg { display: block; }
 .file .foot { position: sticky; bottom: calc(-1 * max(2.2cqh, 14px)); margin-inline: -7cqw; padding: 8px 7cqw max(1.4cqh, 8px); background: linear-gradient(#fff3d600, var(--cream) 10px); }
+.own .lead b { overflow-wrap: anywhere; }
+@media (min-width: 900px) { .keep.own { padding-inline: max(7cqw, calc(50vw - 340px)); } }
 @media (min-width: 560px) { .keep { inset: calc(50cqh - 50vh) calc(50cqw - 50vw); padding-inline: max(7cqw, calc(50vw - 260px)); justify-content: safe center; } .keep .foot { margin-top: 14px; } .keep h2 { font-size: min(46px, 5.8cqh); } }
 @media (prefers-reduced-motion: reduce) { .dots .big.in, .keep, .says .said, .says .answers > * { animation: none; } .dots .big.in { opacity: 1; } .dots .slip.in svg { animation: none; transform: none; } .dots .slip.off svg { transition: none; } }
 

@@ -349,7 +349,7 @@ export const en = {
       <tr><th>7–10</th><td><b>Three questions.</b> Try them on a health test that is going around. Only its name: not who took it, not what they got.</td></tr>
       <tr><th>10–12</th><td><b>The same question.</b> Eyes closed again, and count.</td></tr>
       <tr><th>12–14</th><td><b>Before and now.</b> Look at it together. What changed your mind?</td></tr>
-      <tr><th>14–15</th><td><b>The last page.</b> Keep it on the screen as they leave: it says what to tell a doctor, and who to call.</td></tr></table>
+      <tr><th>14–15</th><td><b>The last page.</b> Keep it on the screen as they leave: who to call, and where to write, on their own, what to tell a doctor.</td></tr></table>
       <h2>Handle with care</h2><ul><li>Don’t ask who has what, and stop any joke about somebody’s result.</li><li>A rock shows that a test can be wrong. It never shows that somebody is well.</li><li>If a student stays behind to talk, listen, don’t guess what it is, and go with them to the school counsellor.</li><li><b>If somebody talks about hurting themselves</b>, don’t leave them alone: go with them to the school counsellor right away and tell the head of the school. If it can’t wait, call your emergency number. In the US and Canada, call or text 988 at any time.</li><li>The hand counts stay on the web page. Write them down if you want them.</li></ul><p><small>What to do if somebody talks about hurting themselves: Suicide Prevention Resource Center, <i>The Role of High School Teachers in Preventing Suicide</i>, 2012.</small></p>`,
   },
   friend: {
@@ -374,7 +374,7 @@ export const en = {
   sheet: {
     no: 'This test can’t tell you yes. It can’t tell you no either.',
     yes: 'Your question still counts.',
-    mine: 'This paper, you write.',
+    mine: 'You write this paper.',
     whom: 'For a doctor, a school counsellor or someone you trust.',
     three: [['For how long?', ['Weeks', 'Months', 'Years']], ['Where does it happen?', ['Class or work', 'Home', 'With friends']], ['What does it stop you doing?', ['Study or work', 'Sleep', 'Go out']]],
     // What you have picked, in your own voice
@@ -389,5 +389,7 @@ export const en = {
     said: ['Someone says “that’s just TikTok”?', 'Maybe you saw it there. But it’s happening to you: show them your paper.'],
     help: 'Thinking of hurting yourself? Call or text <a href="tel:988">988</a> in the US and Canada. Anywhere else, <a href="https://findahelpline.com">findahelpline.com</a>. In danger now? Your emergency number.',
     again: 'Again',
+    alone: 'Write it on your own, on your phone:',
+    where: 'paper',
   },
 };

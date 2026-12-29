@@ -3,6 +3,7 @@
 import { copy, lang } from './copy.js';
 import { friend } from './friend.js';
 import { lesson } from './lesson.js';
+import { sheet } from './pages.js';
 import { sound } from './sound.js';
 import { visit } from './visit.js';
 
@@ -15,11 +16,14 @@ for (const type of ['pointerup', 'touchend', 'click']) addEventListener(type, ()
 document.documentElement.lang = lang;
 document.querySelector('#tilt').textContent = copy.intro.tilt;
 
-// ?test=yawn starts with that one, ?class is for a whole class and ?friend asks before and after.
+// ?test=yawn starts with that one, ?class is for a whole class, ?friend asks before and after, and ?paper goes straight to
+// the one that you write yourself.
 (async () => {
   const asked = new URLSearchParams(location.search);
   let from = asked.get('test');
   while (asked.has('class') || asked.has('clase')) await lesson({ stage, copy, step });
+  stage.classList.add('open'); // the pages take the whole window
+  if (asked.has('paper') || asked.has('papel')) await sheet({ stage, copy, attention: false, back: copy.story.up });
   if (asked.has('friend') || asked.has('amigo')) { await friend({ stage, copy, step }); from = 'hall'; }
   for (;;) { await visit({ stage, copy, step, from }); from = null; }
 })();

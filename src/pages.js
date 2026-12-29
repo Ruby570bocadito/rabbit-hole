@@ -96,16 +96,19 @@ export async function own({ stage, copy }) {
 export async function sheet({ stage, copy, attention, back, straight }) {
   const { sheet: s } = copy;
   const paper = Object.assign(document.createElement('section'), { className: 'keep own', tabIndex: -1 });
-  const room = stage.classList.contains('room');
-  // One question at a time: the next one comes when you have answered. In class, all at once
+  const room = stage.classList.contains('room'); // in front of a whole class nobody writes about themselves: it only says where to
+  const where = `${location.host}${location.pathname}?${s.where}`;
+  // One question at a time: the next one comes when you have answered
+  const picks = s.three.map(([q, list], i) => `<div class="pick${i ? ' off' : ''}" role="group" aria-labelledby="ask${i}"><b id="ask${i}">${q}</b>${list.map((x) => `<button type="button" aria-pressed="false">${x}</button>`).join('')}</div>`).join('');
   paper.innerHTML = `${straight ? `<h2>${s.mine}</h2><p class="lead">${s.whom}</p>` : `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.mine} ${s.whom}</p>`}
-    <p class="mine" aria-live="polite"></p>
-    ${s.three.map(([q, list], i) => `<div class="pick${i && !room ? ' off' : ''}" role="group" aria-labelledby="ask${i}"><b id="ask${i}">${q}</b>${list.map((x) => `<button type="button" aria-pressed="false">${x}</button>`).join('')}</div>`).join('')}
-    <div class="foot"><button class="go other again" type="button">${back ?? s.again}</button><button class="go copy" type="button" aria-live="polite">${s.copy}</button></div>
+    <p class="mine" aria-live="polite">${s.three.map(([q]) => q).join(' ')}</p>
+    ${room ? `<p class="lead">${s.alone} <b>${where}</b></p>` : picks}
+    <div class="foot"><button class="go other again" type="button">${back ?? s.again}</button>${room ? '' : `<button class="go copy" type="button" aria-live="polite">${s.copy}</button>`}</div>
     <p class="help">${s.help}</p>${straight ? '' : `<details${room ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>`}`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
   if (!back) sound.bed('cave', 0, 2);
+  if (room) { await tapped($(paper, '.again')); return; }
   const [mine, go] = [$(paper, '.mine'), $(paper, '.copy')];
   const groups = [...paper.querySelectorAll('.pick')];
   const asks = groups.map((x) => [...x.querySelectorAll('button')]);

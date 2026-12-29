@@ -8,7 +8,7 @@ Then you take the yellow away, and the same test says the opposite. You haven't 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
 
-![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock.](docs/story.webp)
+![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over, write one of your own, and the mole asks how you are.](docs/story.webp)
 
 Rabbit Hole is a story of a minute and a half about the health tests that go around in chats and videos. It never says that
 something is a test before you have taken it. You get your paper like anybody would, and then you catch the test cheating.
@@ -47,7 +47,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/yours.jpg" height="440" alt="This paper, you write. Three questions with answers to tap, and a slip of paper that says it in your own words">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/yours.jpg" height="440" alt="You write this paper. Three questions with answers to tap, and a slip of paper that says it in your own words">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -64,8 +64,8 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
   [the WHO warned](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters).
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
-still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. And from any
-moment of the story, *Worried about something?* opens **a paper that you write yourself**. For how long? Where? What does it stop
+still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. If you are
+fine, the next button sends the question to somebody else. If you are not, it helps you to say so. And from any moment of the story, *Worried about something?* opens **a paper that you write yourself**. For how long? Where? What does it stop
 you doing? Three taps, and it says it in your words: *It's been like this for months. It happens in class and at home. It's hard to
 sleep.* You can copy it for a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait.
 
@@ -81,7 +81,8 @@ sleep.* You can copy it for a doctor, a school counsellor or someone you trust, 
 2. **In class, in fifteen minutes.** Add `?class` to the address: one question with eyes closed, two tests for the whole class
    and for the rock, three questions that work with any test, and the first question again. It says from the start that not
    catching a yawn is normal, so nobody gets a nickname. The teacher counts the hands, and the page draws the before and after.
-   A printed sheet gives the timing, and what to do if a student needs help, taken from [a guide for teachers](https://cdpsdocs.state.co.us/safeschools/Resources/SPRC%20Suicide%20Prevention%20Resource%20Center/SPRC%20Role%20of%20Teachers%20in%20Preventing%20Suicide.pdf).
+   Nobody writes about themselves on the big screen: the last page gives [an address](https://ruby570bocadito.github.io/rabbit-hole/?paper)
+   to do it on your own, on your phone. A printed sheet gives the timing, and what to do if a student needs help, taken from [a guide for teachers](https://cdpsdocs.state.co.us/safeschools/Resources/SPRC%20Suicide%20Prevention%20Resource%20Center/SPRC%20Role%20of%20Teachers%20in%20Preventing%20Suicide.pdf).
 
 This can be taught. After ten lessons on how to judge a health claim, in schools in Kenya, Rwanda and Uganda,
 [53 in 100 students passed a test on it one year later](https://pubmed.ncbi.nlm.nih.gov/39478569/), against 29 in 100 without them.
@@ -170,7 +171,8 @@ npm run sources   # opens every source and looks for the words we rely on
 npm run build     # one HTML file that also works offline
 ```
 
-`?test=hall` starts in the burrow, `?test=yawn` with that test, `?class` is for a class, `?friend` asks before and after, and `?lang=es` is in Spanish.
+`?test=hall` starts in the burrow, `?test=yawn` with that test, `?class` is for a class, `?paper` opens the paper that you write
+yourself, `?friend` asks before and after, and `?lang=es` is in Spanish.
 Browsers: Safari 16, Chrome 108 or Firefox 112, or later. So far we have only tried it in Chrome.
 
 No frameworks and no dependencies. The drawings, the illusions and the sounds are made in code. The published page is not allowed to
