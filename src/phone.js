@@ -1,4 +1,4 @@
-// In and out of the phone. The page you were swiping is the screen in somebody's
+// In and out of the phone. The page you are looking at is the screen in the rabbit's
 // hands: the camera can leave it, and later it can go back in.
 
 import { clamp, ease, mix } from './ink.js';

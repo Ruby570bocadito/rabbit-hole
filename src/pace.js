@@ -17,7 +17,9 @@ export class Pace {
 
   wait(ms) {
     return new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
+      // With nobody looking, the story waits
+      const over = () => { if (document.hidden) document.addEventListener('visibilitychange', over, { once: true }); else resolve(); };
+      const timer = setTimeout(over, ms);
       this.hurry = () => { clearTimeout(timer); resolve(); };
     });
   }

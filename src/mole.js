@@ -1,7 +1,7 @@
-// The mole: the feed's algorithm. Huge, blind, polite, and only doing its job.
+// The mole: huge, blind, polite, and only doing its job.
 // It wears a daisy it does not know about.
 
-import { Spring, at, daisy, fill, line, oval } from './ink.js';
+import { Spring, at, daisy, ease, fill, line, oval } from './ink.js';
 
 const FUR = '#64496f';
 const LIGHT = '#7f6189';
@@ -13,7 +13,6 @@ const SKIN_DARK = '#df8b9b';
 const CLAW = '#fff3d6';
 const CLAW_DARK = '#dcc18e';
 const INK = '#22162b';
-const IRIS = '#4fbfe8';
 const CRUMB = '#1b5344';
 
 const CLAWS = [[-34, -46, -52, 0.8], [-20, -62, -24, 1.04], [1, -69, 2, 1.16], [22, -63, 25, 1], [36, -45, 52, 0.76]];
@@ -37,15 +36,25 @@ export function hand(ctx, spread = 0) {
   oval(ctx, CRUMB, 20, -42, 2.6, 2.2);
 }
 
+// A yawn from 0 to 1: a long breath in, everything open, shut, and it tastes what is left. [when, how wide]
+const YAWN = [[0, 0], [0.09, -0.07], [0.5, 0.88], [0.64, 1], [0.75, 0.96], [0.85, 0], [0.9, 0.17], [0.94, 0], [0.97, 0.09], [1, 0]];
+export function wide(t) {
+  if (!t) return 0;
+  const i = Math.max(1, YAWN.findIndex(([when]) => when >= t));
+  const [[a, v], [b, w]] = [YAWN[i - 1], YAWN[i]];
+  return v + (w - v) * ease((t - a) / (b - a)) + (t > 0.5 && t < 0.76 ? Math.sin(t * 190) * 0.012 : 0);
+}
+
 export class Mole {
   constructor() {
     const s = (v, f, b) => new Spring(v, f, b);
     this.n = {
-      lean: s(0, 90, 11), rise: s(0, 95, 14), eyes: s(0, 260, 13), noseX: s(0, 240, 14), noseY: s(0, 240, 12),
-      left: s(0, 260, 15), right: s(0, 260, 15), daisy: s(0, 70, 4), mouth: s(0, 260, 20), lookX: s(0, 120, 15), lookY: s(0, 120, 15),
+      lean: s(0, 90, 11), noseX: s(0, 240, 14), noseY: s(0, 240, 12),
+      left: s(0, 260, 15), right: s(0, 260, 15), daisy: s(0, 70, 4), mouth: s(0, 260, 20), reach: s(0, 170, 19),
     };
     this.clock = 0;
     this.sniffing = 1;
+    this.yawning = 0;
   }
 
   step(dt) {
@@ -58,17 +67,16 @@ export class Mole {
 
   settle() { for (const s of Object.values(this.n)) s.set(s.target); }
 
-  // Local units: it leans on (0, 0), about 300 wide and 250 tall.
-  draw(ctx) {
-    this.body(ctx);
-    this.hands(ctx);
-  }
-
+  // Local units: it leans on (0, 0), about 300 wide and 250 tall. The hands go apart, over the floor.
   hands(ctx) {
     const [left, right] = [this.n.left.value, this.n.right.value];
     const tap = Math.max(0, Math.sin(this.clock * 2.1)) * 3;
     at(ctx, -112, -22 - left * 60 - tap, 180 - 8 + left * 40, 1.02, 1.02, () => hand(ctx));
-    at(ctx, 114, -20 - right * 60, 180 + 9 - right * 40, -0.98, 0.98, () => hand(ctx));
+    const reach = this.n.reach.value;
+    at(ctx, 114 - reach * 62, -20 - right * 74 + reach * 10, 180 + 9 - right * 40 + reach * 34, -0.98, 0.98, () => {
+      hand(ctx);
+      if (this.holding) at(ctx, 2, -84, 180, -0.62, 0.62, () => this.holding(ctx)); // whatever it is showing
+    });
   }
 
   body(ctx) {
@@ -78,7 +86,8 @@ export class Mole {
     // Two quick sniffs, a rest, and again
     const beat = (t * 0.42) % 1;
     const sniff = beat < 0.34 ? Math.abs(Math.sin((beat / 0.34) * Math.PI * 2)) * this.sniffing : 0;
-    at(ctx, 0, 0, v.lean, 1 + breath * 0.6, 1 - breath, () => {
+    const open = wide(this.yawning);
+    at(ctx, 0, 0, v.lean * (1 - open), 1 + breath * 0.6 - open * 0.03, 1 - breath + open * 0.07, () => {
       fill(ctx, FUR, 'M-132 30C-150 -112 -98 -226 0 -226C98 -226 150 -112 132 30Z');
       fill(ctx, DARK, 'M132 30C150 -112 98 -226 0 -226C84 -196 112 -92 84 30Z');
       fill(ctx, LIGHT, 'M-132 30C-150 -112 -98 -226 0 -226C-70 -204 -112 -116 -108 30Z');
@@ -90,41 +99,70 @@ export class Mole {
       oval(ctx, CRUMB, -58, -196, 6, 4.6, -0.5);
       oval(ctx, CRUMB, -45, -206, 4, 3.2, -0.5);
       oval(ctx, CRUMB, 66, -190, 5, 4, 0.6);
+      if (this.doctor) this.#kit(ctx);
       at(ctx, 34, -214, 14 + v.daisy, 1, 1, () => {
         line(ctx, '#7eae34', 5, 'M0 4Q-7 -14 1 -34');
         daisy(ctx, 2, -40, 22, 10);
       });
-      this.#face(ctx, v, sniff);
+      this.#face(ctx, v, sniff * (1 - Math.abs(open)), open);
     });
   }
 
-  #face(ctx, v, sniff) {
-    const nx = v.noseX * 12;
-    const ny = v.noseY * 10 - sniff * 6;
+  // Not a doctor. It found these, and nobody asked.
+  #kit(ctx) {
+    line(ctx, '#cbd5e4', 8, 'M-93 -168Q-2 -206 96 -170');
+    line(ctx, '#f6f9ff', 3, 'M-88 -173Q-2 -208 60 -188');
+    oval(ctx, '#8f9cb3', -26, -194, 24, 23, -0.2);
+    oval(ctx, '#dfe8f5', -27, -195, 21, 20, -0.2);
+    oval(ctx, '#ffffff', -33, -202, 9, 6, -0.6);
+    oval(ctx, '#3b2647', -25, -193, 5.6, 5.4);
+  }
+
+  // Eyes shut tighter than shut, and a tear
+  #squeeze(ctx, k) {
+    line(ctx, CLAW, 4.4, new Path2D([[-1, -84], [1, 85]].map(([side, x]) => [[-7, 9], [2, 12], [11, 8]].map(([y, long]) => `M${x} ${-152 + y}l${side * long * k} ${(y - 2) * 0.7 * k}`).join('')).join('')));
+    oval(ctx, '#a4e2f7', 86, -134 + k * 7, 5.4 * k, 7.4 * k, 0.2);
+    oval(ctx, '#ffffff', 84.5, -136 + k * 7, 1.6 * k, 2.2 * k);
+  }
+
+  // All the way down: jaw, throat, tongue and two teeth of its own
+  #jaw(ctx, open) {
+    const [w, top, low] = [27 + open * 21, -82 - open * 16, -64 + open * 62];
+    const cave = (grow) => new Path2D(`M${-w - grow} ${top}C${-w * 1.16 - grow} ${low - 34 * open} ${-w * 0.74 - grow} ${low + grow} 0 ${low + grow}C${w * 0.74 + grow} ${low + grow} ${w * 1.16 + grow} ${low - 34 * open} ${w + grow} ${top}Z`);
+    fill(ctx, LIGHT, cave(13));
+    fill(ctx, LIGHTER, cave(9));
+    fill(ctx, '#4a1737', cave(0));
+    ctx.save();
+    ctx.clip(cave(0));
+    oval(ctx, '#2c0d24', 0, top + 26, w * 0.62, 34 * open);
+    oval(ctx, SKIN_DARK, 0, low + 3, w * 0.8, 31 * open);
+    oval(ctx, SKIN, -3, low + 5, w * 0.68, 27 * open);
+    line(ctx, SKIN_DARK, 3.4, new Path2D(`M-1 ${low + 4}Q-5 ${low - 8 * open} -2 ${low - 15 * open}`));
+    ctx.restore();
+    const tooth = 11 * open;
+    fill(ctx, CLAW, new Path2D(`M${-w * 0.56} ${low - 7 * open}l4 ${-tooth} 7 ${tooth + 3}zM${w * 0.56} ${low - 7 * open}l-4 ${-tooth} -7 ${tooth + 3}z`));
+  }
+
+  #face(ctx, v, sniff, open) {
+    const nx = v.noseX * 12 * (1 - open);
+    const ny = v.noseY * 10 - sniff * 6 - open * 27;
     // Eye sockets
     oval(ctx, '#543a61', -61, -150, 25, 21, 0.2);
     oval(ctx, '#3b2647', 62, -150, 24, 20, -0.2);
-    if (v.eyes < 0.5) line(ctx, CLAW, 5.6, 'M-77 -150Q-62 -134 -46 -148M47 -148Q63 -134 78 -150');
-    if (v.eyes > 0.02) {
-      const open = Math.max(0, v.eyes);
-      for (const [x, r] of [[-62, 29], [62, 25]]) {
-        at(ctx, x, -150, 0, 0.7 + 0.3 * open, open, () => {
-          oval(ctx, '#ffffff', 0, 0, r, r * 1.08);
-          oval(ctx, IRIS, v.lookX * 8, v.lookY * 8, r * 0.66);
-          oval(ctx, INK, v.lookX * 10, v.lookY * 10, r * 0.38);
-          oval(ctx, '#ffffff', v.lookX * 7 - r * 0.24, v.lookY * 7 - r * 0.28, r * 0.2);
-          oval(ctx, '#ffffff', v.lookX * 7 + r * 0.22, v.lookY * 7 + r * 0.24, r * 0.09);
-        });
-      }
-    }
+    line(ctx, CLAW, 5.6, 'M-77 -150Q-62 -134 -46 -148M47 -148Q63 -134 78 -150'); // closed: it cannot see
+    if (open > 0.3) this.#squeeze(ctx, (open - 0.3) / 0.7);
+    if (open > 0.02) this.#jaw(ctx, open);
     // The snout comes at you
-    fill(ctx, LIGHTER, 'M-33 -152C-64 -112 -52 -50 0 -48C52 -50 64 -112 33 -152C22 -172 -22 -172 -33 -152Z');
-    fill(ctx, LIGHT, 'M33 -152C64 -112 52 -50 0 -48C32 -62 46 -108 16 -165C24 -163 29 -158 33 -152Z');
-    line(ctx, LIGHT, 4, 'M-13 -138Q-1 -144 11 -138M-10 -150Q0 -156 10 -150');
+    at(ctx, 0, -open * 22, 0, 1 + open * 0.05, 1 - open * 0.12, () => {
+      fill(ctx, LIGHTER, 'M-33 -152C-64 -112 -52 -50 0 -48C52 -50 64 -112 33 -152C22 -172 -22 -172 -33 -152Z');
+      fill(ctx, LIGHT, 'M33 -152C64 -112 52 -50 0 -48C32 -62 46 -108 16 -165C24 -163 29 -158 33 -152Z');
+    });
+    at(ctx, 0, -open * 22, 0, 1, 1, () => line(ctx, LIGHT, 4, 'M-13 -138Q-1 -144 11 -138M-10 -150Q0 -156 10 -150'));
     // Mouth and one tooth that went its own way
-    line(ctx, INK, 4.6, new Path2D(`M${nx * 0.4} -72V-64M-25 ${-68 - v.mouth * 5}Q-13 ${-54 + v.mouth * 4} ${nx * 0.4} -63Q14 ${-54 + v.mouth * 4} 27 ${-70 - v.mouth * 5}`));
-    fill(ctx, CLAW, 'M9 -60l9 -3 -1 12q-6 2 -8 -9z');
-    line(ctx, CLAW, 2.6, 'M-44 -96Q-78 -110 -106 -100M-46 -88Q-78 -90 -112 -76M-42 -80Q-68 -74 -92 -56M44 -96Q78 -110 104 -98M46 -88Q80 -90 110 -78M42 -80Q68 -72 90 -58');
+    if (open < 0.02) line(ctx, INK, 4.6, new Path2D(`M${nx * 0.4} -72V-64M-25 ${-68 - v.mouth * 5}Q-13 ${-54 + v.mouth * 4} ${nx * 0.4} -63Q14 ${-54 + v.mouth * 4} 27 ${-70 - v.mouth * 5}`));
+    at(ctx, 0, -open * 24, 0, 1 + open * 0.25, 1 + open * 0.5, () => fill(ctx, CLAW, 'M9 -60l9 -3 -1 12q-6 2 -8 -9z'));
+    at(ctx, -44, -88 - open * 22, open * 21, 1, 1, () => line(ctx, CLAW, 2.6, 'M0 -8Q-34 -22 -62 -12M-2 0Q-34 -2 -68 12M2 8Q-24 14 -48 32'));
+    at(ctx, 44, -88 - open * 22, -open * 21, 1, 1, () => line(ctx, CLAW, 2.6, 'M0 -8Q34 -22 60 -10M2 0Q36 -2 66 10M-2 8Q24 16 46 30'));
     at(ctx, nx, ny, 0, 1 + sniff * 0.05, 1 - sniff * 0.04, () => {
       fill(ctx, SKIN_DARK, 'M-37 -104C-38 -124 -18 -131 0 -131C18 -131 38 -124 37 -104C35 -84 14 -73 0 -73C-14 -73 -35 -84 -37 -104Z');
       fill(ctx, SKIN, 'M-37 -104C-38 -124 -18 -131 0 -131C17 -131 32 -124 31 -108C28 -92 10 -84 -4 -84C-20 -84 -35 -90 -37 -104Z');
@@ -133,22 +171,4 @@ export class Mole {
       oval(ctx, '#8d3f5c', 13, -99, 6.2, 7.6, -0.3);
     });
   }
-}
-
-// From above, swimming through the ground. It faces right, about 110 long.
-export function digger(ctx, clock, effort = 1) {
-  const stroke = (phase) => Math.sin(clock * 13 + phase) * effort;
-  line(ctx, SKIN_DARK, 7, new Path2D(`M-48 0Q-60 ${5 + stroke(1) * 5} -70 ${stroke(2) * 7}`));
-  for (const side of [-1, 1]) {
-    const s = stroke(side > 0 ? 0 : Math.PI);
-    at(ctx, 20 + s * 11, side * (29 + Math.abs(s) * 2), 90 + side * (34 + s * 40), 0.56 * side, 0.56, () => hand(ctx, 0.1));
-  }
-  fill(ctx, DARK, 'M-52 0C-54 -30 -26 -40 4 -35C32 -29 47 -13 52 0C47 14 32 30 4 36C-26 41 -54 30 -52 0Z');
-  fill(ctx, FUR, 'M-52 0C-54 -30 -26 -40 4 -35C32 -29 47 -13 52 0C44 9 24 20 0 23C-28 27 -50 18 -52 0Z');
-  fill(ctx, LIGHT, 'M-44 -8C-38 -28 -8 -32 18 -24C2 -22 -26 -20 -44 -8Z');
-  fill(ctx, LIGHTER, 'M36 -13C50 -11 61 -6 64 0C61 6 50 11 36 13C42 5 42 -5 36 -13Z');
-  line(ctx, CLAW, 2.6, 'M32 -17q5 -3 8 1M32 17q5 3 8 -1');
-  oval(ctx, SKIN_DARK, 65, 1, 8.5, 8);
-  oval(ctx, SKIN, 64, -1, 7, 6.4);
-  daisy(ctx, 10, -2, 15, clock * 9);
 }

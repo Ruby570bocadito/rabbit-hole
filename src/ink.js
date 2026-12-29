@@ -4,19 +4,16 @@
 export const C = {
   // The ground: one bottle green in flat steps, darker as it goes down.
   soil: ['#23664f', '#1b5344', '#154138', '#0f302c', '#0a2122'],
-  vein: ['#2f7a5e', '#266551', '#1e5145', '#173f39', '#122f2e'], // things buried in each layer
+  vein: ['#2f7a5e', '#266551', '#1e5145', '#173f39', '#122f2e'], // the things buried in each layer
   tunnel: '#4c9a78',
   tunnelDark: '#0c2723',
   night: '#06130f',
   grass: '#a8cf45',
   grassDark: '#7eae34',
-  sky: '#a4e2f7', // the colour of "with eyes": the sky and the mole's iris
-  glow: '#d9f5ff',
-  skyDeep: '#4fbfe8',
+  sky: '#a4e2f7',
   far: '#8fd0d6',
   cream: '#fff3d6',
-  lie: '#ff5a3d', // misleads. Nothing else in the page may use it
-  lieDark: '#c23a2a',
+  lie: '#ff5a3d', // coral: the head of a slip
   ink: '#1a1d2b',
 };
 
@@ -78,19 +75,24 @@ export class Spring {
   }
 }
 
-// A sheet to draw on once and stamp many times. `dry` hands it over finished,
-// so the browser paints it now and not in the middle of a camera move.
+// A blank canvas to draw on once and stamp many times.
 export const page = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-export const sheet = (w, h = w) => {
-  const c = globalThis.OffscreenCanvas && new OffscreenCanvas(w, h);
-  return c?.getContext('2d') ? c : page(w, h); // some browsers have one that cannot draw
-};
-export const dry = (c) => c.transferToImageBitmap?.() ?? c;
+
+// Random numbers that repeat: the same ground on every visit.
+export function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 export const mix = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-export const easeOut = (t) => 1 - (1 - t) ** 3;
 
 // A closed soft curve through points.
 export function loop(points) {

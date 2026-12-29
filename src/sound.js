@@ -1,6 +1,5 @@
-// Rabbit Hole, out loud, with no recordings. The feed sounds lovely and somebody digs underneath: each
-// video is three notes, so a visit is a tune you write with your stops. Later the mole digs, and those
-// stops come back as a path: deeper is lower, and longer is longer.
+// The sounds of the visit, with no recordings: every one is computed here. Somebody digs
+// under the ground, the meadow and the den have their own noises, and the mole mumbles.
 
 let ctx, volume, places; // nothing exists before the first touch
 let where, t; // of the sound being made
@@ -13,7 +12,6 @@ const maybe = (odds, line) => (rnd(0, 1) < odds ? `, ${line}` : '');
 
 // A, B, C#, E, F#: A major on the grass, F# minor down there
 const hz = (step) => 440 * 2 ** (Math.floor(step * 2.4) / 12);
-const under = (depth) => 4 - Math.round(depth * 10);
 
 const node = (kind, options, ...to) => {
   const n = new window[`${kind}Node`](ctx, options);
@@ -24,20 +22,12 @@ const gain = (level, ...to) => node('Gain', { gain: level }, ...to);
 const aim = (param, value, at, speed) => param.setTargetAtTime(value, at, speed);
 
 const WHO = {
-  // Struck: times the note, loudness, seconds. High parts die first; how fast tells wood from glass
-  wood: '1 1 1.6, 2 .3 .9, 4 .25 .4',
-  clay: '1 1 .5, 2.71 .4 .22',
-  toy: '1 .7 .9, 2.76 .25 .4',
+  // Struck: times the note, loudness, seconds. High parts die first; how fast tells a knock from glass
   glass: '1 .8 2.4, 2.32 .1 1.1',
-  comb: '1 .8 1.9',
-  felt: '1 .7 2, 2 .2 1.2',
-  bowl: '1 .5 3, 1.009 .4 3, 2.7 .1 1.6',
   knock: '1 1 .07, 2.42 .6 .05',
   string: '1 .5 2, 2 .38 1.2, 3 .27 .8, 4 .15 .5',
   drum: { parts: '1 1 .4, 1.98 .5 .24, 2.95 .3 .16', bend: 1.4 },
   // Blown: first the breath, and then the note, a little flat
-  flute: { parts: '1 .5 99, 3 .05 99', breath: .5, attack: .03, hold: .17, bend: .96 },
-  bottle: { parts: '1 .7 99', breath: .6, attack: .06, hold: .2, bend: .96 },
   choir: { parts: '1 .7 999, 3 .1 999', attack: .6, release: 1.6 },
   bird: { parts: '1 1 99', attack: .02, release: .08 },
   // Noise through an opening that moves
@@ -104,36 +94,12 @@ function make(name) {
   return buffer;
 }
 
-// Who plays each topic, and its three notes
-const TOPICS = {
-  pets: 'string 0 2 1', // on tiptoe
-  football: 'drum -4 -4 -2', // a ball is a drum
-  cooking: 'clay 0 -1 2', // wooden spoon, clay pot
-  games: 'toy 5 6 8',
-  science: 'glass 5 9 8',
-  school: 'flute 3 2 4', // the recorder we all had to learn
-  gym: 'string -4 -2 -5', // a double bass doing press-ups
-  food: 'bottle -5 -4 -2',
-  skin: 'felt 2 1 0', // a piano wrapped in felt
-  sleep: 'comb 7 6 5', // a music box
-  mind: 'bowl 1 0 1', // round and round
+// Short noises the visit asks for by name
+const EFFECTS = {
+  thud: 'drum 118 1 0, crumbs 420 .35 .05',
+  snap: 'knock 1500 .7 0, air 2600 .3 .01',
+  rip: 'claw 1500>2700 .8 .15',
 };
-let verse = 7;
-
-function beat({ n = 1, topic, loop }) {
-  const [who, ...tune] = (TOPICS[topic] ?? TOPICS.pets).split(' ');
-  // The left hand goes round four old chords, one per video
-  if (n === 1 && !loop) score(`wood ${[-5, -6, -4, -2][++verse % 4]} .25 .7`);
-  const step = [2, 0, 1, 3, 0, 2, 4, 1][verse % 8] + +tune[n - 1];
-  const loud = [.5, .42, .6][n - 1] * (loop ? .4 : 1);
-  if (n === 3) {
-    // A punchline: a little run-up, the note, a knuckle on the box
-    score(`${who} ${step - 1} ${loud * .4} .03, knock 620 ${loud * .7} 0 .19`);
-    t += .075;
-    beds.scratch.next = t + .6; // you stayed, and somebody noticed
-  }
-  score(`${who} ${step} ${loud}`);
-}
 
 // Four claws that never arrive together, and what they loosen
 const stroke = (f, loud) => `claw ${f}+${f}+${f}+${f} ${loud} .01 0 .024, crumbs ${f} ${loud * rnd(.2, .8)} .1 .09`;
@@ -171,15 +137,22 @@ const MOUTH = `aá 1 .5 700 1250, eé .9 .5 480 1700, iíy .8 .5 330 2000, oó 1
 bdglrvw .18 .45 380 1300, ptkqc 0 .04 400 1400 1500, sfzjx .03 .06 350 1600 2900, .?!… 0 0 450 1200`.split(/,\s/).map((line) => line.split(' '));
 let voice;
 
-// He says how many seconds it takes him
-function speak(text) {
-  const from = t;
+// A throat, a mouth and a nose, still quiet
+function head() {
   if (voice) aim(voice.gain, 0, t, .02); // he never talks over himself
   const mine = voice = gain(3, places.field, gain(.4, where));
   const [lips, nose] = [gain(0, mine), gain(0, mine)];
   const hollows = [[lips, .8, 450, 5], [lips, -1.6, 1100, 7], [lips, 1.6, 2500, 8], [nose, .8, 280, 3], [nose, .5, 1080, 6]]
     .map(([to, level, frequency, Q]) => node('BiquadFilter', { type: 'bandpass', frequency, Q }, gain(level, to)));
   const throat = node('AudioBufferSource', { buffer: make('throat'), loop: true }, ...hollows);
+  throat.onended = () => mine.disconnect();
+  return { throat, lips, nose, hollows };
+}
+
+// He says how many seconds it takes him
+function speak(text) {
+  const from = t;
+  const { throat, lips, nose, hollows } = head();
   throat.start(t);
   const words = `${text.toLowerCase().replace(/\d/g, 'vei')}.`;
   [...words].forEach((letter, i) => {
@@ -196,41 +169,35 @@ function speak(text) {
     t += end ? .14 : +hum ? .07 : .3;
   });
   throat.stop(t);
-  throat.onended = () => mine.disconnect();
   return t - from;
 }
 
-let trail = []; // the tune of your burrow, to be played again with eyes
-let last = 0; // and its last note
-
-function chamber({ depth = 0, seconds = 4, lies }) {
-  last = under(depth) + (under(depth) === last); // never the same note twice in a row
-  score(`wood ${last} ${.34 + .02 * seconds} ${.08 + seconds * .2}${maybe(lies, 'knock 1250+1500 .3 0 .05 .035')}`); // liars have teeth
+// Air in, one long "aaa" that comes down the stairs, and lips. The rabbit does it too, two sizes smaller
+function yawn(small) {
+  const k = small ? .5 : 1;
+  const up = small ? 13 : 0;
+  score(`air 420>1500 .4 ${1.1 * k}`);
+  t += 1.35 * k;
+  const { throat, lips, nose, hollows } = head();
+  throat.start(t);
+  for (const [long, open, hum, f1, f2, step] of [[.3, .5, .4, 420, 950, -10], [.35, 1, .3, 720, 1250, -4], [.4, 1, .3, 780, 1200, -5], [.45, .7, .4, 560, 900, -9], [.3, .1, .6, 330, 850, -14]]) {
+    for (const [param, value] of [[throat.playbackRate, hz(step + up) / 110], [lips.gain, open * (small ? .5 : 1)], [nose.gain, hum * k], [hollows[0].frequency, f1 * (small ? 1.5 : 1)], [hollows[1].frequency, f2 * (small ? 1.5 : 1)]]) aim(param, value, t, .11 * k);
+    t += long * k;
+  }
+  throat.stop(t + .05);
+  score(`air 1200>420 .25 ${.5 * k}, knock 760+640 .22 0 ${.24 * k} .17`);
 }
 
-// Every sound, and where it happens
+// Every sound, and where it happens: on the screen, out in the field or down in the den
 const SOUNDS = {
-  feed: {
-    beat,
-    swipe() { score('air 1000>2400 .3 .02, claw 2600 .3 .06 .02'); beds.scratch.next = t + 1; }, // you leave: he stops to listen
-    like: 'drum 0+3 .3 0',
-    hold: 'knock 420+520+650+800 .4 0 0 .1',
-    menu: 'wood -2+0 .25 .06, air 900>2100 .3 .05',
-    refuse: 'wood 0+-2 .3 .04',
+  screen: {
+    effect: ({ name }) => score(EFFECTS[name]),
     tap: 'knock 700 .5 0',
     page: 'air 2000>2600 .3 0',
   },
   field: {
-    caught() {
-      aim(places.feed.gain, 0, t, .006);
-      aim(places.feed.gain, 1, t + 3, .05);
-      score('string -5+-2+0 .5 .1 0 .01, knock 350 .6 0 .14');
-      trail = [];
-    },
     shrink: 'choir 440>220+440>330+440>554+440>880 .16 .4, air 1500>500 .4 1.5',
-    you: 'string 1+4 .6 .15',
     claw: `${stroke(2100, 1.5)}, string 220+310+270 .9 0`,
-    out: 'wood -5+-2+0+2+3+5 .32 3, choir 0+3+5 .09 .7',
   },
   cave: {
     open: 'claw 1600>380 1.9 1, string 220+310+270+390 .8 0, drum 190 1 0 .03, crumbs 1300 .8 .5 .5',
@@ -238,17 +205,8 @@ const SOUNDS = {
     sniff: 'nose 900>2000+900>2000+900>2000 1 0 0 .2',
     rise: 'claw 400>700 1 .25, crumbs 900 .5 0 .2',
     speak: ({ text = '' }) => speak(text),
-    dig(detail) { chamber(detail); trail.push(last); score('claw 900>500 .35 .06'); },
-    here: () => score(`wood ${last} .4, choir ${last}+${last + 3} .2 1.5`),
-    whole: 'wood 4+3+2+1+0+-1+-2+-3+-4+-5 .5 .1, wood -6+-1 .4 3 1.5 0, choir -6+-3+-1 .15 1.5 .9',
-    room(detail) { last = 99; chamber(detail); },
-    eyes: 'knock 900+900 .3 0 0 .16, glass 0+2+3+5+7 .3 3 .42',
-    seeing: () => score(`glass ${(trail.shift() ?? 4) + 5} .4 .5`),
-    shovel: ({ good }) => score(`${stroke(1900, 1.2)}, drum 200 1.2 0 .2, air 420>200 1.2 .03 .2, crumbs 1500 1 .1 .22${maybe(good, 'wood -3+0 .36 .5 .24')}`),
-    missed: () => speak('m.'),
-    elsewhere() { speak('m m?'); score(stroke(2100, .6)); },
-    up: ({ depth = 0 }) => score(`wood ${under(depth) - 1}+${under(depth)} .35 .5`),
-    stuck() { score('wood -2+-1 .36 .5 0 .2'); t += .4; speak('m m?'); },
+    yawn: ({ small }) => yawn(small),
+    seeing: 'glass 9 .4 .5',
   },
 };
 
@@ -271,7 +229,7 @@ export const sound = {
         wave[i] = low * left;
       }
     }
-    places = { field, feed: gain(1, field), cave: gain(1, field, node('Convolver', { buffer }, gain(.4, field))) };
+    places = { field, screen: gain(1, field), cave: gain(1, field, node('Convolver', { buffer }, gain(.4, field))) };
     for (const name in BEDS) beds[name] = { next: 0, g: gain(0, places[name] ?? field) };
     setInterval(tick, 90);
     document.addEventListener('visibilitychange', () => ctx[document.hidden ? 'suspend' : 'resume']());
