@@ -1,5 +1,5 @@
 // The end of the fall: no light at all, and the hand from the meadow. It lights three yellow lights around another one,
-// asks you to look, and hands you a paper. Then it counts the lights without seeing them, and there were always three.
+// asks you to look, and counts them without seeing them: there were always three. And you get a paper all the same.
 
 import { Dots } from './dots.js';
 import { C, Spring, at, clamp, fill, line, mix, oval } from './ink.js';
@@ -23,10 +23,10 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
   // Everything goes in steps of the grid, from the middle light. The eyes are the last thing you see on the way down
   const eyes = { open: spring(1.25, 420, 26), x: spring(0, 200, 20), y: spring(1, 200, 20), home: spring(still ? 1 : 0, 170, 15), from: null, next: 2.4, shut: 0 };
   const claw = { x: spring(1.9, 90, 15), y: spring(AWAY, 90, 14), lean: spring(0, 90, 7) };
-  const note = { x: spring(1.9), y: spring(AWAY), k: spring(1), text: null, mine: false };
+  let note = null; // its paper
   const counted = [0, 1, 2].map(() => spring(0, 300, 13));
   const glint = { at: null, k: 0 }; // the light that you have touched, and it was on
-  const all = [eyes.open, eyes.x, eyes.y, eyes.home, ...Object.values(claw), note.x, note.y, note.k, ...counted];
+  const all = [eyes.open, eyes.x, eyes.y, eyes.home, ...Object.values(claw), ...counted];
 
   // Where the eyes are: they fall with the rabbit, and then they have their place
   const face = ({ s, x, y }) => [x - s * 1.9, y + s * EYES].map((to, i) => (eyes.from ? mix(eyes.from[i ? 'y' : 'x'], to, eyes.home.value) : to));
@@ -61,7 +61,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
     const q = s / 19.4; // the hand and its paper fit between the last light and the edge
     const [cx, cy] = [x + claw.x.value * s, y + claw.y.value * s];
     if (cy < h + s * 3) {
-      at(ctx, cx, cy, claw.lean.value, q, q, () => offer(ctx, note.mine ? null : note.text, true));
+      at(ctx, cx, cy, claw.lean.value, q, q, () => offer(ctx, note, true));
       // Its arm comes out of nowhere
       const [top, low] = [cy + s * 0.55, cy + s * 2.1];
       const fade = ctx.createLinearGradient(0, top, 0, low);
@@ -70,7 +70,6 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       ctx.fillStyle = fade;
       ctx.fillRect(cx - s * 0.75, top, s * 1.5, s * 3); // no wider: the eyes are near
     }
-    if (note.text && note.mine) at(ctx, x + note.x.value * s, y + note.y.value * s, -4, note.k.value * q, note.k.value * q, () => offer(ctx, note.text));
     if (glint.at && glint.k < 1) {
       glint.k = Math.min(1, glint.k + dt * 1.4);
       Object.assign(ctx, { strokeStyle: '#ffe600', lineWidth: 2.4 * u * (1 - glint.k), globalAlpha: 1 - glint.k });
@@ -82,7 +81,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
     counted.forEach((one, i) => {
       if (one.value < 0.02) return;
       Object.assign(ctx, { font: FONT.replace('#', s * 0.95 * one.value), fillStyle: '#fff3d6', textAlign: 'center' });
-      ctx.fillText(String(i + 1), spots[i][0] + s * 0.66, spots[i][1] + s * 0.32);
+      ctx.fillText(String(i + 1), spots[i][0] + s * (spots[i][1] > y ? -0.66 : 0.66), spots[i][1] + s * 0.32); // the lowest one has the paper on its right
       ctx.textAlign = 'left';
     });
   };
@@ -90,12 +89,12 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
   stage.append(root);
   const lights = new Dots(root.firstChild, { centre: 0.28, under, over });
   // Everything is painted once before anybody looks: the first time takes a phone a moment, and nobody wants it on the way down
-  Object.assign(note, { text: test.papers.maybe });
-  for (const s of [claw.y, note.y]) s.set(2);
+  note = test.papers.maybe;
+  claw.y.set(2);
   for (const one of counted) one.set(1);
   for (const middle of [1, 0.5]) { lights.on.middle = middle; lights.shoot(); }
-  Object.assign(note, { text: null });
-  for (const s of [claw.y, note.y]) s.set(AWAY);
+  note = null;
+  claw.y.set(AWAY);
   for (const one of counted) one.set(0);
   Object.assign(eyes, { from: null });
   Object.assign(lights, { asleep: true, on: { middle: 0, yellow: [0, 0, 0], blue: 0 } });
@@ -139,7 +138,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       await pace.wait(190);
       tap('pop');
       pop(i);
-      if (!i) says(t.stare, { tail: 0.72, small: t.wait }); // you have had time to read who it was
+      if (i === 2) says(t.stare, { tail: 0.72, small: t.wait }); // you have had time to read who it was
       await pace.wait(90);
     }
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
@@ -189,12 +188,31 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
         sound.play('effect', { name: 'ting' });
         sound.bed('scratch', 0, 0.4);
         gone = seen ? 0 : 1;
-        await pace.wait(glint.at ? 750 : 300);
+        await pace.wait(glint.at ? 600 : 250);
+        /* ---- It counts them ---- */
+        step('three');
+        words.say(t.counts[gone]);
+        grow(400, (k) => { lights.on.blue = 1 - k; });
+        for (const one of [claw.x, claw.y]) Object.assign(one, { force: 230, brake: 23 });
+        for (const [i, [a, b]] of lights.spots.entries()) {
+          reach((a - lights.x) / lights.s, (b - lights.y) / lights.s);
+          look(claw.x.target / 2, -1);
+          await pace.wait(i ? 270 : 420);
+          counted[i].target = 1;
+          tap('toc');
+          navigator.vibrate?.(12);
+          await pace.wait(190);
+        }
+        await pace.wait(300);
+        for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
+        claw.x.target = 2.4;
+        claw.y.target = AWAY;
+        await pace.wait(260);
       }
-      /* ---- And its paper ---- */
+      /* ---- And its paper, all the same ---- */
       step('paper');
       words.hush();
-      note.text = test.papers[RULES.dots({ gone })];
+      note = test.papers[RULES.dots({ gone })];
       sound.play('claw');
       claw.x.target = 2.28;
       claw.y.target = EYES + 0.7;
@@ -204,39 +222,8 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       eyes.open.target = 1.2;
       await pace.wait(420);
       sound.play('effect', { name: 'snap' });
-      await words.ask(gone === null ? t.skipped : t.was, [t.some], { small: t.viral });
-      /* ---- It counts them ---- */
-      step('three');
-      Object.assign(note, { mine: true });
-      for (const k of ['x', 'y']) note[k].set(claw[k].value);
-      Object.assign(note.x, { target: -1.9 });
-      Object.assign(note.y, { target: EYES + 1.9 });
-      note.k.target = 0.72;
-      sound.play('page');
-      grow(500, (k) => { lights.on.blue = 1 - k; });
-      eyes.open.target = 1;
-      const [big, small] = gone ? t.never : t.always;
-      words.say(big, { small });
-      let counting = true;
-      (async () => {
-        for (const i of [0, 1, 2]) {
-          const [a, b] = lights.spots[i];
-          reach((a - lights.x) / lights.s, (b - lights.y) / lights.s);
-          look(claw.x.target / 2, -1);
-          await pace.wait(330);
-          if (!counting) return;
-          counted[i].target = 1;
-          tap('toc');
-          navigator.vibrate?.(12);
-          await pace.wait(240);
-          if (!counting) return;
-        }
-        claw.x.target = 2.4;
-        claw.y.target = AWAY;
-      })();
-      await words.answers([t.light]);
-      counting = false;
-      return { gone, paper: note.text };
+      await words.ask(gone === null ? t.skipped : t.was, [t.light], { small: t.viral[gone ?? 1] });
+      return { gone, paper: note };
     },
     async out() {
       sound.play('effect', { name: 'switch' });

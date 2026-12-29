@@ -74,7 +74,7 @@ export function below({ place, words, stage, copy, step, still }) {
   async function story() {
     ready();
     const night = dark;
-    says(t.me, { tail: 0.5 }); // two hands come out of the grass, and somebody answers you
+    says(t.me[0], { tail: 0.5, small: t.me[1] }); // you fall, and somebody answers you
     await place.fall(night.begin);
     night.begin();
     const { gone, paper } = await night.play();
@@ -172,7 +172,7 @@ export function below({ place, words, stage, copy, step, still }) {
     /* ---- And you? He has just seen how it is done ---- */
     step('how');
     says(t.how, { pose: 'think', small: t.secret });
-    const how = await words.answers(t.hows, { patience: PATIENCE });
+    let how = await words.answers(t.hows, { patience: PATIENCE });
     mole.pose(how === 0 ? 'cheer' : 'open');
     rabbit.act(how === 0 ? 'nod' : 'doubt');
     if (how === 0) {
@@ -181,18 +181,18 @@ export function below({ place, words, stage, copy, step, still }) {
       return { gone, tries };
     }
     // If you are not that well, you can tell somebody
-    let [line, links] = how ? [t.soso, [t.who]] : [t.free, []];
-    for (;;) {
-      says(line);
-      if (await words.answers([t.up], { links }) !== 1) break;
+    says(how ? t.soso : t.free);
+    if (how && await words.answers([t.who], { links: [t.up] }) === 0) {
       lit(true);
       rabbit.feel('curious'); // it listens
       await own.write({ from: inHands(), done: copy.sheet.store });
       lit(false);
       rabbit.feel('calm');
       step('how');
-      [line, links] = [t.about, []];
+      says(t.about);
+      how = null;
     }
+    if (how === null) await words.answers([t.up]);
     return { gone, tries };
   }
 

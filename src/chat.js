@@ -1,10 +1,12 @@
 // A friend writes. A video has told Alex something, and Alex half believes it. You have just learnt a good joke about a
-// rock, and you know that the test is fake. Neither of them is what Alex needs: a person gets a question.
+// rock, and you know that the test is fake. Neither of them is what Alex needs: a person gets a question. And then some
+// help to say it: a paper with three gaps, which is the one you can write for yourself too.
 
 import { at } from './ink.js';
 import { Paper } from './paper.js';
 import { slip, stone } from './slip.js';
 import { sound } from './sound.js';
+import { ink } from './yours.js';
 
 // Somebody with spines, and you can tell how they are. The face is in the styles, by `data-mood`
 const SPINES = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; const r = i % 2 ? 19 : 27; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('L');
@@ -91,8 +93,20 @@ export function chat({ place, words, stage, copy, step, still }) {
     await pace.wait(400);
     feels('');
     await says(c.told, 950);
-    await pace.wait(400);
-    await says(c.thanks, 950);
+    await pace.wait(300);
+    await says(c.stuck, 900);
+    await words.ask(c.lost, [c.help]);
+    words.hush();
+    // You give the gaps, and Alex the words. The first one you already know: you asked
+    const own = bubble('me', `<span class="own"><b>${c.own}</b><span class="lines">${c.three.map(([line]) => `<span>${line.replace('…', '<i></i>')}</span>`).join('')}</span></span>`);
+    await pace.wait(650);
+    for (const [i, gap] of own.querySelectorAll('i').entries()) {
+      if (i) { now.textContent = c.writing; await pace.wait(420); }
+      await ink(world, gap, c.three[i][1]);
+    }
+    now.textContent = '';
+    await pace.wait(450);
+    await says(c.thanks, 900);
     feels('glad');
     sound.play('seeing');
     rabbit.feel('happy');

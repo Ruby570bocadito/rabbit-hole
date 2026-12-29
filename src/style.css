@@ -168,7 +168,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .dark canvas { display: block; width: 100%; height: 100%; }
 .dark.in { opacity: 1; pointer-events: auto; }
 .dark.off { opacity: 0; transition-duration: .22s; }
-#stage:is([data-step="fall"], [data-step="dark"], [data-step="lights"]) :is(.corner, .mute) { opacity: 0; pointer-events: none; transition: opacity .3s; }
+#stage:is([data-step="fall"], [data-step="dark"], [data-step="lights"], [data-step="three"]) :is(.corner, .mute) { opacity: 0; pointer-events: none; transition: opacity .3s; }
 #stage[data-step="lights"] .said { filter: brightness(.7); transition: filter 1.2s 3.4s; } /* once you have read it, it keeps quiet */
 /* A paper that somebody holds up to read, and its other side */
 .paper { position: absolute; z-index: 3; inset: 0 0 max(12cqh, 104px); display: grid; place-items: center; padding: 58px 5cqw 0; pointer-events: none; }
@@ -201,6 +201,11 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .bubble canvas { display: block; width: min(100%, 165px); height: auto; margin: 0 auto 4px; }
 .film { display: block; width: min(58cqw, 225px); margin: -3px -8px -4px; border-radius: 12px; overflow: hidden; background: #1a1d2b; color: var(--cream); }
 .film b { display: block; padding: 5px 10px 7px; font-size: min(3.9cqw, 15px); line-height: 1.2; }
+/* A paper with three gaps, inside the chat */
+.own { display: block; margin: -2px -7px -3px; border-radius: 8px 13px 9px 12px; overflow: hidden; background: #fffaf0; rotate: -1deg; box-shadow: 0 2px 0 #0002; }
+.own b { display: block; padding: 5px 12px 6px; background: #a4e2f7; font: 800 min(4.3cqw, 17px)/1.15 var(--display); }
+.leaf .own .lines { display: block; min-height: 0; margin: 5px 12px 9px; font-size: min(4.3cqw, 17px); }
+.own .lines > span { display: block; }
 .bubble.typing p { display: flex; gap: 5px; padding: 13px 15px; }
 .bubble.typing i { width: 8px; height: 8px; border-radius: 50%; background: #7b8498; animation: typing 1s ease-in-out infinite; }
 .bubble.typing i:nth-child(2) { animation-delay: .15s; }

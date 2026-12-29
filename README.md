@@ -25,8 +25,8 @@ leaves the page.
    it is about to pass *ten seconds without breathing, healthy lungs*.
 4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
    words, for a doctor or someone you trust. The rabbit eats the other one, and keeps yours behind its ear.
-5. **Answer Alex.** A video has told your friend that they have anxiety. You can send the joke about the rock, or ask how they are.
-   Try the joke first, and see what Alex doesn't say.
+5. **Answer Alex.** A video has told your friend that they have anxiety. You can send the joke about the rock, tell them that it's fake,
+   or ask how they are. Two of the three make Alex stop writing.
 6. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
@@ -67,8 +67,9 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
 still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story Alex writes *"4 fingers
-down out of 5. it says i have anxiety"*. Send the rock, and Alex says *"haha ok"*, starts to write something, and deletes it. Ask
-*"how are you doing?"*, and Alex tells you, and then tells their mom. You don't have to fix anything: you only had to ask.
+down out of 5. it says i have anxiety"*. Send the rock, and Alex says *"haha ok"*, starts to write something, and deletes it. Say that
+it's fake, and the same happens: **the test is fake, and what Alex feels isn't.** Ask *"how are you doing?"*, and Alex tells you, and then
+tells their mom. Being right about the test was the easy part.
 
 The mole has been watching, and he asks you the one thing that no test asked: *How are you?* He doesn't write it down. If you are
 fine, the next button sends the flowers to somebody else.

@@ -43,7 +43,7 @@ export function yours({ place, words, stage, copy, step }) {
       gaps[i].classList.add('now');
       const n = await words.ask(question, list.map(([label]) => label), { pairs: true });
       told.picks[i] = [n];
-      await ink(gaps[i], list[n][1]);
+      await ink(world, gaps[i], list[n][1]);
     }
     said = told;
     // Nobody eats this one
@@ -57,22 +57,22 @@ export function yours({ place, words, stage, copy, step }) {
     rabbit.keep();
     sound.play('effect', { name: 'snap' });
   }
+}
 
-  // It writes itself, like a pen: what is left of the word has its place from the start
-  async function ink(gap, text) {
-    const line = gap.parentElement;
-    if (!text) { line.remove(); return; }
-    line.parentElement.setAttribute('aria-busy', 'true');
-    gap.className = 'ink';
-    gap.innerHTML = '<span></span><span class="rest"></span>';
-    const [now, rest] = gap.children;
-    let heard = 0;
-    await world.tween(Math.min(480, 160 + 16 * text.length), (k) => {
-      const n = Math.ceil(k * text.length);
-      if (n - heard > 3) { heard = n; sound.play('effect', { name: 'tick' }); }
-      now.textContent = text.slice(0, n);
-      rest.textContent = text.slice(n);
-    });
-    line.parentElement.removeAttribute('aria-busy');
-  }
+// It writes itself, like a pen: what is left of the word has its place from the start
+export async function ink(world, gap, text) {
+  const line = gap.parentElement;
+  if (!text) { line.remove(); return; }
+  line.parentElement.setAttribute('aria-busy', 'true');
+  gap.className = 'ink';
+  gap.innerHTML = '<span></span><span class="rest"></span>';
+  const [now, rest] = gap.children;
+  let heard = 0;
+  await world.tween(Math.min(480, 160 + 16 * text.length), (k) => {
+    const n = Math.ceil(k * text.length);
+    if (n - heard > 3) { heard = n; sound.play('effect', { name: 'tick' }); }
+    now.textContent = text.slice(0, n);
+    rest.textContent = text.slice(n);
+  });
+  line.parentElement.removeAttribute('aria-busy');
 }
