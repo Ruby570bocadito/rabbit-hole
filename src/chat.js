@@ -1,5 +1,5 @@
 // A friend writes. A video has told Alex something, and Alex half believes it. You have just learnt a good joke about a
-// rock, and here is where it doesn't work: the rock is for tests, and a person gets a question.
+// rock, and you know that the test is fake. Neither of them is what Alex needs: a person gets a question.
 
 import { at } from './ink.js';
 import { Paper } from './paper.js';
@@ -65,26 +65,29 @@ export function chat({ place, words, stage, copy, step, still }) {
 
     feels('worried');
     await says(c.asks, 900);
-    let tries = 1;
-    if (await words.ask(c.what, c.answers, { tall: true }) === 0) {
-      // The joke is good. And then somebody starts to write, and doesn't
-      tries = 2;
+    const said = await words.ask(c.what, c.answers, { tall: true });
+    const asked = said === 2;
+    if (!asked) {
+      // The joke is good, and the other one is true. And then somebody starts to write, and doesn't
       words.hush();
-      bubble('me', `<canvas width="330" height="222" role="img" aria-label="${c.alt}"></canvas>${c.answers[0]}`);
-      const ctx = talked.querySelector('canvas').getContext('2d');
-      at(ctx, 165, 164, 0, 5.6, 5.6, () => { stone(ctx); at(ctx, 1, -12, -5, 0.3, 0.3, () => slip(ctx, c.paper)); });
+      if (said) bubble('me', c.answers[1]);
+      else {
+        bubble('me', `<canvas width="330" height="222" role="img" aria-label="${c.alt}"></canvas>${c.answers[0]}`);
+        const ctx = talked.querySelector('canvas').getContext('2d');
+        at(ctx, 165, 164, 0, 5.6, 5.6, () => { stone(ctx); at(ctx, 1, -12, -5, 0.3, 0.3, () => slip(ctx, c.paper)); });
+      }
       await pace.wait(700);
-      await says(c.fine, 900);
+      await says(c.fine[said], 900);
       feels('sad');
       rabbit.act('doubt');
       await pace.wait(500);
       await writes(1500);
       await pace.wait(450);
       sound.play('sniff');
-      await words.ask(c.gone, [c.instead], { small: c.rule });
+      await words.ask(c.gone, [c.instead], { small: c.rule[said] });
     }
     words.hush();
-    bubble('me', c.answers[1]);
+    bubble('me', asked ? c.answers[2] : c.sorry);
     await pace.wait(400);
     feels('');
     await says(c.told, 950);
@@ -98,6 +101,6 @@ export function chat({ place, words, stage, copy, step, still }) {
     world.light.target = 200;
     await paper.back(world.phone);
     world.showPhone = false;
-    return tries;
+    return asked ? 1 : 2;
   };
 }
