@@ -1,7 +1,6 @@
 // What happens down there. You fall into the dark, somebody very polite gives you a test and a paper, and then the light
 // goes on: he has been giving his tests to a rock, and he is sure that it is you.
 
-import { stopwatch } from './breath.js';
 import { inTheDark } from './dark.js';
 import { wait } from './dom.js';
 import { miniDots } from './dots.js';
@@ -93,58 +92,41 @@ export function below({ place, words, stage, copy, step, still }) {
     rabbit.n.turn.target = 0.5;
     mole.doctor = true;
     mole.pose('pat');
-    mole.holding = stopwatch;
+    mole.holding = (ctx) => miniDots(ctx, world.clock);
     mole.pose('show');
     await night.out();
-    await pace.wait(350);
 
-    /* ---- Somebody has very good lungs ---- */
-    const [lungs, lights] = t.rock;
-    step('rock-breath');
-    says(lungs[1], { tail: 0.9 });
-    for (let i = 0; i < 4; i++) { sound.play('effect', { name: 'tick' }); await pace.wait(330); }
-
-    /* ---- And who he is talking to ---- */
+    /* ---- And him, doing the same test to somebody else ---- */
     world.dark.target = 0;
     world.warm.target = 1;
     sound.play('seeing');
     sound.bed('cave', 1, 1.5);
     world.look(BELOW, 13);
     rabbit.n.turn.target = 0.85;
-    await pace.wait(900);
+    await pace.wait(550);
+    step('rock');
+    says(t.rock);
+    await pace.wait(1500);
     rabbit.act('doubt');
-    mole.pose('cheer');
-    await pace.wait(350);
-    mole.holding = null;
-    await stick(stones(lungs[0]));
-    await words.answers([lungs[2]], { patience: PATIENCE });
-    await shout(lungs[2]);
-
-    /* ---- The same test as yours, and the same paper ---- */
-    step('rock-dots');
-    mole.holding = (ctx) => miniDots(ctx, world.clock);
-    mole.pose('show');
-    says(lights[1]);
-    await pace.wait(1250);
     mole.pose('think');
     mole.holding = null;
-    await stick(stones(lights[0]));
+    const stuck = stick(stones('dots')); // the same paper as yours
+    await pace.wait(600);
     rabbit.act('gasp');
-    await words.answers([lights[2]], { patience: PATIENCE });
-    await shout(lights[2], 'point');
+    await words.answers([t.thats], { patience: PATIENCE });
+    await stuck;
+    await shout(t.thats, 'point');
 
     /* ---- A rock? ---- */
     step('knock');
-    says(t.what, { pose: 'think' });
-    await pace.wait(650);
     mole.pose('pat');
-    for (const ms of [420, 280]) {
+    for (const ms of [220, 280]) {
       await pace.wait(ms);
       sound.play('effect', { name: 'toc' });
       patient.wobble.speed = 70;
       navigator.vibrate?.(14);
     }
-    await pace.wait(800); // nobody says a word
+    await pace.wait(600); // nobody says a word
     mole.pose('oops');
     world.shake = 0.3;
     says(t.blind);
@@ -165,15 +147,16 @@ export function below({ place, words, stage, copy, step, still }) {
     await jump;
     rabbit.n.turn.target = 0.8;
     mole.n.turn.target = -0.7;
-    says(t.same, { pose: 'give' });
-    await words.answers([t.turn]);
-    await read({ text: paper, html: `<h2>${copy.tests.dots.lesson}</h2><p>${copy.sheet.no} <b>${copy.sheet.yes}</b></p>${cite(copy.tests.dots.sources, copy)}`, button: t.eat });
+    await pace.wait(250);
+    const next = () => { // he takes off the mirror while you chew
+      world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
+      mole.pose('doff');
+    };
+    await read({ text: paper, html: `<h2>${copy.tests.dots.lesson}</h2><p>${t.same}</p><p>${copy.sheet.no} <b>${copy.sheet.yes}</b></p>${cite(copy.tests.dots.sources, copy)}`, button: t.eat, link: t.real, meanwhile: next });
 
     /* ---- And you? ---- */
     step('how');
-    world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
-    mole.pose('doff');
-    await pace.wait(1300);
+    await pace.wait(250);
     says(t.how, { pose: 'rest' });
     let how = await words.answers(t.hows, { patience: PATIENCE });
     mole.pose('open');
@@ -188,8 +171,9 @@ export function below({ place, words, stage, copy, step, still }) {
 
   /* ---- A paper, both sides ---- */
 
-  // Out of the rabbit's hands, over, and down its throat. `front`: it stays a moment on the side that you know
-  async function read({ text, html, button, front }) {
+  // Out of the rabbit's hands, over, and down its throat. `front`: it stays a moment on the side that you know.
+  // `link`: something else to ask before you eat it
+  async function read({ text, html, button, link, front, meanwhile }) {
     step('paper');
     words.hush();
     const paper = new Paper(stage, world, copy);
@@ -204,14 +188,15 @@ export function below({ place, words, stage, copy, step, still }) {
     else await pace.wait(260);
     step('truth');
     await paper.turn(html);
-    await words.answers([button]);
+    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.();
     rabbit.lookUp?.(false);
     world.dark.target = 0;
     world.light.target = 200;
     words.hush();
     await paper.back(inHands());
     rabbit.take(text);
-    await place.eat();
+    meanwhile?.();
+    await place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
   }
 
   /* ---- Up and down ---- */

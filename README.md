@@ -19,7 +19,8 @@ It works in the browser of any phone from the last few years. No account, no cam
 leaves the page.
 
 1. **Look at the flowers and answer.** If they spin for you, press *Take the yellow away* and watch your result change without you.
-2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one. How many yellow ones went out?
+2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and touch
+   the screen when a yellow one goes out.
 3. **Turn on the light.** The mole who hands out the papers can hardly see, and he has taken a rock for you. Look at what the rock gets.
 4. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
@@ -105,8 +106,8 @@ And a good test? Put a thermometer on a rock and it says 18 °C. That's true. A 
 there. The ones we collect jump from there to an illness.
 
 The rock goes through the same rules as you, and all we decide is what a rock does: nothing ([`src/rules.js`](src/rules.js)). In
-the two ADHD tests, part of the rule is ours, and the page says so: the video never says what it means if no dot vanishes, and
-we wrote the five sentences of the other one ourselves.
+the two ADHD tests, part of the rule is ours: the video never says what it means if no dot vanishes, and we stop at the first one
+that does. The five sentences of the other test are ours too.
 
 ```js
 export const RULES = {

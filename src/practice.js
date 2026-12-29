@@ -314,11 +314,11 @@ export function practice({ stage, copy, step, still }) {
   }
 
   // What a rabbit does with a paper that is no use.
-  async function eat() {
+  async function eat(wide) {
     if (!rabbit.paper) return;
     step('eat');
     const { you } = world;
-    world.look({ x: you.x + 14, y: you.y - 44, w: 150, ay: 0.6 }, 40);
+    if (!wide) world.look({ x: you.x + 14, y: you.y - 44, w: 150, ay: 0.6 }, 40);
     await pace.wait(260);
     const { paper } = rabbit;
     rabbit.feel('alert');

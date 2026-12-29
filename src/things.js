@@ -1,6 +1,7 @@
 // Down again. The hall is half dark, one thing at a time has the light on it, and each of them is hiding another test:
 // the jar of fireflies, the picture on the wall, a letter… The rock takes the ones that a rock can take.
 
+import { stopwatch } from './breath.js';
 import { Spring, fill, line } from './ink.js';
 import { own } from './pages.js';
 import { cite } from './paper.js';
@@ -17,6 +18,7 @@ const SPOTS = {
   yawn: { at: [324, 478, 78], you: 172, view: 256, w: 40 },
   find: { at: [null, 364, 50], you: 190, view: 290, w: 30 }, // the chart hangs further to the right when there is room
   fingers: { at: [-12, 480, 48], you: 44, view: 34, w: 10 },
+  breath: { at: [236, 523, 52], you: ASIDE, view: 250 }, // only the rock takes this one
   own: { at: [236, 523, 52], you: ASIDE, view: 250, w: 40 },
 };
 
@@ -36,7 +38,7 @@ export function things({ place, words, stage, copy, step, still, tale }) {
     fill(ctx, '#d17ab8', 'M-1 9C-14 0 -8 -9 -1 -3C6 -9 12 0 -1 9Z');
   };
 
-  return { has: (id) => id === 'hall' || id in SPOTS, visit };
+  return { has: (id) => id === 'hall' || (id in SPOTS && id !== 'breath'), visit };
 
   // Everything down there, until you go up. `from`: the game that somebody sent you, or 'own', or 'hall'. Gives how many
   // papers have talked about you
@@ -69,7 +71,7 @@ export function things({ place, words, stage, copy, step, still, tale }) {
       words.hush();
       words.hide();
       Object.assign(world.dark, { target: 0 });
-      const done = await place.play(id, { spot: { x, y, w: SPOTS[id].w } });
+      const done = id === 'breath' ? { text: tale.stones(id), hers: tale.stones(id) } : await place.play(id, { spot: { x, y, w: SPOTS[id].w } });
       words.hide(false);
       await over(id, done);
       papers += 1;
@@ -98,13 +100,13 @@ export function things({ place, words, stage, copy, step, still, tale }) {
     world.dark.target = 0.62;
     world.light.target = r;
     world.look({ ...BELOW, x: view, beside: { ...BELOW.beside, x: view + 6 } }, 12);
-    mole.holding = id === 'letter' ? envelope : null;
+    mole.holding = { letter: envelope, breath: stopwatch }[id] ?? null;
     world.showPhone = false;
     words.hush();
     rabbit.feel('curious');
     const going = place.hop(you);
     await place.pace.wait(700); // first you see it
-    tale.says(hall.things[id][0], { pose: { letter: 'give', yawn: 'rest', own: 'pat' }[id] ?? 'point', tail: Math.max(0.12, Math.min(0.88, 0.5 + (324 - view) / BELOW.w)) });
+    tale.says(hall.things[id][0], { pose: { letter: 'give', breath: 'show', yawn: 'rest', own: 'pat' }[id] ?? 'point', tail: Math.max(0.12, Math.min(0.88, 0.5 + (324 - view) / BELOW.w)) });
     going.then(() => { rabbit.n.turn.target = Math.max(-1, Math.min(1, (x - world.you.x) / 70)); });
     const chosen = await words.answers([hall.things[id][1], ...others], { links: [t.up] });
     await going;

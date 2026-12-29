@@ -72,8 +72,9 @@ test('everything in the hall hides a test, and there is no test without a place'
 
 test('the rock gets the papers that the rules give to a rock', () => {
   for (const copy of Object.values(LANGUAGES)) {
-    assert.deepEqual(copy.story.rock.map(([id]) => RULES[id](STONE)), ['fine', 'maybe']);
-    for (const [id, line, answer] of copy.story.rock) assert.ok(copy.tests[id].papers[RULES[id](STONE)] && line && answer, id);
+    // In the story, the same one as yours. In the hall, one for each test it takes
+    assert.equal(RULES.dots({ gone: 1 }), RULES.dots(STONE));
+    for (const id of ['dots', ...ROCKS]) assert.ok(copy.tests[id].papers[RULES[id](STONE)], id);
   }
 });
 
