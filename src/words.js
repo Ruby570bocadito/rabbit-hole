@@ -6,17 +6,18 @@ import { sound } from './sound.js';
 
 export class Words {
   constructor(stage, title = '') {
-    this.page = Object.assign(document.createElement('section'), { className: 'words', innerHTML: `<div class="says">${title}<div class="said none" aria-live="polite"><h2></h2><p></p></div><div class="answers"></div></div>` });
+    this.page = Object.assign(document.createElement('section'), { className: 'words', innerHTML: `<div class="says">${title}<div class="said none" aria-live="polite"><h2></h2><p></p><small></small></div><div class="answers"></div></div>` });
     this.box = $(this.page, '.says');
     this.held = false; // there is a page open on top: nobody is in a hurry
     for (const type of ['pointerdown', 'keydown']) {
-      this.box.addEventListener(type, (e) => { this.keys = type === 'keydown'; if (e.target.closest('button')) e.stopPropagation(); }); // these touches hurry nobody
+      this.box.addEventListener(type, (e) => { this.keys = type === 'keydown'; if (e.target.closest('button, a')) e.stopPropagation(); }); // these touches hurry nobody
     }
     stage.append(this.page);
   }
 
-  // `mole`: he says it. `small`: a second line. `tail`: where he is, from 0 to 1. `flat`: it doesn't move at all
-  say(text, { mole = false, small = '', tail = 0.72, flat = false } = {}) {
+  // `mole`: he says it. `small`: a second line. `help`: who to call, with links. `tail`: where he is, from 0 to 1.
+  // `flat`: it doesn't move at all
+  say(text, { mole = false, small = '', help = '', tail = 0.72, flat = false } = {}) {
     const { box } = this;
     const said = $(box, '.said');
     box.classList.remove('in');
@@ -26,6 +27,7 @@ export class Words {
     said.style.setProperty('--tail', `${Math.round(tail * 100)}%`);
     $(box, 'h2').textContent = text;
     $(box, 'p').textContent = small;
+    $(box, 'small').innerHTML = help;
     $(box, '.answers').replaceChildren();
     // The bubble is as wide as its words, also when they take two lines
     const h2 = $(box, 'h2');
@@ -38,10 +40,12 @@ export class Words {
     if (!flat) box.classList.add('in');
   }
 
-  // Which one, or null if nobody touches any and there is no more patience. The links go below, and count on from there
-  answers(list, { patience, links = [], tall = false } = {}) {
+  // Which one, or null if nobody touches any and there is no more patience. The links go below, and count on from there.
+  // `tall`: one under the other. `pairs`: two by two
+  answers(list, { patience, links = [], tall = false, pairs = false } = {}) {
     const row = $(this.box, '.answers');
     row.classList.toggle('tall', tall);
+    row.classList.toggle('pairs', pairs);
     return new Promise((resolve) => {
       const born = performance.now();
       let timer;

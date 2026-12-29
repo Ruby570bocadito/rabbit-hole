@@ -8,20 +8,23 @@ import { shout } from './phone.js';
 import { answer } from './send.js';
 import { slipSvg, stone } from './slip.js';
 import { sound } from './sound.js';
+import { letter } from './yours.js';
 
 // A small button in the corner, always there after the first paper: for whoever is worried for real. Nothing goes on behind.
 export function corner({ stage, copy, waiting }) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'corner', textContent: copy.story.worry });
-  // `straight`: the truth has just been on screen. `attention`: about that, and not about how you are
-  stage.help = async ({ straight, attention } = {}) => {
-    waiting(true);
-    await sheet({ stage, copy, attention, back: copy.catch.back, straight });
-    waiting(false);
-    button.focus({ preventScroll: true });
-  };
   let open = false;
   button.addEventListener('pointerdown', (e) => e.stopPropagation());
-  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(); open = false; });
+  button.addEventListener('click', async () => {
+    if (open) return;
+    open = true;
+    waiting(true);
+    sound.play('page');
+    await sheet({ stage, copy, attention: false, back: copy.catch.back });
+    waiting(false);
+    open = false;
+    button.focus({ preventScroll: true });
+  });
   stage.append(button);
 }
 
@@ -93,18 +96,18 @@ export async function own({ stage, copy }) {
 
 // Something to keep, and to take to somebody who knows.
 // `back`: it was on top of the story, and the story goes on
-export async function sheet({ stage, copy, attention, back, straight }) {
+export async function sheet({ stage, copy, attention, back }) {
   const { sheet: s } = copy;
   const paper = Object.assign(document.createElement('section'), { className: 'keep own', tabIndex: -1 });
   const room = stage.classList.contains('room'); // in front of a whole class nobody writes about themselves: it only says where to
   const where = `${location.host}${location.pathname}?${s.where}`;
-  // One question at a time: the next one comes when you have answered
-  const picks = s.three.map(([q, list], i) => `<div class="pick${i ? ' off' : ''}" role="group" aria-labelledby="ask${i}"><b id="ask${i}">${q}</b>${list.map((x) => `<button type="button" aria-pressed="false">${x}</button>`).join('')}</div>`).join('');
-  paper.innerHTML = `${straight ? `<h2>${s.mine}</h2><p class="lead">${s.whom}</p>` : `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.mine} ${s.whom}</p>`}
+  // One question at a time: the next one comes when you have answered. Here you can pick several, so nobody needs the last one
+  const picks = s.three.map(([q, , list], i) => `<div class="pick${i ? ' off' : ''}" role="group" aria-labelledby="ask${i}"><b id="ask${i}">${q}</b>${list.slice(0, i ? 3 : 4).map(([x]) => `<button type="button" aria-pressed="false">${x}</button>`).join('')}</div>`).join('');
+  paper.innerHTML = `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.mine} ${s.whom}</p>
     <p class="mine" aria-live="polite">${s.three.map(([q]) => q).join(' ')}</p>
     ${room ? `<p class="lead">${s.alone} <b>${where}</b></p>` : picks}
     <div class="foot"><button class="go other again" type="button">${back ?? s.again}</button>${room ? '' : `<button class="go copy" type="button" aria-live="polite">${s.copy}</button>`}</div>
-    <p class="help">${s.help}</p>${straight ? '' : `<details${room ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>`}`;
+    <p class="help">${s.help}</p><details${room ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
   if (!back) sound.bed('cave', 0, 2);
@@ -114,7 +117,7 @@ export async function sheet({ stage, copy, attention, back, straight }) {
   const asks = groups.map((x) => [...x.querySelectorAll('button')]);
   const on = (b) => b.getAttribute('aria-pressed') === 'true';
   const write = () => {
-    mine.textContent = s.note(attention, asks.map((list) => list.filter(on).map((b) => b.textContent)));
+    mine.textContent = letter(s, attention, asks.map((list) => list.flatMap((b, n) => (on(b) ? [n] : []))));
     asks.forEach((list, i) => { if (list.some(on)) groups[i + 1]?.classList.remove('off'); });
     mine.classList.toggle('done', asks.every((list) => list.some(on)));
     go.disabled = !asks.flat().some(on);

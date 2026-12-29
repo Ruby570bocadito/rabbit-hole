@@ -10,6 +10,7 @@ import { es } from '../src/copy.es.js';
 import { ROCKS, RULES, STONE } from '../src/rules.js';
 import { SOURCES } from '../src/sources.js';
 import { TESTS } from '../src/tests.js';
+import { letter } from '../src/yours.js';
 
 const LANGUAGES = { en, es };
 
@@ -56,8 +57,8 @@ test('no game says what it is until it is over', () => {
       assert.doesNotMatch(shown, /\btest|diagn|psic|psych|tdah|adhd/i, `${name} ${id}`);
     }
     // And in the dark nobody warns you either
-    const { dark, moves, stare, one, gone } = copy.story;
-    assert.doesNotMatch([dark, moves, stare, one, gone].join(' '), /\btest|tdah|adhd|atenci|attention/i, name);
+    const { moves, stare, one, gone } = copy.story;
+    assert.doesNotMatch([moves, stare, one, gone].join(' '), /\btest|tdah|adhd|atenci|attention/i, name);
   }
 });
 
@@ -104,12 +105,18 @@ test('a test and its words never use the same name', () => {
 test('the sentences that work something out have no holes', () => {
   for (const [name, copy] of Object.entries(LANGUAGES)) {
     const said = copy.hall.order.flatMap((id) => PEOPLE[id].map((did) => copy.tests[id].rule(did)));
-    for (let n = 0; n < 10; n++) said.push(copy.story.end(n));
-    const picks = copy.sheet.three.map(([, list]) => list);
-    for (const attention of [true, false]) for (const some of [[[], [], []], [[picks[0][1]], [], []], [[], picks[1].slice(0, 1), picks[2].slice(0, 2)], picks]) said.push(copy.sheet.note(attention, some));
+    for (let n = 0; n < 10; n++) said.push(copy.story.end(n), copy.story.end(n, true));
+    for (const attention of [true, false]) for (const some of [[[], [], []], [[1], [], []], [[], [0], [0, 1]], [[3], [0, 1, 2], [0, 1, 2]], [[0], [3], [3]]]) said.push(letter(copy.sheet, attention, some));
     said.push(copy.why(1), copy.why(3));
-    for (const text of said) assert.doesNotMatch(text, /undefined|NaN|null|\[object/, `${name}: ${text}`);
+    for (const text of said) assert.doesNotMatch(text, /undefined|NaN|null|\[object|…| \.|\s{2}/, `${name}: ${text}`);
   }
+});
+
+test('your own paper only says what you have said', () => {
+  assert.equal(letter(es.sheet, true, [[2], [0], [1]]), 'Quiero hablar de mi atención. Llevo meses así. Me pasa en clase o en el trabajo. Me cuesta dormir.');
+  assert.equal(letter(en.sheet, false, [[3], [3], [3]]), 'I want to tell you how I’m feeling. It’s been like this for years. It happens everywhere.');
+  assert.equal(letter(en.sheet, true, [[], [], []]), 'I want to talk about my attention.');
+  assert.equal(letter(es.sheet, undefined, [[], [], []]), 'Quiero contarte cómo estoy.');
 });
 
 test('every test has sources, and every source has something to look for', () => {

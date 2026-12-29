@@ -331,9 +331,10 @@ export function practice({ stage, copy, step, still }) {
       await pace.wait(150);
     }
     rabbit.paper = null;
+    if (wide) return rabbit.feel('calm'); // somebody is asking it something: no time to laugh
     rabbit.feel('happy');
     rabbit.act('laugh');
-    if (!wide) await pace.wait(700);
+    await pace.wait(700);
     rabbit.feel('calm');
   }
 

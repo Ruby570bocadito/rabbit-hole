@@ -33,23 +33,32 @@ export class Paper {
     return `translate(${to.x - (box.left - page.left + box.width / 2)}px, ${to.y - (box.top - page.top + box.height / 2)}px) scale(${(w * to.z) / box.width}) rotate(-7deg)`;
   }
 
-  async show(text, from) {
-    this.leaf.className = 'leaf front';
-    this.leaf.innerHTML = slipSvg(text, this.copy.result);
+  // What the test says, or a side to read
+  async show(what, from) {
+    if (Array.isArray(what)) {
+      this.leaf.className = 'leaf front';
+      this.leaf.innerHTML = slipSvg(what, this.copy.result);
+    } else this.#write(what);
     sound.play('page');
     this.root.classList.add('in');
     await this.#move([{ transform: this.#there(from) }, { transform: 'none' }], 560, 'cubic-bezier(.2, 1.15, .3, 1)');
   }
 
+  // A side to read. `kind`: the truth, or the paper that you write
+  #write({ title, html, kind }) {
+    this.root.classList.toggle('high', kind === 'yours'); // the questions go right under it
+    this.leaf.className = `leaf back ${kind}`;
+    this.leaf.innerHTML = `<h3>${title}</h3><div class="body">${html.replace(/(\d) %/g, '$1&nbsp;%')}</div>`;
+  }
+
   // The other side
-  async turn(html) {
-    const side = (deg) => `perspective(1200px) rotateY(${deg}deg)`;
+  async turn(side) {
+    const at = (deg) => ({ transform: `perspective(1200px) rotateY(${deg}deg)` });
     sound.play('page');
-    await this.#move([{ transform: side(0) }, { transform: side(90) }], 200, 'ease-in');
-    this.leaf.className = 'leaf back';
-    this.leaf.innerHTML = `<h3>${this.copy.story.truth}</h3><div class="body">${html.replace(/(\d) %/g, '$1&nbsp;%')}</div>`;
+    await this.#move([at(0), at(90)], 200, 'ease-in');
+    this.#write(side);
     sound.play('seeing');
-    await this.#move([{ transform: side(-90) }, { transform: side(0) }], 300, 'cubic-bezier(.2, 1.3, .4, 1)');
+    await this.#move([at(-90), at(0)], 300, 'cubic-bezier(.2, 1.3, .4, 1)');
     this.leaf.focus({ preventScroll: true });
   }
 

@@ -2,7 +2,7 @@
 // quite still. What has bones moves first; ears, cheeks and tail hear about it late.
 // Local units: it sits on (0, 0), the head ends near y = -108 and the ears near -175.
 
-import { Spring, at, clamp, fill, line, loop, mix, oval } from './ink.js';
+import { C, Spring, at, clamp, fill, line, loop, mix, oval } from './ink.js';
 import { wide } from './mole.js';
 import { slip } from './slip.js';
 
@@ -237,6 +237,14 @@ function strip(spine, from, to, half, push = 0) {
 const EAR = 76;
 const earHalf = (s) => 11.4 * (0.5 + 0.52 * sin(PI * min(1, s * 0.84 + 0.06))) * (s > 0.85 ? sqrt(max(0, 1 - ((s - 0.85) / 0.15) ** 2)) : 1);
 
+// The paper that you wrote, folded
+const note = (ctx) => {
+  fill(ctx, '#0000002e', 'M-12 -20L14 -21L16 21H-10Z');
+  fill(ctx, '#fffaf0', 'M-14 -22L12 -23L13 20H-12Z');
+  fill(ctx, C.sky, 'M-14 -22L12 -23L12.300 -14.500L-13.500 -13.500Z');
+  line(ctx, '#2b57c9', 1.900, 'M-9 -7L8 -7.600M-9 0L6 -.5M-8.500 7L8 6.500');
+};
+
 const TORSO = 'M0 -60C13 -60 21 -52 25 -41C30 -30 33 -20 31 -9C29 0 18 2 0 2C-18 2 -29 0 -31 -9C-33 -20 -30 -30 -25 -41C-21 -52 -13 -60 0 -60Z';
 const FLUFF = 'M-12.500 -54C-13.500 -46.500 -11.500 -41 -7.600 -38C-6.400 -37.200 -5.400 -37.600 -4.900 -38.800C-4.200 -34.800 -2.400 -32 -.7 -30.600C.2 -29.900 1.200 -29.900 2 -30.700C3.800 -32.500 5 -35 5.500 -38.800C6 -37.700 7 -37.300 8 -38C11.500 -41 13.500 -46.500 12.500 -54Z';
 const TUFT = 'M-7 -104C-8.500 -109 -8 -113.500 -4.500 -116.500C-3.600 -117.200 -2.700 -116.500 -2.900 -115.400C-3.200 -113.500 -2.500 -112 -1 -111C-1 -115.500 .5 -119 4 -121.500C5 -122.200 5.900 -121.400 5.500 -120.300C4.500 -117.500 4.700 -115 5.500 -112.500C6.700 -113.600 8 -114.200 9.400 -114.300C10.500 -114.300 10.800 -113.400 10.200 -112.600C8.600 -110 7.500 -107 7 -104Z';
@@ -256,6 +264,7 @@ export class Rabbit {
     this.quiet = false; // true: nothing of its own, not even blinks
     this.ready = false; // true: its paws wait for a phone that is still the page
     this.paper = null;
+    this.own = null; // the paper that you wrote, behind its ear
     this.bite = 0; // how much of the paper is really gone: `eaten` jumps, teeth do not
     this.bits = [];
     this.plus = {};
@@ -309,6 +318,7 @@ export class Rabbit {
     this.#aim(); // once more: some paws rest on a head that has just moved
     for (const [, s] of this.all) s.set(s.target);
     if (this.paper) { this.paper.pop.set(1); this.paper.turn.set(0); }
+    this.own?.set(this.own.target);
   }
 
   step(dt) {
@@ -325,6 +335,7 @@ export class Rabbit {
     this.#aim();
     for (const [, s] of this.all) s.step(dt);
     if (this.paper) { this.paper.pop.step(dt); this.paper.turn.step(dt); }
+    this.own?.step(dt);
     this.#travel(dt);
     this.#drag(dt);
   }
@@ -346,6 +357,14 @@ export class Rabbit {
       const from = this.angle[s] ?? aim;
       this.angle[s] = from + (((aim - from + 540) % 360 + 360) % 360 - 180) * (1 - Math.exp(-dt * 24));
     }
+  }
+
+  // The paper that you wrote. It doesn't eat this one: it goes behind the ear, where a carpenter has the pencil.
+  keep(on = true) {
+    this.own ??= new Spring(0, 260, 11);
+    if (!on) return void this.own.set(0);
+    this.own.target = 1;
+    this.kick({ lt: 260, rt: -120, tilt: -50 });
   }
 
   // Somebody gives it a slip of paper, and it holds it up for you to read.
@@ -641,6 +660,7 @@ export class Rabbit {
   #head(ctx, v) {
     const near = v.turn < 0 ? 1 : -1; // the ear that is closer goes on top
     this.#stars(ctx, v, false);
+    if (this.own?.value > 0.02) at(ctx, -29 - v.turn * 4, -112, -30 + (v.lt + 10) * 0.5, this.own.value, this.own.value, () => note(ctx));
     this.#ear(ctx, v, -near);
     this.#ear(ctx, v, near);
     const p = this.#skull(v);

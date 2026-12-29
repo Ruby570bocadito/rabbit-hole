@@ -14,6 +14,7 @@ import { RULES, STONE } from './rules.js';
 import { slip, stone } from './slip.js';
 import { sound } from './sound.js';
 import { HOME } from './world.js';
+import { yours } from './yours.js';
 
 // Where each paper stays on the rock: from its middle, how it is turned
 const PLACES = [[-22, 9, -11], [21, 3, 9], [1, 21, -3]];
@@ -23,6 +24,7 @@ export function below({ place, words, stage, copy, step, still }) {
   const { world, pace, patient } = place;
   const { rabbit, mole, den } = world;
   const t = copy.story;
+  const own = yours({ place, words, stage, copy, step });
   let quiet;
   let last = {}; // the words of the end
 
@@ -56,6 +58,8 @@ export function below({ place, words, stage, copy, step, still }) {
   };
   const stones = (id) => copy.tests[id].papers[RULES[id](STONE)];
   const inHands = () => ({ x: world.you.x, y: world.you.y - 7.5, w: 48 });
+  // Everybody looks at a paper, and the light is only there
+  const lit = (on) => { rabbit.lookUp(on); world.dark.target = on ? 0.55 : 0; world.light.target = on ? 60 : 200; if (on) mole.talking = false; };
 
   return { story, ending, again, says, stick, stones, read, up, down };
 
@@ -161,6 +165,7 @@ export function below({ place, words, stage, copy, step, still }) {
     await jump;
     rabbit.n.turn.target = 0.8;
     mole.n.turn.target = -0.7;
+    mole.pose('rest');
     await pace.wait(250);
     const next = () => { // he takes off the mirror while you chew
       world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
@@ -173,13 +178,23 @@ export function below({ place, words, stage, copy, step, still }) {
     says(t.how, { pose: 'rest' });
     let how = await words.answers(t.hows, { patience: PATIENCE });
     mole.pose('open');
-    rabbit.act(how === 0 ? 'nod' : 'scratch');
+    rabbit.act(how === 0 ? 'nod' : 'doubt');
     // If you are fine, you can ask somebody else. If you are not, you can tell somebody
+    let line = [t.well, t.soso][how] ?? t.free;
+    let links = [[t.ask], [t.who]][how] ?? [];
     for (;;) {
-      says([t.well, t.soso][how] ?? t.free);
-      if (await words.answers([t.up], { links: [[t.ask], [t.who]][how] ?? [] }) !== 1) break;
-      if (how) await stage.help?.({ straight: true });
-      else send(t.asking, false).then((copied) => { if (copied) words.note(t.passed); }); // and the story doesn't wait for it
+      says(line);
+      if (await words.answers([t.up], { links }) !== 1) break;
+      if (!how) send(t.asking, false).then((copied) => { if (copied) words.note(t.passed); }); // and the story doesn't wait for it
+      else {
+        lit(true);
+        rabbit.feel('curious'); // it listens
+        await own.write({ from: inHands(), done: copy.sheet.store });
+        lit(false);
+        rabbit.feel('calm');
+        step('how');
+        [line, links] = [t.about, []];
+      }
     }
     return { gone };
   }
@@ -202,20 +217,20 @@ export function below({ place, words, stage, copy, step, still }) {
     const from = inHands();
     rabbit.paper = null;
     rabbit.feel('curious');
-    rabbit.lookUp?.(true);
-    world.dark.target = 0.55;
-    world.light.target = 60;
+    lit(true);
     await paper.show(text, from);
     if (front) await front();
     else await pace.wait(260);
     step('truth');
-    await paper.turn(html);
-    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.({ straight: true, attention: true });
-    rabbit.lookUp?.(false);
-    world.dark.target = 0;
-    world.light.target = 200;
+    await paper.turn({ title: t.truth, html, kind: 'truth' });
+    let wrote = false; // your own: that one isn't eaten
+    while (!wrote && await words.answers([button], { links: link ? [link] : [] }) === 1) {
+      await own.write({ paper, attention: true, done: copy.sheet.eat });
+      wrote = true;
+    }
+    lit(false);
     words.hush();
-    await paper.back(inHands());
+    if (!wrote) await paper.back(inHands());
     rabbit.take(text);
     meanwhile?.();
     const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
@@ -288,7 +303,7 @@ export function below({ place, words, stage, copy, step, still }) {
   /* ---- The meadow again ---- */
 
   async function ending({ papers, fitted, view, links = [], short }) {
-    last = { title: t.end(papers), small: `${fitted ? `${t.fitted} ` : ''}${t.next}`, list: short ? [copy.next] : [t.pass, t.again], links };
+    last = { title: t.end(papers, own.written), small: `${fitted ? `${t.fitted} ` : ''}${t.next}`, list: short ? [copy.next] : [t.pass, t.again], links };
     // The words are in their place before anybody sees them: the camera has to know how high they are
     words.hide();
     await wait(still ? 0 : 260);
