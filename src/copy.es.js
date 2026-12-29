@@ -16,7 +16,6 @@ export const es = {
   result: 'RESULTADO',
   chart: ['E', 'F P', 'T O Z', 'L P E D'],
   why: (n) => `¿Por qué? ${n} ${n === 1 ? 'fuente' : 'fuentes'}`,
-  more: 'Más juegos',
   mole: {
     hello: 'Soy el topo.\nLos papeles son míos.',
     doctor: 'No soy médico.\nCazo tests malos.',
@@ -219,7 +218,6 @@ export const es = {
     back: 'Volver',
   },
   story: {
-    dark: 'Perdone la oscuridad. Yo no la noto.',
     moves: 'Unas luces van a girar. Si eso le marea, no lo haga.',
     moving: ['Adelante', 'Me lo salto'],
     stare: 'Mire fijo la luz del centro. Si se apaga una amarilla, avíseme.',
@@ -367,14 +365,14 @@ export const es = {
       ['Imagina que llevas semanas con ansiedad.', '¿Se lo contarías a alguien?', ['seguro que no', 'seguro que sí']],
     ],
     one: 'Y una más.',
-    pass: '¿Le mandarías la piedra a alguien?',
+    pass: '¿Se lo mandarías a alguien?',
     passes: ['Sí', 'No'],
     thanks: 'Gracias',
     last: 'Manda esta línea a quien te pasó el enlace. Lleva tus respuestas, y ningún nombre:',
     truth: 'El vídeo nos lo hemos inventado: con dos señales nadie puede saber eso. El consejo es de verdad.',
     send: 'Mandar la línea',
     copied: 'Copiada. Pégala en el chat.',
-    more: 'Ver más juegos',
+    more: 'Volver a la madriguera',
   },
   sheet: {
     no: 'Este test no puede decirte que sí. Tampoco que no.',

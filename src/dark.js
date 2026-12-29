@@ -1,5 +1,5 @@
-// The end of the fall: no light at all. Three yellow lights, somebody very polite who says where to look, and a paper.
-// Then the same hand counts the lights without seeing them, and there were always three.
+// The end of the fall: no light at all, and the hand from the meadow. It lights three yellow lights around another one,
+// asks you to look, and hands you a paper. Then it counts the lights without seeing them, and there were always three.
 
 import { Dots } from './dots.js';
 import { C, Spring, at, clamp, line, mix, oval } from './ink.js';
@@ -51,7 +51,7 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       fade.addColorStop(0, '#0000');
       fade.addColorStop(0.6, '#000');
       ctx.fillStyle = fade;
-      ctx.fillRect(cx - s * 2, top, s * 4, s * 3);
+      ctx.fillRect(cx - s * 0.75, top, s * 1.5, s * 3); // no wider: the eyes are near
     }
     if (note.text && note.mine) at(ctx, x + note.x.value * s, y + note.y.value * s, -4, note.k.value * q, note.k.value * q, () => offer(ctx, note.text));
     counted.forEach((one, i) => {
@@ -63,8 +63,6 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   };
 
   stage.append(root);
-  // You hear him before you land
-  if (!still) says(t.dark, { tail: 0.72 });
   const lights = new Dots(root.firstChild, { centre: 0.28, over });
   Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
   // It gets dark on the way down
@@ -86,6 +84,30 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
     stage.addEventListener('pointerdown', touch);
   });
   const pop = (i) => grow(260, (k) => { lights.on.yellow[i] = k < 0.7 ? k * 1.9 : 1.33 - (k - 0.7) * 1.1; }).then(() => { lights.on.yellow[i] = 1; });
+  // It puts a finger on something: up from under his words, and there
+  const reach = (a, b) => { claw.x.target = a; claw.y.target = b + 1.62; };
+  const tap = (name) => { claw.y.speed = still ? 0 : -5; sound.play('effect', { name }); };
+  // You are still falling, and somebody is already busy down there: the hand that you know, one light after another
+  const lit = still ? null : (async () => {
+    says(t.stare, { tail: 0.72 });
+    claw.x.set(1.7);
+    claw.y.set(8.5);
+    for (const one of [claw.x, claw.y]) Object.assign(one, { force: 260, brake: 25 }); // it has done this before
+    reach(0, 0);
+    await pace.wait(330);
+    tap('ting');
+    await grow(130, (k) => { lights.on.middle = k; });
+    for (const [i, [a, b]] of lights.spots.entries()) {
+      reach((a - lights.x) / lights.s, (b - lights.y) / lights.s);
+      await pace.wait(190);
+      tap('pop');
+      pop(i);
+      await pace.wait(90);
+    }
+    for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
+    claw.x.target = 2.4;
+    claw.y.target = AWAY;
+  })();
 
   return {
     async play() {
@@ -94,25 +116,18 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       Object.assign(eyes, { shut: 0.3, next: 3 });
       eyes.home.target = 1;
       eyes.open.target = 1;
-      look(-1, 0);
-      await pace.wait(420);
-      look(1, 0.1);
+      look(0.8, -1);
       let skip = false;
       if (still) {
-        await says(t.dark, { tail: 0.72 });
         skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
-      } else await pace.wait(200);
-      // One after another
-      look(0.8, -1);
-      sound.play('effect', { name: 'ting' });
-      await grow(300, (k) => { lights.on.middle = k; });
-      for (const i of [0, 1, 2]) { sound.play('effect', { name: 'pop' }); await pop(i); }
+        Object.assign(lights.on, { middle: 1, yellow: [1, 1, 1] });
+      } else await lit;
       let gone = null;
       if (!skip) {
         step('lights');
         lights.turning = true;
         grow(900, (k) => { lights.on.blue = k; });
-        says(t.stare, { tail: 0.72 });
+        if (still) says(t.stare, { tail: 0.72 });
         sound.bed('scratch', 0.16, 4); // somebody is busy in there
         eyes.still = true; // nothing else moves
         const from = lights.clock;
@@ -156,14 +171,12 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       (async () => {
         for (const i of [0, 1, 2]) {
           const [a, b] = lights.spots[i];
-          claw.x.target = (a - lights.x) / lights.s;
-          claw.y.target = (b - lights.y) / lights.s + 1.62;
+          reach((a - lights.x) / lights.s, (b - lights.y) / lights.s);
           look(claw.x.target / 2, -1);
           await pace.wait(330);
           if (!counting) return;
           counted[i].target = 1;
-          claw.y.speed = still ? 0 : -5;
-          sound.play('effect', { name: 'toc' });
+          tap('toc');
           navigator.vibrate?.(12);
           await pace.wait(240);
           if (!counting) return;

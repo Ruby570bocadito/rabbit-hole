@@ -11,7 +11,6 @@ export const en = {
   result: 'RESULT',
   chart: ['E', 'F P', 'T O Z', 'L P E D'],
   why: (n) => `Why? ${n} ${n === 1 ? 'source' : 'sources'}`,
-  more: 'More games',
   mole: {
     hello: 'I am the mole.\nThe papers are mine.',
     doctor: 'I am not a doctor.\nI hunt bad tests.',
@@ -214,7 +213,6 @@ export const en = {
     back: 'Back',
   },
   story: {
-    dark: 'Sorry about the dark. I never notice it.',
     moves: 'Some lights are going to turn. If that makes you dizzy, skip it.',
     moving: ['Go ahead', 'Skip it'],
     stare: 'Look straight at the middle light. If a yellow one goes out, tell me.',
@@ -369,7 +367,7 @@ export const en = {
     truth: 'We made up that video: nobody can tell that from two signs. The advice is real.',
     send: 'Send the line',
     copied: 'Copied. Paste it in the chat.',
-    more: 'See more games',
+    more: 'Back to the burrow',
   },
   sheet: {
     no: 'This test can’t tell you yes. It can’t tell you no either.',

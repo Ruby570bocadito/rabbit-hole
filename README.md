@@ -1,14 +1,12 @@
 # Rabbit Hole
 
-![A meadow of tall flowers that seem to spin, and a white rabbit looking at you. "Are the flowers moving?"](link.jpg)
+![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over, write one of your own, and the mole asks how you are.](docs/story.webp)
 
 **Are the flowers moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
 Then you take the yellow away, and the same test says the opposite. You haven't changed. So who hands out these papers?
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
-
-![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over, write one of your own, and the mole asks how you are.](docs/story.webp)
 
 Rabbit Hole is a story of a minute and a half about the health tests that go around in chats and videos. It never says that
 something is a test before you have taken it. You get your paper like anybody would, and then you catch the test cheating.
@@ -77,7 +75,7 @@ sleep.* You can copy it for a doctor, a school counsellor or someone you trust, 
    The page says *don't send a rock, ask them*, and gives you the words: open questions, and then listening, which is what
    [the NHS advises](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/).
 
-   <img src="docs/send.jpg" height="300" alt="A picture for the chat: I gave your test to a rock. It got this: maybe ADHD">
+   <img src="docs/send.jpg" height="300" alt="A picture for the chat: I gave your test to a rock. It got this: maybe a psychopath. 37 in 100 people don't catch a yawn">
 2. **In class, in fifteen minutes.** Add `?class` to the address: one question with eyes closed, two tests for the whole class
    and for the rock, three questions that work with any test, and the first question again. It says from the start that not
    catching a yawn is normal, so nobody gets a nickname. The teacher counts the hands, and the page draws the before and after.
