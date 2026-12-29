@@ -28,6 +28,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
   // The rock, what it is thinking about (it isn't) and its paper
   const patient = { x: 0, y: 0, turn: 0, wobble: new Spring(0, 130, 5), pop: new Spring(0, 300, 15), idea: new Spring(0, 260, 16), about: 0, here: false, paper: null };
   let convinced = false; // you have already said who is wrong
+  let greeting = ''; // what the mole says as soon as he comes out
   world.practice = true;
   mole.doctor = true;
   Object.assign(den, HOST);
@@ -38,7 +39,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
   world.over = (ctx) => {
     const k = patient.pop.value * 0.52;
     if (patient.paper && k > 0.01) at(ctx, SEAT.x + 2, SEAT.y - 5, 3, k, k, () => slip(ctx, patient.paper));
-    if (patient.idea.value > 0.02) at(ctx, SEAT.x + 6, SEAT.y - 70, 0, patient.idea.value, patient.idea.value, () => thought(ctx, patient.about, still ? 0 : world.clock));
+    if (patient.idea.value > 0.02) at(ctx, SEAT.x - 11, SEAT.y - 71, 0, patient.idea.value, patient.idea.value, () => thought(ctx, patient.about, still ? 0 : world.clock));
   };
   world.until((ms) => { for (const s of [patient.wobble, patient.pop, patient.idea]) if (still) s.set(s.target); else s.step(ms / 1000); return !host.isConnected; }, 1e9);
 
@@ -46,7 +47,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
   const slips = (id, did) => [did, STONE].map((who) => copy.tests[id].papers[RULES[id](who)]);
   const whole = (id) => ({ ...copy.tests[id], ...TESTS[id] });
 
-  return { world, pace, indoors, outdoors, down, take, trial, truth: (id) => truth(id, whole(id)) };
+  return { world, pace, indoors, outdoors, down, take, trial, truth: (id, did) => truth(id, whole(id), did) };
 
   /* ---- Up and down ---- */
 
@@ -141,8 +142,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
 
   async function meet(mine) {
     step('mole');
-    const say = voice();
-    const { mole: words } = copy;
+    greeting = mine ? copy.mole.sorry : copy.mole.hello;
     await pace.wait(180);
     sound.play('sniff');
     den.rise.target = 1;
@@ -152,8 +152,6 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     rabbit.n.turn.target = 0.9;
     world.look({ ...BELOW, x: BELOW.x + 14 }, 20); // room for the hand that waves
     await pace.wait(380);
-    await say(mine ? words.sorry : words.hello, 'wave');
-    say.end();
   }
 
   /* ---- The mole talks, the rock doesn't ---- */
@@ -226,9 +224,10 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     patient.pop.target = 0;
     rabbit.n.turn.target = 0.8;
     if (!patient.here) {
-      const told = say(words.doctor, 'secret');
-      await (turn ? turn.ask([words.how], '') : told);
-      const said = say(words.rock, 'point');
+      const hello = say(greeting, 'wave');
+      await (turn ? turn.ask([words.how], '') : hello);
+      if (!turn) await say(words.doctor, 'secret');
+      const said = say(turn ? words.no : words.rock, 'point');
       await moveOver();
       await seat();
       await said;
@@ -326,9 +325,11 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     sound.bed('cave', 0.4, 2);
     rabbit.feel('curious');
     mole.pose('rest');
+    const first = !did && test.hers; // the rock alone: you take three questions home, not your score
+    const [ask, ...three] = copy.menu.ask;
     const panel = openPanel(world, copy);
-    panel.view((free) => world.look({ x: SEAT.x + 13, y: FLOOR - 50, w: 276, ay: (1 - free) / 2 + 0.02, beside: { x: SEAT.x + 13, w: 205, ay: 0.6 } }, 14));
-    const read = panel.step(`<h2>${test.lesson}</h2>${test.show?.(test) ?? ''}<p>${test.rule(did)}</p><p>${test.truth}</p>
+    panel.view((free) => world.look({ x: SEAT.x + 13, y: FLOOR - 50, w: 276 * Math.max(1, 0.5 / (1 - free)), ay: (1 - free) / 2 + 0.02, beside: { x: SEAT.x + 13, w: 205, ay: 0.6 } }, 30));
+    const read = panel.step(`<h2>${test.lesson}</h2>${test.show?.(test) ?? ''}${first ? '' : `<p>${test.rule(did)}</p>`}<p>${test.truth}</p>${first ? `<h3>${ask}</h3><ol class="home">${three.map((x) => `<li>${x}</li>`).join('')}</ol>` : ''}
       <details${world.split && world.size.high > 820 ? ' open' : ''}><summary>${copy.why(test.sources.length)}</summary>${test.why.map((p) => `<p>${p}</p>`).join('')}${cite(test.sources, copy)}</details>`, more, plain ? '' : copy.menu.out);
     test.wire?.($(stage, '.panel'), test, still);
     const me = await read;
@@ -402,9 +403,14 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     if (first) await down();
     const since = performance.now();
     if (test.remark) {
-      if (first) { await moveOver(); await seat(); }
       const say = voice();
-      if (first) await say(copy.mole.doctor, 'secret');
+      if (first) {
+        await say(greeting, 'wave');
+        say.hush();
+        await moveOver();
+        await seat();
+        await say(copy.mole.doctor, 'secret');
+      }
       await say(test.remark, 'shrug');
       say.end();
     } else if (!known) await exam(id, test);

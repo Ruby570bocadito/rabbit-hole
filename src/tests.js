@@ -290,27 +290,22 @@ export const TESTS = {
       ctx.fillRect(-32, -40, 64, 80);
       at(ctx, 0, 40, 0, 0.235, 0.235, () => paw(ctx, [0, 1, 2, 3, 4].map((i) => Number(i < folded))));
     },
-    // The same five, about the rock. You say three, and the mole runs through the rest: it is a rock
-    async answer({ say, turn, pace, patient, world }, test) {
-      let doubts = 0;
+    // The same five, about the rock. You tap them, the mole counts, and a rock always gets all five
+    async answer({ say, turn, patient, world }, test) {
       folded = 0;
-      for (const [i, line] of test.hers.entries()) {
+      world.look({ ...BELOW, ay: 0.65 }, 26); // five answers need more room
+      say(test.tap, 'show');
+      await turn.all(test.hers, (i, many) => {
+        folded = many;
         Object.assign(patient, { about: i });
         Object.assign(patient.idea, { value: 0.3, target: 1 });
-        say(line, i ? null : 'show');
-        let said = 0;
-        while (i < 3 && (said = await turn.ask(test.verdicts, test.truths)) === 1) {
-          await say(test.oops[doubts++ % test.oops.length], 'shrug');
-          say(line, 'show');
-        }
-        if (i > 2) await pace.wait(860);
-        folded = i + 1;
-        patient.idea.target = 0;
-        patient.wobble.speed = 60 * (i % 2 ? 1 : -1);
+        patient.wobble.speed = 80 * (many % 2 ? 1 : -1);
         world.rabbit.act('nod');
         sound.play('effect', { name: 'snap' });
-        await pace.wait(said === null ? 900 : 260);
-      }
+        navigator.vibrate?.(12);
+        if (test.counts[many - 1]) say(test.counts[many - 1]);
+      });
+      patient.idea.target = 0;
       say.hush();
     },
   },

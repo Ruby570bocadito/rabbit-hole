@@ -25,6 +25,7 @@ export class Turn {
       });
       return button;
     }));
+    this.box.classList.remove('many');
     this.box.classList.add('in');
   }
 
@@ -36,6 +37,26 @@ export class Turn {
       const over = () => { if (document.hidden) document.addEventListener('visibilitychange', over, { once: true }); else done(null); };
       const timer = setTimeout(over, patience);
       this.show(line, answers, done);
+    });
+  }
+
+  // All of them on the screen, and all of them to be pressed, in any order. `pressed` gets which one and how many so
+  // far. If nobody goes on, they go on by themselves
+  all(answers, pressed, patience = 7000) {
+    return new Promise((resolve) => {
+      let [many, timer] = [0, 0];
+      const left = () => [...this.box.querySelectorAll('.answers button:not(:disabled)')];
+      const rest = () => { if (document.hidden) document.addEventListener('visibilitychange', rest, { once: true }); else left()[0]?.click(); };
+      this.show('', answers, (i) => {
+        const button = this.box.querySelectorAll('.answers button')[i];
+        button.disabled = true;
+        pressed(i, ++many);
+        clearTimeout(timer);
+        if (left().length) timer = setTimeout(rest, many > 1 && patience < 7000 ? 700 : 3200);
+        else setTimeout(() => { this.hide(); resolve(); }, 520);
+      });
+      this.box.classList.add('many');
+      timer = setTimeout(() => { patience = 0; rest(); }, patience);
     });
   }
 
