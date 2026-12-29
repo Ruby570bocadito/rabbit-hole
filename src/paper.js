@@ -67,5 +67,12 @@ export class Paper {
     this.end();
   }
 
+  // It slips out of somebody's hands, and down it goes
+  async drops() {
+    this.root.classList.add('free');
+    await this.#move([{ transform: 'none' }, { transform: 'translateY(-34px) rotate(-6deg)', easing: 'cubic-bezier(.5, 0, .95, .7)', offset: 0.24 }, { transform: `translateY(${this.root.clientHeight}px) rotate(19deg)` }], 640, 'cubic-bezier(.2, .8, .4, 1)');
+    this.end();
+  }
+
   end() { this.root.remove(); }
 }

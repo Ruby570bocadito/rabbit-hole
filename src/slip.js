@@ -34,6 +34,18 @@ export function offer(ctx, paper, withHand = !paper) {
   if (withHand) at(ctx, 0, 8, 0, 0.3, 0.3, () => hand(ctx, 0));
 }
 
+// Your phone, with Alex in it, still writing
+export function cell(ctx, clock) {
+  const box = (colour, x, y, w, h, r) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
+  box(C.ink, -12, -18, 24, 36, 4.5);
+  box('#efe6d0', -10.2, -10.2, 20.4, 26.4, [0, 0, 3, 3]);
+  oval(ctx, C.grass, -6.6, -14, 2.4, 2.4);
+  box(C.cream, -2.4, -14.9, 8.4, 1.8, 0.9);
+  box('#cfe7a0', -5, -7.8, 13, 7.4, 2.6);
+  box('#fffaf0', -8.2, 2, 14.8, 8.8, 3.2);
+  for (let i = 0; i < 3; i++) oval(ctx, '#7b8498', -4.7 + i * 3.8, 6.8 - Math.max(0, Math.sin(clock * 6.3 - i * 0.9)) * 1.9, 1.2, 1.2);
+}
+
 // The next in the queue. It has never had anything on its mind.
 export function stone(ctx) {
   oval(ctx, '#0003', 2, 11, 22, 5);

@@ -221,7 +221,7 @@ export const es = {
   story: {
     moves: 'Unas luces van a girar. Si eso le marea, no lo haga.',
     moving: ['Adelante', 'Me lo salto'],
-    me: ['¡Yo! Pase, pase.', 'El doctor Topo, a su servicio.'],
+    me: ['¡Siguiente!', 'Soy el doctor Topo, el que hace los tests. Pase, pase.'],
     stare: 'Mire fijo al centro.\n¿Se apaga alguna luz?',
     wait: 'Tarda unos segundos.',
     one: '¡Se ha apagado una!',
@@ -232,7 +232,7 @@ export const es = {
     counts: ['Eso es: una, dos y tres.', 'Una, dos y tres. No se ha apagado ninguna.'],
     viral: ['Un vídeo viral dice que, si se te apaga una, es TDAH. Le pasa a la mayoría.', 'Un vídeo viral dice que eso es TDAH, déficit de atención. Le pasa a la mayoría.'],
     light: 'Encender la luz',
-    rock: '¡El siguiente! Diez segundos sin respirar: pulmones sanos.',
+    rock: '¡Siguiente! Diez segundos sin respirar: pulmones sanos.',
     same: 'Con las luces, lo mismo que usted.',
     thats: '¡Pero si es una piedra!',
     perfect: '¡Con nota! Y no tiene pulmones.',
@@ -250,7 +250,8 @@ export const es = {
     about: 'Ese sí habla de usted.',
     up: 'Subir al prado',
     end: (n, wrote) => (n ? `${['', 'Un papel hablaba', 'Dos papeles hablaban', 'Tres papeles hablaban', 'Cuatro papeles hablaban', 'Cinco papeles hablaban', 'Seis papeles hablaban', 'Siete papeles hablaban', 'Ocho papeles hablaban'][Math.min(8, n)]} de ti.\n${wrote ? 'Y otro lo escribiste tú.' : `${n === 1 ? 'No' : 'Ninguno'} te preguntó cómo estás.`}` : '¿Y tú, cómo estás?'),
-    fitted: 'Y uno hasta te cuadraba.',
+    asked: 'Ningún test le preguntó a Alex.\nTú, sí.',
+    yours: ['Y tu papel, enséñaselo a alguien.', 'Y lo tuyo, cuéntaselo a alguien.'],
     next: '¿Otro test? Házselo a una piedra.\n¿Te lo mandan? Pregunta cómo está.',
     pass: 'Pásaselo a alguien, sin decirle qué es',
     message: '¿A ti se te mueven las flores?',
@@ -277,9 +278,7 @@ export const es = {
     sorry: 'perdona. ¿y tú cómo estás?',
     told: 'regular, desde septiembre. no se lo he dicho a nadie 😕',
     together: '¿Se lo decimos a alguien? Te acompaño',
-    thanks: 'vale. a mi madre, esta noche. gracias por preguntar',
-    makes: 'oye, ¿y quién hace estos tests? 🤔',
-    find: 'Voy a averiguarlo',
+    thanks: ['vale. a mi madre, esta noche', 'gracias por preguntar'], // the last one, up in the meadow, when you come back
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

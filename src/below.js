@@ -4,15 +4,14 @@
 import { stopwatch } from './breath.js';
 import { inTheDark } from './dark.js';
 import { wait } from './dom.js';
-import { C, Spring, at, clamp, ease } from './ink.js';
-import { hand } from './mole.js';
+import { ending } from './ending.js';
+import { Spring, at, clamp, ease } from './ink.js';
 import { Paper, cite } from './paper.js';
 import { ASIDE, BELOW, FLOOR, SEAT } from './plot.js';
 import { TALL } from './practice.js';
 import { RULES, STONE } from './rules.js';
-import { slip, stone } from './slip.js';
+import { slip } from './slip.js';
 import { sound } from './sound.js';
-import { HOME } from './world.js';
 import { yours } from './yours.js';
 
 // Where each paper stays on the rock: from its middle, how it is turned
@@ -25,7 +24,7 @@ export function below({ place, words, stage, copy, step, still }) {
   const t = copy.story;
   const own = yours({ place, words, stage, copy, step });
   let quiet;
-  let last = {}; // the words of the end
+  let low = false; // you said that you are so-so
 
   // The mole says something. It stays on the screen, and this waits until there has been time to read it
   const says = (text, { pose, tail = 0.74, small } = {}) => {
@@ -55,6 +54,21 @@ export function below({ place, words, stage, copy, step, still }) {
     patient.wobble.speed = 110;
     sound.play('effect', { name: 'toc' });
   };
+  // The same, out of the mole's own hand: he holds it up, very proud, and on it goes
+  const award = async (text) => {
+    mole.holding = (ctx) => at(ctx, -10, -24, 0, 1.75, 1.75, () => slip(ctx, text));
+    mole.pose('show');
+    sound.play('effect', { name: 'snap' });
+    await pace.wait(1300);
+    mole.pose('slap');
+    await pace.wait(300);
+    mole.holding = null;
+    const [x, y, turn] = PLACES[patient.papers.length % PLACES.length];
+    patient.papers.push({ text, x: new Spring(x), y: new Spring(y), turn: new Spring(turn), k: Object.assign(new Spring(0.42, 260, 15), { target: 0.27 }) });
+    patient.wobble.speed = 150;
+    navigator.vibrate?.(20);
+    sound.play('effect', { name: 'toc' });
+  };
   const stones = (id) => copy.tests[id].papers[RULES[id](STONE)];
   const had = (text, [x, y, turn]) => ({ text, x: new Spring(x), y: new Spring(y), turn: new Spring(turn), k: new Spring(0.27) }); // one that it got before
   const inHands = () => ({ x: world.you.x, y: world.you.y - 7.5, w: 48 });
@@ -67,7 +81,8 @@ export function below({ place, words, stage, copy, step, still }) {
 
   const hello = () => says(t.me[0], { tail: 0.68, small: t.me[1] }); // up there you only see his hand
 
-  return { ready, hello, story, ending, again, says, stick, stones, read, up, down };
+  const papers = () => (own.written ? 0 : low ? 1 : null); // yours, and what to do with it
+  return { ready, hello, story, says, stick, stones, read, ...ending({ place, words, copy, step, still, papers }) };
 
   /* ---- The dark, the light and the rock ---- */
 
@@ -132,9 +147,11 @@ export function below({ place, words, stage, copy, step, still }) {
       navigator.vibrate?.(14);
     }
     await pace.wait(260);
+    mole.pose('listen'); // and what he hears is a rock
+    rabbit.act('doubt');
+    await pace.wait(760);
     sound.play('effect', { name: 'ting' });
-    mole.pose('think');
-    const second = stick(stones('breath')).then(() => mole.pose('cheer')); // his hands stay out of the way of the paper
+    const second = award(stones('breath'));
     await pace.wait(300);
     step('perfect');
     rabbit.act('laugh');
@@ -167,9 +184,11 @@ export function below({ place, words, stage, copy, step, still }) {
 
     /* ---- And you? He has run out of papers, so he has to ask ---- */
     step('how');
-    says(t.how, { pose: 'think', small: t.secret });
+    says(t.how, { pose: 'ask', small: t.secret });
+    world.look({ ...BELOW, x: BELOW.x + 34, w: 196, beside: { x: BELOW.x + 26, w: 158, ay: 0.58 } }, 9);
     let how = await words.answers(t.hows, { patience: PATIENCE });
-    mole.pose(how === 0 ? 'cheer' : 'open');
+    low = how === 1;
+    mole.pose(how === 0 ? 'glad' : 'hear');
     rabbit.act(how === 0 ? 'nod' : 'doubt');
     if (how === 0) {
       says(t.well);
@@ -223,85 +242,4 @@ export function below({ place, words, stage, copy, step, still }) {
     const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
     await (meanwhile ? pace.wait(700) : eating); // and he can talk while you chew
   }
-
-  /* ---- Up and down ---- */
-
-  // The way out: up the light. The rock comes too
-  async function up(view) {
-    step('up');
-    words.hide();
-    const { you } = world;
-    if (Math.abs(you.x - SEAT.x) > 2) await place.hop(SEAT.x, FLOOR - TALL, 34);
-    mole.pose('cheer');
-    rabbit.feel('happy');
-    sound.bed('cave', 0, 1);
-    sound.play('shrink');
-    const from = { ...you };
-    const land = HOME.x - 58;
-    rabbit.kick({ squash: 5, lt: 300, rt: -300 });
-    await world.tween(1500, (k) => {
-      const e = ease(k);
-      you.y = from.y + (-70 - from.y) * e;
-      you.spin = Math.sin(k * 9) * 7;
-      world.look({ x: HOME.x, y: you.y + 10, w: 200, ay: 0.46 }, 90);
-    });
-    sound.bed('meadow', 1, 1);
-    world.look(view, 14);
-    await world.tween(520, (k) => { you.x = HOME.x + (land - HOME.x) * k; you.y = -70 + 72 * k * k; you.spin = -20 * (1 - k); });
-    Object.assign(you, { x: land, y: 2, spin: 0, where: 'grass' });
-    rabbit.kick({ squash: -4, lt: -300, rt: 300 });
-    sound.play('land');
-    world.burst(land, -2, 8, { size: 2.6, push: 60, up: 80, colours: [C.grass, C.grassDark] });
-    // And somebody else, thrown from below
-    const rock = { x: HOME.x, y: 40, turn: 0, papers: [...patient.papers] };
-    place.over = (ctx) => at(ctx, rock.x, rock.y, rock.turn, 1, 1, () => {
-      at(ctx, 0, 0, 0, 1.2, 1.2, () => stone(ctx));
-      for (const { text, x, y, turn, k } of rock.papers) at(ctx, x.value * 0.85, y.value * 0.85, turn.value, k.value * 0.85, k.value * 0.85, () => slip(ctx, text));
-    });
-    patient.here = false;
-    words.hide(false);
-    await world.tween(760, (k) => { rock.x = HOME.x + 62 * k; rock.y = 30 - 46 * k - Math.sin(k * Math.PI) * 96; rock.turn = 360 * k; });
-    Object.assign(rock, { x: HOME.x + 62, y: -15, turn: 0 });
-    sound.play('effect', { name: 'thud' });
-    world.shake = 0.4;
-    rabbit.act('hop');
-    // Somebody says goodbye
-    const bye = { up: new Spring(0, 150, 13) };
-    bye.up.target = 1;
-    world.sprout = (ctx) => at(ctx, HOME.x, 26 - bye.up.value * 34, still ? 0 : Math.sin(world.clock * 9) * 11, 0.3, 0.3, () => hand(ctx, 0.4));
-    world.until((ms) => { if (still) bye.up.set(1); else bye.up.step(ms / 1000); return !world.alive; }, Infinity);
-  }
-
-  // Down again, with the lights on
-  async function down() {
-    words.hide();
-    const { you } = world;
-    world.sprout = null;
-    setTimeout(() => { words.hush(); words.page.classList.remove('deep'); }, 300);
-    await world.tween(420, (k) => { you.x = HOME.x - 58 + 58 * k; you.y = 2 - Math.sin(k * Math.PI) * 34; });
-    place.over = null;
-    Object.assign(patient, { here: true, x: 0, y: 0, turn: 0, papers: [] });
-    den.rise.set(1);
-    await place.fall();
-    await place.moveOver();
-    words.hide(false);
-  }
-
-  /* ---- The meadow again ---- */
-
-  async function ending({ papers, fitted, view, links = [], short }) {
-    last = { title: t.end(papers, own.written), small: `${fitted ? `${t.fitted}\n` : ''}${t.next}`, list: short ? [copy.next] : [t.pass, t.again], links };
-    // The words are in their place before anybody sees them: the camera has to know how high they are
-    words.hide();
-    await wait(still ? 0 : 260);
-    words.page.classList.add('deep');
-    const answer = again();
-    await up(view());
-    step('end');
-    rabbit.feel('happy');
-    return answer;
-  }
-
-  // The same words again
-  function again() { return words.ask(last.title, last.list, { small: last.small, tall: last.list.length > 1, links: last.links }); }
 }

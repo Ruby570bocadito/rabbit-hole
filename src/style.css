@@ -140,6 +140,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .said small { font-size: min(3.9cqw, 15px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .said a { color: inherit; font-weight: 800; text-underline-offset: 3px; pointer-events: auto; }
 .said :is(p, small):empty, .said.none { display: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* When the mole speaks */
 .said.mole { position: relative; padding: min(1.6cqh, 13px) min(5cqw, 24px) min(1.9cqh, 15px); border-radius: 26px 31px 25px 29px; background: #472f54; box-shadow: 0 4px 0 #0d2a2066; }
 .said.mole::before { content: ""; position: absolute; left: var(--tail, 72%); bottom: calc(100% - 3px); width: 30px; height: 22px; margin-left: -15px; background: #472f54; clip-path: polygon(0 100%, 62% 0, 100% 100%); }
@@ -173,7 +174,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 #stage[data-step="lights"] .said { filter: brightness(.7); transition: filter 1.2s 3.4s; } /* once you have read it, it keeps quiet */
 /* A paper that somebody holds up to read, and its other side */
 .paper { position: absolute; z-index: 3; inset: 0 0 max(12cqh, 104px); display: grid; place-items: center; padding: 58px 5cqw 0; pointer-events: none; }
-.leaf { width: min(100%, 460px); outline: none; pointer-events: auto; }
+.leaf { position: relative; width: min(100%, 460px); outline: none; pointer-events: auto; }
 .leaf.front { width: min(80%, 330px); rotate: -2.5deg; }
 .leaf svg { display: block; width: 100%; height: auto; }
 .leaf.back { max-height: 100%; overflow: hidden auto; scrollbar-width: none; border-radius: 9px 13px 8px 12px; background: #fffaf0; color: var(--ink); box-shadow: 0 8px 0 #0006; touch-action: pan-y; }
@@ -191,6 +192,15 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .leaf.chat h3 { display: flex; align-items: center; gap: 10px; padding: 7px 14px; background: #1a1d2b; color: var(--cream); font: 800 min(5.4cqw, 21px)/1.05 var(--text); letter-spacing: 0; }
 .leaf.chat h3 small { display: block; min-height: 1.2em; font-size: 14px; font-weight: 600; color: #cfe7a0; }
 .leaf.chat .body { padding: 0; }
+/* On a phone, two paws hold it, and there are eyes over the edge */
+.paper.high.held { --top: clamp(92px, 16.5cqh, 144px); place-items: start center; padding-top: var(--top); }
+.paper.held .leaf.chat { overflow: visible; }
+.paper.held .leaf.chat h3 { border-radius: 26px 29px 0 0; }
+.paper.held .talk { height: min(35cqh, 340px, calc(100cqh - var(--top) - 318px)); /* and three answers below */ border-radius: 0 0 28px 25px; }
+.paper.held .leaf::before, .paper.held .leaf::after { content: ""; position: absolute; z-index: 1; top: -20px; left: 58%; width: 38px; height: 31px; margin-left: -86px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cg transform=''%3E%3Cpath fill='%23cfd9e6' d='M4 19C3 7 11 2 22 2s19 6 18 17c-1 10-8 15-18 15S5 29 4 19Z'/%3E%3Cpath fill='%23fffdf6' d='M4 17C3 6 11 1 22 1s19 5 18 16c-1 9-8 14-18 14S5 26 4 17Z'/%3E%3Cpath fill='none' stroke='%23cfd9e6' stroke-width='2.4' stroke-linecap='round' d='M16 30v-8M27 30v-8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; animation: grab .34s .34s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.paper.free .leaf::before, .paper.free .leaf::after { display: none; }
+.paper.held .leaf::after { margin-left: 48px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cg transform='translate(44 0) scale(-1 1)'%3E%3Cpath fill='%23cfd9e6' d='M4 19C3 7 11 2 22 2s19 6 18 17c-1 10-8 15-18 15S5 29 4 19Z'/%3E%3Cpath fill='%23fffdf6' d='M4 17C3 6 11 1 22 1s19 5 18 16c-1 9-8 14-18 14S5 26 4 17Z'/%3E%3Cpath fill='none' stroke='%23cfd9e6' stroke-width='2.4' stroke-linecap='round' d='M16 30v-8M27 30v-8'/%3E%3C/g%3E%3C/svg%3E"); animation-delay: .42s; }
+@keyframes grab { from { transform: translateY(26px) scale(.8); opacity: 0; } }
 .talk { display: flex; flex-direction: column; justify-content: flex-end; height: min(43cqh, 372px); padding: 4px 12px 12px; overflow: hidden; }
 @media (max-height: 700px) { .talk { height: 39cqh; } }
 .bubble { display: grid; flex: none; grid-template-rows: 0fr; transition: grid-template-rows .22s ease-out; }

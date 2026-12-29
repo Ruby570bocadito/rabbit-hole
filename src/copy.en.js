@@ -216,7 +216,7 @@ export const en = {
   story: {
     moves: 'Some lights are going to turn. If that makes you dizzy, skip it.',
     moving: ['Go ahead', 'Skip it'],
-    me: ['I do! Come in, come in.', 'Doctor Mole, at your service.'],
+    me: ['Next!', 'I’m Doctor Mole. I make the tests. Come in, come in.'],
     stare: 'Stare at the middle.\nDoes a light go out?',
     wait: 'It takes a few seconds.',
     one: 'One went out!',
@@ -245,7 +245,8 @@ export const en = {
     about: 'Now that one is about you.',
     up: 'Up to the meadow',
     end: (n, wrote) => (n ? `${['', 'One paper', 'Two papers', 'Three papers', 'Four papers', 'Five papers', 'Six papers', 'Seven papers', 'Eight papers'][Math.min(8, n)]} talked about you.\n${wrote ? 'And you wrote one yourself.' : `${n === 1 ? 'It never' : n === 2 ? 'Neither' : 'None'} asked how you are.`}` : 'And you? How are you?'),
-    fitted: 'And one even sounded like you.',
+    asked: 'No test asked Alex.\nYou did.',
+    yours: ['And your paper: show it to someone.', 'And you: tell someone, too.'],
     next: 'Another test? Give it to a rock.\nA friend sent it? Ask how they are.',
     pass: 'Pass it on, and don’t say what it is',
     message: 'Are the flowers moving for you?',
@@ -272,9 +273,7 @@ export const en = {
     sorry: 'sorry. how are you doing?',
     told: 'not great, since september. haven’t told anyone 😕',
     together: 'Want to tell someone? I’ll go with you',
-    thanks: 'ok. my mom, tonight. thanks for asking',
-    makes: 'but who makes these tests? 🤔',
-    find: 'I’ll find out',
+    thanks: ['ok. my mom, tonight', 'thanks for asking'], // the last one, up in the meadow, when you come back
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

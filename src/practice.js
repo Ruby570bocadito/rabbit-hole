@@ -12,7 +12,7 @@ import { openPanel } from './panel.js';
 import { Phone, shout } from './phone.js';
 import { ASIDE, BELOW, FLOOR, HOST, SEAT } from './plot.js';
 import { RULES, STONE } from './rules.js';
-import { offer, slip, slipSvg, stone, stool } from './slip.js';
+import { cell, offer, slip, slipSvg, stone, stool } from './slip.js';
 import { sound } from './sound.js';
 import { TESTS } from './tests.js';
 import { HOME, newPlace } from './world.js';
@@ -27,7 +27,7 @@ export function practice({ stage, copy, step, still }) {
   const pace = new Pace(stage, world);
   // The rock and its papers. `papers` are the ones that stay on it: { text, x, y, turn, k }, all of them springs
   const patient = { x: 0, y: 0, turn: 0, wobble: new Spring(0, 130, 5), pop: new Spring(0, 300, 15), here: false, paper: null, papers: [] };
-  const loose = { text: null, x: 0, y: 0, turn: 0 }; // the paper that you lose on the way down
+  const loose = { on: false, x: 0, y: 0, turn: 0 }; // your phone, when it slips out of your paws
   world.practice = true;
   mole.doctor = true;
   Object.assign(den, HOST);
@@ -42,7 +42,7 @@ export function practice({ stage, copy, step, still }) {
   world.over = (ctx) => {
     const k = patient.pop.value * 0.52;
     if (patient.paper && k > 0.01) at(ctx, SEAT.x + 2, SEAT.y - 5, 3, k, k, () => slip(ctx, patient.paper));
-    if (loose.text) at(ctx, loose.x, loose.y, loose.turn, 0.42, 0.42, () => slip(ctx, loose.text));
+    if (loose.on) at(ctx, loose.x, loose.y, loose.turn, 0.86, 0.86, () => cell(ctx, still ? 0 : world.clock));
     place.over?.(ctx);
   };
   world.until((ms) => {
@@ -54,7 +54,7 @@ export function practice({ stage, copy, step, still }) {
   const slips = (id, did) => [did, STONE].map((who) => copy.tests[id].papers[RULES[id](who)]);
   const whole = (id) => ({ ...copy.tests[id], ...TESTS[id] });
 
-  const place = { world, pace, patient, indoors, outdoors, fall, seat, moveOver, hop, eat, play, take, whole, slips, rehearse };
+  const place = { world, pace, patient, indoors, outdoors, lose, fall, seat, moveOver, hop, eat, play, take, whole, slips, rehearse, first: [] };
   return place;
 
   /* ---- Up and down ---- */
@@ -87,10 +87,10 @@ export function practice({ stage, copy, step, still }) {
       down(0.4, 90);
       world.cut({ x: HOME.x, y: 130, w: 172, ay: 0.46 });
       Object.assign(world.you, { y: 110, spin: 7 });
-      Object.assign(loose, { text: copy.tests.flowers.papers.none, x: HOME.x, y: 80, turn: 20 });
-      return () => { loose.text = null; };
+      Object.assign(loose, { on: true, x: HOME.x, y: 80, turn: 20 });
+      return () => { loose.on = false; };
     };
-    return world.rehearse([shaft, hall(0), hall(0.7)]);
+    return world.rehearse([shaft, hall(0), hall(0.7), ...place.first]); // and whatever others have
   }
 
   // Up in the grass, as if there was nothing down there.
@@ -107,6 +107,14 @@ export function practice({ stage, copy, step, still }) {
     patient.pop.set(0);
   }
 
+  // The phone slips out of its paws, and stays in the grass with somebody in it, still writing
+  function lose() {
+    const { x, y } = world.phone;
+    world.showPhone = false;
+    loose.on = true;
+    return world.tween(430, (k) => Object.assign(loose, { x: x + (HOME.x - 32 - x) * k, y: y + (-13 - y) * k * k - Math.sin(k * Math.PI) * 12, turn: -14 * ease(k) }));
+  }
+
   // The ground opens. `black`: down there nobody has turned the lights on, and there is nothing to see on the way
   async function fall(black) {
     step('fall');
@@ -120,9 +128,9 @@ export function practice({ stage, copy, step, still }) {
       sound.play('claw');
       claw.target = 1;
       world.burst(HOME.x + side, -4, 9, crumbs);
-      await pace.wait(140);
+      await pace.wait(110);
     }
-    await pace.wait(200);
+    await pace.wait(120);
     for (const claw of Object.values(world.claws)) Object.assign(claw, { target: 0, force: 200, brake: 24 });
     sound.play('open');
     sound.bed('meadow', 0, 0.8);
@@ -132,29 +140,37 @@ export function practice({ stage, copy, step, still }) {
     world.shake = 0.8;
     world.burst(HOME.x, 6, 26, { size: 4.4, push: 70, up: 60, colours: [C.grass, C.soil[0], C.soil[1], C.grassDark] });
     navigator.vibrate?.([60, 40, 90]);
-    rabbit.feel('falling');
     you.where = 'air';
-    if (black && rabbit.paper) { Object.assign(loose, { text: rabbit.paper.text, x: you.x, y: you.y - 12, turn: -3 }); rabbit.paper = null; }
     const end = SEAT.y - TALL;
     if (still) { you.y = end; world.look(BELOW); } else {
+      // There is no ground, and for a moment it doesn't know
+      let hang = 0;
+      rabbit.feel('hanging');
+      await world.until((ms) => {
+        hang += ms / 300;
+        loose.x += ms * 0.02; // the phone does
+        loose.y -= ms * 0.07 * (1 - hang);
+        loose.turn += ms * 0.08;
+        return hang >= 1;
+      });
+      rabbit.feel('falling');
       rabbit.kick({ lt: 300, rt: -300 });
       await world.until((ms) => {
         const dt = ms / 1000;
         you.vy = Math.min(560, you.vy + 760 * dt);
         you.y = Math.min(end, you.y + you.vy * dt);
         you.spin = Math.sin(you.y / 55) * 9;
-        rabbit.n.squash.target = Math.min(0.16, you.vy / 3200);
-        // A paper falls slower than a rabbit
-        loose.y += Math.min(you.vy, 150) * dt;
-        loose.x += Math.cos(you.y / 26) * 70 * dt;
-        loose.turn += 210 * dt;
-        if (black && you.y > 150) black();
-        if (you.y > 120) { world.dark.target = 0.8; world.light.target = 60; }
+        rabbit.n.squash.target = Math.min(0.24, you.vy / 1700);
+        loose.y += you.vy * 0.8 * dt;
+        loose.x += 9 * dt;
+        loose.turn += 105 * dt;
+        if (black && you.y > 200) black();
+        if (you.y > 150) { world.dark.target = 0.8; world.light.target = 60; }
         world.look({ x: HOME.x, y: you.y + 20, w: 172, ay: 0.46 }, 110);
         return you.y >= end;
       });
     }
-    loose.text = null;
+    loose.on = false;
     if (black) black();
     Object.assign(you, { spin: 0, vy: 0, x: black ? ASIDE : SEAT.x, y: black ? FLOOR : end });
     rabbit.n.squash.target = 0;

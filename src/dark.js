@@ -51,7 +51,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
     if (eyes.next < 0 && !eyes.still) { eyes.shut = 0.13; eyes.next = 1.6 + Math.random() * 2.6; }
     eyes.shut = Math.max(0, eyes.shut - dt);
     // The rabbit, or what you can see of it
-    const wide = clamp(eyes.shut ? 0.06 : eyes.open.value, 0, 1.25);
+    const wide = clamp(eyes.shut ? 0.06 : eyes.open.value, 0, 1.4);
     if (eyes.open.value > 0.03) for (const side of [-1, 1]) at(ctx, ex + s * side * 0.34, ey, 0, s, s, () => {
       if (wide < 0.16) return line(ctx, '#fffaf0', 0.07, 'M-0.200 0H0.200');
       oval(ctx, '#fffaf0', 0, 0, 0.23, 0.33 * wide);
@@ -61,14 +61,16 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
     const q = s / 19.4; // the hand and its paper fit between the last light and the edge
     const [cx, cy] = [x + claw.x.value * s, y + claw.y.value * s];
     if (cy < h + s * 3) {
-      at(ctx, cx, cy, claw.lean.value, q, q, () => offer(ctx, note, true));
-      // Its arm comes out of nowhere
-      const [top, low] = [cy + s * 0.55, cy + s * 2.1];
-      const fade = ctx.createLinearGradient(0, top, 0, low);
-      fade.addColorStop(0, '#0000');
-      fade.addColorStop(0.6, '#000');
-      ctx.fillStyle = fade;
-      ctx.fillRect(cx - s * 0.75, top, s * 1.5, s * 3); // no wider: the eyes are near
+      at(ctx, cx, cy, claw.lean.value, q, q, () => {
+        // Its arm comes out of nowhere
+        for (const [colour, shape] of [['#3b2647', 'M-9 14C-10 30 -13 46 -18 66H18C13 46 10 30 9 14Z'], ['#543a61', 'M-9 14C-10 30 -13 46 -18 66H6C5 46 4 30 4 14Z']]) {
+          const fade = ctx.createLinearGradient(0, 18, 0, 60);
+          fade.addColorStop(0, colour);
+          fade.addColorStop(1, `${colour}00`);
+          fill(ctx, fade, shape);
+        }
+        offer(ctx, note, true);
+      });
     }
     if (glint.at && glint.k < 1) {
       glint.k = Math.min(1, glint.k + dt * 1.4);
@@ -130,7 +132,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
     claw.y.set(8.5);
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 260, brake: 25 }); // it has done this before
     reach(0, 0);
-    await pace.wait(330);
+    await pace.wait(200);
     tap('ting');
     await grow(130, (k) => { lights.on.middle = k; });
     for (const [i, [a, b]] of lights.spots.entries()) {
@@ -199,17 +201,17 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
         for (const [i, [a, b]] of lights.spots.entries()) {
           reach((a - lights.x) / lights.s, (b - lights.y) / lights.s);
           look(claw.x.target / 2, -1);
-          await pace.wait(i ? 270 : 420);
+          await pace.wait(i ? 230 : 330);
           counted[i].target = 1;
           tap('toc');
           navigator.vibrate?.(12);
-          await pace.wait(190);
+          await pace.wait(160);
         }
-        await pace.wait(300);
+        await pace.wait(260);
         for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
         claw.x.target = 2.4;
         claw.y.target = AWAY;
-        await pace.wait(260);
+        await pace.wait(180);
       }
       /* ---- And its paper, all the same ---- */
       step('paper');
@@ -221,8 +223,8 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       claw.lean.speed = still ? 0 : 130;
       navigator.vibrate?.([20, 30, 30]);
       look(1, 0.1);
-      eyes.open.target = 1.2;
-      await pace.wait(420);
+      eyes.open.target = 1.3; // that much
+      await pace.wait(340);
       sound.play('effect', { name: 'snap' });
       await words.ask(gone === null ? t.skipped : t.was, [t.light], { small: t.viral[gone ?? 1] });
       return note;

@@ -28,7 +28,7 @@ export async function visit({ stage, copy, step, from, short }) {
   const hall = things({ ...scene, tale });
   const { world, pace } = place;
   let papers = 0; // how many have talked about you
-  let fitted = false; // one of them sounded like you
+  let friend = null; // what a test said about them
   const waiting = (on) => { words.held = on; pace.held = on; };
 
   if (hall.has(from)) {
@@ -39,23 +39,24 @@ export async function visit({ stage, copy, step, from, short }) {
     papers += await hall.visit(from);
   } else {
     const talk = chat(scene);
-    const up = await opening({
+    await opening({
       ...scene,
       ready: tale.ready,
       hello: tale.hello,
-      friend(moves) { // from here on, there is always somebody to ask for help
+      async friend(moves) { // from here on, there is always somebody to ask for help
         muteButton(stage, copy);
         corner({ stage, copy, waiting });
-        return talk(moves);
+        await talk(moves);
+        place.lose();
       },
     });
-    fitted = up.fits;
+    friend = copy.tests.flowers.papers.much;
     await tale.story();
     papers = 2;
   }
   for (;;) {
-    const view = () => above(world, words, { x: HOLE, y: -62, w: world.wide ? (world.size.w * 250) / world.size.h : Math.max(200, (world.size.w * 380) / world.size.h), ay: 0.4 });
-    let next = await tale.ending({ papers, fitted, view, links: short ? [] : [copy.catch.link], short });
+    const view = () => above(world, words, { x: friend ? HOLE + 19 : HOLE, y: -62, w: world.wide ? (world.size.w * 250) / world.size.h : Math.max(friend ? 232 : 200, (world.size.w * 380) / world.size.h), ay: 0.4 });
+    let next = await tale.ending({ papers, friend, view, links: short ? [] : [copy.catch.link], short });
     while (next !== 1 && !short) {
       if (next === 2) { waiting(true); await catches({ stage, copy }); waiting(false); }
       // Nobody waits for the menu of the phone: the buttons are there again

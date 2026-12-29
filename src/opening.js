@@ -41,7 +41,7 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
     return !world.alive;
   }, Infinity);
   const crumbs = { size: 2.6, push: 50, up: 110, colours: [C.grass, C.soil[0], C.grassDark] };
-  const rises = async (paper) => {
+  const rises = async (paper) => { // without one, it calls you
     world.burst(WHERE.x, -4, 10, crumbs);
     world.shake = 0.35;
     sound.play('claw');
@@ -49,6 +49,7 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
     claw.paper = paper;
     claw.up.target = 1;
     claw.lean.speed = still ? 0 : 160;
+    if (!paper) return;
     await pace.wait(330);
     sound.play('effect', { name: 'snap' });
   };
@@ -99,7 +100,7 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
   step('paper');
   words.page.classList.add('on');
   const papers = [moves, 0].map((m) => f.papers[RULES.flowers({ moves: m })]);
-  const near = world.wide ? { x: HOLE + 22, y: -52, w: (world.size.w * 215) / world.size.h, ay: 0.36 } : { x: HOLE + 22, y: -56, w: Math.max(150, (world.size.w * 320) / world.size.h), ay: 0.34 };
+  const near = () => world.wide ? { x: HOLE + 22, y: -52, w: (world.size.w * 215) / world.size.h, ay: 0.36 } : { x: HOLE + 22, y: -56, w: Math.max(150, (world.size.w * 320) / world.size.h), ay: 0.34 };
   world.look(near, 14);
   words.hush();
   rabbit.lookUp(false);
@@ -119,7 +120,7 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
     step('trick');
     const all = ask(nearer ? f.nearer : f.still[fits], f.trick, [f.take]);
     rabbit.lookUp(true);
-    world.look(above(world, words, world.wide ? { x: HOLE + 22, y: -100, w: (world.size.w * 300) / world.size.h, ay: 0.36 } : { x: HOLE + 6, y: -118, w: Math.max(222, (world.size.w * 475) / world.size.h), ay: 0.35 }), 16);
+    world.look(() => above(world, words, world.wide ? { x: HOLE + 22, y: -100, w: (world.size.w * 300) / world.size.h, ay: 0.36 } : { x: HOLE + 6, y: -118, w: Math.max(222, (world.size.w * 475) / world.size.h), ay: 0.35 }), 16);
     const hand = rubbing({ world, stage, garden, still, first: () => words.note(f.one) });
     await Promise.race([all, hand.done]);
     hand.end();
@@ -134,22 +135,23 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
     await pace.wait(300);
   }
 
-  /* ---- You know the trick, and somebody doesn't. And who makes these tests? ---- */
+  /* ---- You know the trick, and somebody doesn't. And then, who makes the tests ---- */
 
   step('down');
   await ask(moves ? f.now : f.still[2], f.spared, [f.tell]);
-  if (world.split) world.look({ ...near, x: HOLE + 92 }, 12); // the phone in the middle, and next to it somebody who reads
+  if (world.split) world.look(() => ({ ...near(), x: HOLE + 92 }), 12); // the phone in the middle, and next to it somebody who reads
   sinks();
   await friend(moves);
-  world.look(near, 12);
+  world.look(near, 18);
   waves = true;
-  hello(); // his words stay there while you fall
-  await rises(claw.paper);
-  await pace.wait(560);
+  rises(null);
+  rabbit.feel('alert');
+  rabbit.act('hop');
+  rabbit.n.turn.target = 0.8;
+  await pace.wait(still ? 0 : 470); // when the phone is gone, there is room for his words
+  hello(); // they stay there while you fall
+  await pace.wait(800);
   waves = false;
-  rabbit.take(claw.paper);
-  claw.paper = null;
-  sound.play('page');
   await sinks();
   world.sprout = null;
   return { moves, papers, fits: moves && fits === 0 };
