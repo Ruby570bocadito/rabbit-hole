@@ -96,21 +96,27 @@ ones who answer without reading [look more ill than they are](https://pubmed.ncb
 
 ## 3. Before and after, with people
 
-Does a visit help, or does it only make people distrust everything? With `?friend` in the address, the page asks three
-things, gives two tests to you and to the rock, and asks the same three things again. From 1 to 5:
+Does a visit help, or does it only make people distrust everything? And the next time a friend sends them a test, do they
+ask how the friend is? With `?friend` in the address, the page asks three things, tells the story, and asks again:
 
-1. A video says that if you bite your nails and sleep badly, you have anxiety. Do you believe it? *We made it up.*
+1. A video says that if you bite your nails and sleep badly, you have anxiety. Do you believe it? From 1 to 5. *We made it up.*
 2. The UK health service (the NHS) says that if you are struggling to cope with anxiety, you should see a doctor. Do you believe it?
-   [It does say so.](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/)
-3. Imagine that you have felt anxious for weeks. Would you tell somebody?
+   From 1 to 5. [It does say so.](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/)
+3. A friend texts you: *"i took a colour test from a video. it says i have depression 😟"*. What do you say? In your own words.
+   The second time it is another friend with another test. Neither of them is in the story, and which one goes first is left to luck.
 
-We wrote down what we want before asking anybody: **the first one goes down, and the other two don't.** If the second or the
-third one goes down too, the joke does harm, and we will say so here.
+We wrote down what we want before asking anybody:
 
-Each person sends back one line, like `Rock 4-5-3 > 1-5-4 yes`: three answers before, three after, and whether they would send
-the rock to somebody. No names. `node experiment/friends.mjs` counts the lines in `friends.txt`.
+- **The first one goes down, and the second one doesn't.** If good advice goes down too, the joke does harm, and we will say so here.
+- **Of those who didn't ask their friend how they are, at least half do it the second time. And nobody stops doing it.**
+
+Each person sends back one line, like `Rock 4-5 > 1-5 yes | AB | haha what | a test can't know that. how are you?`: before, after,
+whether they would send the page to somebody, which friend came first, and what they said to each one. No names.
+`node experiment/friends.mjs friends.txt` counts the numbers and writes all the answers, shuffled, in `answers.csv`. Somebody who
+has not seen the lines marks the ones that ask how the friend is, without knowing which came first, and the script puts them
+back together. The lines stay with us, because they carry what people wrote: only the counts go here.
 
 Its limits: these are people we know, there are only a few of them, there is no group that didn't play to compare them with,
-and saying is not doing.
+they answer right after the story, and saying is not doing.
 
 **Results: none yet.**

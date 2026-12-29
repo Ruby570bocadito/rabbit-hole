@@ -128,7 +128,6 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
   // You are still falling, and somebody is already busy down there: the hand that you know, one light after another
   let lit = null;
   const light = async () => {
-    says(t.stare, { tail: 0.72 });
     claw.x.set(1.7);
     claw.y.set(8.5);
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 260, brake: 25 }); // it has done this before
@@ -141,6 +140,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       await pace.wait(190);
       tap('pop');
       pop(i);
+      if (!i) says(t.stare, { tail: 0.72 }); // you have had time to read who it was
       await pace.wait(90);
     }
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });

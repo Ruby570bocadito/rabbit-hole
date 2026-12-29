@@ -1,7 +1,7 @@
 // The promise of the whole thing: the rock goes through the same rule as you, and all it does is nothing.
 
 import assert from 'node:assert/strict';
-import { count } from '../experiment/friends.mjs';
+import { answers, asked, count } from '../experiment/friends.mjs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { part } from '../experiment/rock.mjs';
@@ -134,10 +134,16 @@ test('every test has sources, and every source has something to look for', () =>
 });
 
 test('the lines that friends send back are counted', () => {
-  const { people, rows, pass } = count('Rock 5-4-3 > 1-5-4 yes\nPiedra 4-4-2 > 2-4-2 sí\nhello\nRock 1-2-5 > 1-2-4 no');
+  const lines = 'Rock 5-4 > 1-5 yes | AB | haha | how are you?\nPiedra 4-4 > 2-4 sí | BA | ¿estás bien? | ¿cómo estás?\nhello\nRock 1-2 > 1-2 no | AB | ok | ok';
+  const { people, rows, pass } = count(lines);
   assert.equal(people, 3);
   assert.equal(pass, 2);
-  assert.deepEqual(rows.map((r) => [r.before, r.after, r.down, r.up]), [[2, 0, 2, 0], [2, 2, 0, 1], [1, 2, 1, 1]]);
+  assert.deepEqual(rows.map((r) => [r.before, r.after, r.down, r.up]), [[2, 0, 2, 0], [2, 2, 0, 1]]);
+  // Whoever judges the answers can't tell which came first, and then they are put back together
+  const all = answers(lines);
+  assert.equal(new Set(all.map((x) => x.code)).size, 6);
+  const asks = new Map(all.map((x) => [x.code, /how|bien|cómo/.test(x.text)]));
+  assert.deepEqual(asked(lines, asks), { people: 3, before: 1, after: 2, started: 1, stopped: 0 });
 });
 
 test('the 63 in 100 comes out of counting', () => {

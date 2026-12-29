@@ -3,4 +3,7 @@ node_modules/
 .env*
 !.env.example
 *.log
+# What people wrote in their own words stays with us
+experiment/friends.txt
+experiment/answers.csv
 .DS_Store

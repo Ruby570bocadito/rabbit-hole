@@ -354,6 +354,11 @@ body.night { background: #000; }
 .file .line { padding: 14px 16px; border: 2px dashed #1a1d2b66; border-radius: 16px 19px 15px 18px; font-weight: 700; }
 .file .answers.five { grid-template-columns: repeat(5, 1fr); }
 .file .answers.five button { font: 800 24px/1 var(--display); }
+.file .sent { align-self: flex-start; max-width: 88%; padding: 11px 16px 12px; border-radius: 6px 21px 20px 22px; background: #fffaf0; box-shadow: 0 3px 0 #1a1d2b26; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.file textarea { display: block; width: 100%; margin-bottom: 10px; padding: 11px 14px; border: 2px solid var(--ink); border-radius: 19px 16px 20px 17px; background: #fffaf0; color: var(--ink); font: 600 18px/1.3 var(--text); resize: none; user-select: text; -webkit-user-select: text; }
+.file.chatty .rock { display: none; }
+.file.chatty .answers { grid-template-columns: 1fr; }
+.file.chatty button:disabled { opacity: .35; }
 .file .ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 15px; font-weight: 700; }
 .file.ask ol { gap: min(1.4cqh, 12px); }
 .file.ask ol li { padding-left: 34px; min-height: 30px; font-weight: 700; }

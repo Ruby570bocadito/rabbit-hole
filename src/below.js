@@ -5,7 +5,6 @@ import { stopwatch } from './breath.js';
 import { chat } from './chat.js';
 import { inTheDark } from './dark.js';
 import { wait } from './dom.js';
-import { miniDots } from './dots.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
 import { hand } from './mole.js';
 import { Paper, cite } from './paper.js';
@@ -59,6 +58,7 @@ export function below({ place, words, stage, copy, step, still }) {
     sound.play('effect', { name: 'toc' });
   };
   const stones = (id) => copy.tests[id].papers[RULES[id](STONE)];
+  const had = (text, [x, y, turn]) => ({ text, x: new Spring(x), y: new Spring(y), turn: new Spring(turn), k: new Spring(0.27) }); // one that it got before
   const inHands = () => ({ x: world.you.x, y: world.you.y - 7.5, w: 48 });
   // Everybody looks at a paper, and the light is only there
   const lit = (on) => { rabbit.lookUp(on); world.dark.target = on ? 0.55 : 0; world.light.target = on ? 60 : 200; if (on) mole.talking = false; };
@@ -74,6 +74,7 @@ export function below({ place, words, stage, copy, step, still }) {
   async function story() {
     ready();
     const night = dark;
+    says(t.me, { tail: 0.5 }); // two hands come out of the grass, and somebody answers you
     await place.fall(night.begin);
     night.begin();
     const { gone, paper } = await night.play();
@@ -81,7 +82,7 @@ export function below({ place, words, stage, copy, step, still }) {
     /* ---- Only you ---- */
     step('hall');
     place.indoors();
-    patient.papers = [];
+    patient.papers = [had(stones('dots'), PLACES[0])]; // the same as yours
     world.showPhone = false;
     for (const s of [world.warm, world.light]) s.set(0);
     world.dark.set(1);
@@ -94,11 +95,11 @@ export function below({ place, words, stage, copy, step, still }) {
     rabbit.n.turn.target = 0.5;
     mole.doctor = true;
     mole.pose('pat');
-    mole.holding = (ctx) => miniDots(ctx, world.clock);
+    mole.holding = stopwatch;
     mole.pose('show');
     await night.out();
 
-    /* ---- And him, doing the same test to somebody else ---- */
+    /* ---- And him, testing somebody else ---- */
     world.dark.target = 0;
     world.warm.target = 1;
     sound.play('seeing');
@@ -107,22 +108,23 @@ export function below({ place, words, stage, copy, step, still }) {
     rabbit.n.turn.target = 0.85;
     await pace.wait(400);
     step('rock');
-    says(t.rock);
-    const cry = words.answers([t.thats], { patience: PATIENCE });
-    await pace.wait(1000);
-    rabbit.act('doubt');
-    mole.pose('think');
-    mole.holding = null;
-    const stuck = stick(stones('dots')); // the same paper as yours
-    await pace.wait(350);
-    rabbit.act('gasp');
-    await cry;
-    await stuck;
+    says(t.rock, { small: t.same });
+    let counting = true;
+    (async () => { // he counts the seconds, and nobody breathes
+      for (let i = 0; counting && i < 10; i++) {
+        await pace.wait(500, true);
+        if (counting) sound.play('effect', { name: 'tick' });
+        if (i === 2) rabbit.act('doubt');
+      }
+    })();
+    await words.answers([t.thats], { patience: PATIENCE });
+    counting = false;
 
     /* ---- A rock? ---- */
     step('knock');
     words.hush();
     rabbit.act('point');
+    mole.holding = null;
     mole.pose('pat');
     for (const ms of [60, 230]) {
       await pace.wait(ms);
@@ -131,26 +133,13 @@ export function below({ place, words, stage, copy, step, still }) {
       navigator.vibrate?.(14);
     }
     await pace.wait(260);
-    mole.pose('oops');
-    world.shake = 0.3;
-    await says(t.blind);
-    await pace.wait(200);
-
-    /* ---- Your turn: you know what a rock does ---- */
-    step('lungs');
-    mole.holding = stopwatch;
-    says(t.lungs, { pose: 'show' });
-    const fails = await words.answers(t.lung, { patience: PATIENCE });
-    words.hush();
-    step('ticking');
-    for (let i = 0; i < 4; i++) { sound.play('effect', { name: 'tick' }); await pace.wait(170); }
-    mole.holding = null;
+    sound.play('effect', { name: 'ting' });
     mole.pose('think');
     const second = stick(stones('breath')).then(() => mole.pose('cheer')); // his hands stay out of the way of the paper
     await pace.wait(300);
     step('perfect');
     rabbit.act('laugh');
-    says(t.perfect[fails ? 1 : 0], { small: t.danger });
+    says(t.perfect, { small: t.danger });
     await words.answers([t.mine], { patience: PATIENCE });
     await second;
 

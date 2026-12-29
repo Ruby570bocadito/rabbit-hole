@@ -1,7 +1,6 @@
 // A friend writes. A video has told Alex something, and Alex half believes it. You have just learnt a good joke about a
 // rock, and here is where it doesn't work: the rock is for tests, and a person gets a question.
 
-import { send } from './dom.js';
 import { at } from './ink.js';
 import { Paper } from './paper.js';
 import { slip, stone } from './slip.js';
@@ -24,7 +23,7 @@ export function chat({ place, words, stage, copy, step, still }) {
   // Gives how many answers it took
   return async function talk() {
     step('chat');
-    words.hush();
+    words.say(c.who);
     // It buzzes in somebody's paws
     world.showPhone = true;
     rabbit.lookUp(false);
@@ -86,15 +85,15 @@ export function chat({ place, words, stage, copy, step, still }) {
     }
     words.hush();
     bubble('me', c.answers[1]);
-    await pace.wait(450);
+    await pace.wait(400);
     feels('');
-    await says(c.told, 1100);
-    await pace.wait(500);
-    await says(c.thanks, 1100);
+    await says(c.told, 950);
+    await pace.wait(400);
+    await says(c.thanks, 950);
     feels('glad');
     sound.play('seeing');
     rabbit.feel('happy');
-    await pace.wait(still ? 3200 : 2500);
+    await pace.wait(still ? 3000 : 2200);
     world.dark.target = 0;
     world.light.target = 200;
     await paper.back(world.phone);
@@ -102,6 +101,3 @@ export function chat({ place, words, stage, copy, step, still }) {
     return tries;
   };
 }
-
-// The same words, to send to somebody of yours
-export const pass = (copy) => send(copy.chat.answers[1], false);
