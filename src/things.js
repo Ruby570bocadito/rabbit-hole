@@ -36,7 +36,7 @@ export function things({ place, words, stage, copy, step, still, tale }) {
     fill(ctx, '#d17ab8', 'M-1 9C-14 0 -8 -9 -1 -3C6 -9 12 0 -1 9Z');
   };
 
-  return { has: (id) => id === 'hall' || id in SPOTS, visit };
+  return { has: (id) => id === 'hall' || id in SPOTS, visit, get left() { return left.length; } };
 
   // Everything down there, until you go up. `from`: the game that somebody sent you, or 'own', or 'hall'. Gives how many
   // papers have talked about you
@@ -104,7 +104,7 @@ export function things({ place, words, stage, copy, step, still, tale }) {
     rabbit.feel('curious');
     const going = place.hop(you);
     await place.pace.wait(700); // first you see it
-    tale.says(hall.things[id][0], { pose: { letter: 'give', yawn: 'rest', own: 'pat' }[id] ?? 'point', tail: Math.max(0.12, Math.min(0.88, 0.5 + (324 - view) / BELOW.w)) });
+    tale.says(hall.things[id][0], { small: left.includes(id) ? hall.left(left.length) : '', pose: { letter: 'give', yawn: 'rest', own: 'pat' }[id] ?? 'point', tail: Math.max(0.12, Math.min(0.88, 0.5 + (324 - view) / BELOW.w)) });
     going.then(() => { rabbit.n.turn.target = Math.max(-1, Math.min(1, (x - world.you.x) / 70)); });
     const chosen = await words.answers([hall.things[id][1], ...others], { links: [t.up] });
     await going;

@@ -23,7 +23,7 @@ export async function visit({ stage, copy, step, from, short }) {
   sound.rest();
   const place = practice({ stage, copy, step, still });
   const words = new Words(stage, `<h1 aria-label="Rabbit Hole">${TITLE}</h1>`);
-  const scene = { place, words, stage, copy, step, still };
+  const scene = { place, words, stage, copy, step, still, short };
   const tale = below(scene);
   const hall = things({ ...scene, tale });
   const { world, pace } = place;
@@ -56,11 +56,11 @@ export async function visit({ stage, copy, step, from, short }) {
   }
   for (;;) {
     const view = () => above(world, words, { x: friend ? HOLE + 19 : HOLE, y: -62, w: world.wide ? (world.size.w * 250) / world.size.h : Math.max(friend ? 232 : 200, (world.size.w * 380) / world.size.h), ay: 0.4 });
-    let next = await tale.ending({ papers, friend, view, links: short ? [] : [copy.catch.link], short });
-    while (next !== 1 && !short) {
-      if (next === 2) { waiting(true); await catches({ stage, copy }); waiting(false); }
+    let next = await tale.ending({ papers, friend, view, left: hall.left, links: [copy.catch.link] });
+    while (next !== 'down' && !short) {
+      if (next === 'catch') { waiting(true); await catches({ stage, copy }); waiting(false); }
       // Nobody waits for the menu of the phone: the buttons are there again
-      if (next === 0) send(copy.story.message).then((copied) => { if (copied) words.note(copy.story.passed); });
+      if (next === 'pass') send(copy.story.message).then((copied) => { if (copied) words.note(copy.story.passed); });
       next = await tale.again();
     }
     if (short) break;

@@ -16,8 +16,9 @@ const YOU = HOME.x + 47;
 const FRIEND = HOME.x + 98;
 const ROCK = { x: HOME.x - 54, y: -15 };
 const TOP = { x: 2, y: -15, turn: -5, k: 0.25 }; // where Alex's paper goes, on the rock
+const SIGN = HOME.x - 27;
 
-export function ending({ place, words, copy, step, still, papers: mine }) {
+export function ending({ place, words, copy, step, still, short, papers: mine }) {
   const { world, patient } = place;
   const { rabbit, mole, den } = world;
   const t = copy.story;
@@ -30,6 +31,8 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
   let trip = 0; // what was half done the time before doesn't go on
   const bye = new Spring(0, 150, 13); // the hand that says goodbye
   let flower = null; // what it has found on its head
+  const post = new Spring(0, 210, 13); // a sign by the hole
+  let more = 0; // and what it says: how many tests there are down there
 
   // Everybody looks at the same thing
   const see = (x, y) => {
@@ -37,7 +40,26 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
     rabbit.n.turn.target = clamp((x - YOU) / 50, -0.9, 0.9);
   };
 
+  function sign(ctx) {
+    if (post.value < 0.02) return;
+    at(ctx, SIGN, 3 + (1 - post.value) * 104, -3, 1, 1, () => {
+      line(ctx, '#5b3a22', 7.4, 'M.6 0V-70');
+      line(ctx, '#8d5a34', 5.4, 'M-.4 0V-70');
+      fill(ctx, '#5b3a22', 'M-34 -98L36 -96.500L35 -64L10.500 -62.500L1 -51L-8.500 -62L-34.500 -63Z');
+      fill(ctx, '#c08349', 'M-35.500 -100L34.500 -98.500L33.500 -66L9.500 -64.500L0 -53L-9.500 -64L-36 -65Z');
+      line(ctx, '#a86f3b', 1.3, 'M-31 -92L-12 -93M10 -69L29 -70M-32 -71L-21 -70.500');
+      Object.assign(ctx, { fillStyle: '#fffaf0', textAlign: 'center' });
+      const [title, small] = t.sign(more);
+      ctx.font = '800 13px "Album", Georgia, serif';
+      ctx.fillText(title, -1, -84);
+      ctx.font = '700 9.500px "Page", system-ui, sans-serif';
+      ctx.fillText(small, -1, -72);
+      ctx.textAlign = 'left';
+    });
+  }
+
   function scene(ctx) {
+    sign(ctx);
     if (alex) at(ctx, FRIEND, 2, 0, RABBIT, RABBIT, () => alex.draw(ctx));
     if (rock.out) {
       at(ctx, rock.x, rock.y, rock.turn + rock.wobble.value, 1, 1, () => {
@@ -82,6 +104,7 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
   // Alex notices when you touch them. The rock, in its way
   world.others = (x, y, reach) => {
     if (place.over !== scene) return false;
+    if (post.target > 0 && Math.abs(x - SIGN) < 36 && y < -44 && y > -102) { words.box.querySelector('.answers button')?.click(); return true; } // down you go
     if (alex && Math.abs(x - FRIEND) < 16 + reach * 0.5 && y < 6 && y > -54) alex.act(alex.mood === 'glad' ? 'laugh' : 'startle');
     else if (rock.out && Math.hypot(x - rock.x, y - rock.y) < 20 + reach * 0.5) { rock.wobble.speed = 170; sound.play('effect', { name: 'toc' }); } else return false;
     navigator.vibrate?.(9);
@@ -110,7 +133,7 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
     rabbit.feel('flying');
     rabbit.kick({ squash: 8, lt: 300, rt: -300 });
     world.until((ms) => {
-      if (still) alex?.settle(); else { alex?.update(ms / 1000); rock.wobble.step(ms / 1000); said?.pop.step(ms / 1000); }
+      if (still) alex?.settle(); else { alex?.update(ms / 1000); rock.wobble.step(ms / 1000); said?.pop.step(ms / 1000); post.step(ms / 1000); }
       return !world.alive || now !== trip;
     }, Infinity);
     // Fast out of his hands, slower and slower, and for a moment it stays up there. The camera goes with it
@@ -137,7 +160,13 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
     patient.here = false;
     setTimeout(() => words.hide(false), still ? 0 : 220); // when the ground stops moving
     meet(() => now !== trip || !world.alive);
-    // Somebody says goodbye
+    // Somebody plants a sign, and says goodbye. It stays there until there are no more tests
+    if (more && !post.target) {
+      post.target = 1;
+      if (still) post.set(1);
+      sound.play('effect', { name: 'pop' });
+      world.burst(SIGN, -2, 8, { size: 2.4, push: 45, up: 95, colours: [C.grass, C.soil[0], C.grassDark] });
+    }
     bye.set(0);
     bye.target = 1;
     world.sprout = (ctx) => at(ctx, HOME.x, 26 - bye.value * 34, still ? 0 : flower ? 14 : Math.sin(world.clock * 9) * 11, 0.3, 0.3, () => {
@@ -260,10 +289,15 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
   }
 
   // `friend`: the paper that Alex got, the first time that you come up
-  async function end({ papers, friend, view, links = [], short }) {
+  // `left`: how many tests you have not done yet. Gives what you want now: 'down', 'pass' or the first of the `links`, 'catch'
+  async function end({ papers, friend, view, links = [], left = 0 }) {
     const first = friend && !alex;
     if (first) { alex = new Alex(); held = friend; alex.hold(held); }
-    last = { title: first ? t.asked : t.end(papers, mine() === 0), small: [t.next, t.yours[mine()]].filter(Boolean).join('\n'), list: [short ? copy.next : t.pass], links: short ? [] : [t.again, ...links] };
+    last = { title: first ? t.asked : t.end(papers, mine() === 0), small: [t.next, t.yours[mine()]].filter(Boolean).join('\n'), list: [copy.next], links: [], order: ['next'] };
+    more = short ? 0 : left;
+    if (!more) { post.set(0); post.target = 0; }
+    if (more) Object.assign(last, { list: [t.more(more), t.pass], links, order: ['down', 'pass', 'catch'] });
+    else if (!short) Object.assign(last, { list: [t.pass], links: [t.again, ...links], order: ['pass', 'down', 'catch'] });
     // The words are in their place before anybody sees them: the camera has to know how high they are
     words.hide();
     await wait(still ? 0 : 260);
@@ -277,7 +311,7 @@ export function ending({ place, words, copy, step, still, papers: mine }) {
   }
 
   // The same words again
-  function again() { return words.ask(last.title, last.list, { small: last.small, links: last.links }); }
+  async function again() { return last.order[await words.ask(last.title, last.list, { small: last.small, links: last.links, tall: true })]; }
 
   return { ending: end, again, down, up };
 }
