@@ -1,25 +1,50 @@
 # Rabbit Hole
 
-![A blind mole with a doctor's mirror, a rabbit with a phone and a rock on a stool. "Before you believe a test, give it to a rock."](link.jpg)
+![A meadow of tall flowers that seem to spin, and a white rabbit looking at you. "Are the flowers moving?"](link.jpg)
 
-**"Do you have ADHD? Find out in 15 seconds."** You take a health test from the internet. Then a blind mole, who is not a
-doctor, gives the same test to a rock. The rock gets a result too.
+**Are the flowers moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
+Then you take the yellow away, and the same test says the opposite. You haven't changed. So who hands out these papers?
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
 
-![You put a finger down for each sentence that sounds like you, and a slip of paper comes out. The ground opens, you fall into the mole's practice and give the same test to a rock. "The rock doesn't answer messages." True. Five out of five: maybe ADHD.](docs/rock.gif)
+![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The ground opens, the rabbit falls into a big hall, and a mole gives an ADHD test to a rock. Five out of five: maybe ADHD.](docs/story.webp)
 
-*You answer for yourself. Then you answer for the rock, and the rock gets a result too.*
+Rabbit Hole is a minute of play about the health tests that go around in chats and videos. It never explains one before you have
+taken it. You play, you get your paper like anybody would, and then you catch the test cheating.
 
 ## Try it in one minute
 
 It works in the browser of any phone from the last few years. No account, no camera, nothing to install, and nothing you do
 leaves the page.
 
-1. Press **Start** and put a finger down for each sentence that sounds like you. The test tells you whether you may have ADHD.
-2. Call the next patient. It is a rock, and it never says a word, so you answer for it. Compare the two results.
-3. Take the next test, or press **Send to a friend** to see the picture your friend would get.
+1. **Look at the flowers and answer.** Then press *Take the yellow away* and watch your result change without you.
+2. **Go down.** The mole is blind, he is not a doctor, and he hunts bad tests with a trick: he gives them to a rock. Tap everything that
+   fits the rock.
+3. **Pick another game.** Each one hides another test. Or pass it on with a dare that doesn't say what it is: *Are the flowers moving for you?*
+
+## Nine games, nine hidden tests
+
+The names say nothing on purpose. You find out what it was when the paper comes out.
+
+| Game | What it was | What the test says | What you find out | Sources |
+|---|---|---|---|---|
+| **The flowers** | Stress | They move: a lot of stress | They are still. Without the yellow they stop, and you are the same | [Conway](https://pubmed.ncbi.nlm.nih.gov/15944393/), [Lead Stories](https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html) |
+| **Five fingers** 🪨 | ADHD | Several fingers down: maybe ADHD | The rock gets five out of five. Sentences like these fit almost anybody | [34th Street](https://www.34st.com/article/2023/10/mental-health-awareness-neurodiversity-adhd-autism-anxiety), [Forer](https://skepdic.com/forer.html) |
+| **A letter** | Personality | The mole knows you very well | The letter was written to the rock | [Forer](https://skepdic.com/forer.html) |
+| **Fireflies** | Side of the brain | It turns this way: you are right-brained | The same lights turn both ways. In 1,011 brains there were no left-sided and right-sided people | [Live Science](https://www.livescience.com/9192-true-meaning-silhouette-illusion-revealed.html), [Nielsen](https://pubmed.ncbi.nlm.nih.gov/23967180/) |
+| **How many colours?** | Eyesight | More than 32: super vision | Go closer and the yellow isn't there. A screen only has red, green and blue | [Snopes](https://www.snopes.com/fact-check/people-4th-retinal-cone/), [Cleveland Clinic](https://my.clevelandclinic.org/health/articles/tetrachromacy) |
+| **Find the letter** 🪨 | Alzheimer's | You find it: no Alzheimer's | The rock doesn't find it, and it has no memory to lose | [Maldita.es](https://maldita.es/malditaciencia/20181206/no-este-mensaje-viral-no-predice-el-alzheimer-pero-todo-suma-para-entrenar-el-cerebro/) |
+| **Three dots** | ADHD | One or two vanish: maybe ADHD | They never left. Your brain rubs them out, and it does it to most people | [Lead Stories](https://leadstories.com/hoax-alert/2022/06/fact-check-this-test-will-not-tell-you-if-you-have-adhd.html), [Bonneh](http://www.scholarpedia.org/article/Motion_induced_blindness) |
+| **A yawn** 🪨 | Psychopathy | You don't yawn back: maybe a psychopath | The rock doesn't either, and 37 in 100 people don't | [Baylor](https://www.eurekalert.org/news-releases/874751), [Gallup](https://pubmed.ncbi.nlm.nih.gov/34893649/) |
+| **Ten seconds** 🪨 | Lungs | You hold your breath: healthy lungs | Perfect, says the test, about a rock | [WHO](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters), [Full Fact](https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/) |
+
+🪨 The rock takes it too. The others are tricks for the eyes, and they give themselves away.
+
+<img src="docs/games.jpg" height="440" alt="The list of games. You took a health test and never knew"> <img src="docs/truth.jpg" height="440" alt="The mole, the rock and the rabbit with their papers. ADHD is real. This test isn't"> <img src="docs/send.jpg" height="440" alt="A picture for the chat: I gave your test to a rock. It got this: maybe ADHD">
+
+The first truth leaves you three questions that work with any test, including the one on your own phone: *Would a rock get the same?
+Who was it tested on? Does it send you to a doctor, or to another video?*
 
 ## Who is better off
 
@@ -37,10 +62,11 @@ still counts*. Every visit can end on one page: three questions that a professio
 
 ### How it reaches them
 
-1. **The way the test did: in a chat.** After each test there is a button, **Send to a friend**. It makes a picture with what
-   the test said about the rock, one line that is true and who says so, and a link that opens that same test. What the test
-   said about *you* is never in it. And if your friend is worried, or you can't tell? The page says *don't send a rock, ask them*, and
-   gives you the words: open questions, and then listening, which is what [the NHS advises](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/).
+1. **The way the test did: in a chat.** The dare says *Are the flowers moving for you?* and nothing else, so whoever opens it finds
+   out like you did. And if somebody sends you one of these tests, there is a picture to answer with: what the test said about the
+   rock, one line that is true, and who says so. What it said about *you* is never in it. And if your friend is worried, or you can't tell?
+   The page says *don't send a rock, ask them*, and gives you the words: open questions, and then listening, which is what
+   [the NHS advises](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/).
 2. **In class, in fifteen minutes.** Add `?class` to the address: one question with eyes closed, two tests for the whole class
    and for the rock, three questions that work with any test, and the first question again. It says from the start that not
    catching a yawn is normal, so nobody gets a nickname. The teacher counts the hands, and the page draws the before and after.
@@ -53,14 +79,13 @@ This can be taught. After ten lessons on how to judge a health claim, in schools
 
 In [two studies](https://doi.org/10.1177/20539517211013868) with 1,771 and 1,777 people, a five-minute game made players better at
 noticing manipulation in posts about COVID-19, and a week later they still were. Reading infographics helped too, a bit less. So
-here you take the test, you call the next patient and you answer for the rock. That was another game: ours has not been measured
-like that yet.
+here you take the test first, and then you answer for the rock. That was another game: ours has not been measured like that yet.
 
 ### By how much
 
 A joke about bad tests could go wrong: people could end up believing nothing at all. So we measure three things, not one. With
-`?friend` in the address, the page asks them before and after two tests: do you believe a bad video, do you believe good advice,
-and would you tell somebody. **Only the first one should go down.** Each person sends back one line of numbers, and
+`?friend` in the address, the page asks them before and after the flowers and the rock: do you believe a bad video, do you believe good
+advice, and would you tell somebody. **Only the first one should go down.** Each person sends back one line of numbers, and
 `node experiment/friends.mjs` counts them.
 
 ## Why a rock
@@ -79,31 +104,18 @@ we wrote the five sentences of the other one ourselves.
 
 ```js
 export const RULES = {
-  // The video: with only one or two dots gone, it may be ADHD. None at all is our reading
-  dots: ({ gone }) => (gone < 3 ? 'maybe' : 'free'),
+  // The message: if the picture moves, you are stressed
+  flowers: ({ moves }) => (moves ? 'much' : 'none'),
   // The message: more than ten seconds without coughing, and the lungs are fine
   breath: ({ held }) => (held >= 10 ? 'fine' : 'bad'),
   // ...
 };
 
-// No dot vanishes, it never breathes, it never yawns, nothing moves.
-export const STONE = { gone: 0, held: Infinity, down: 5, caught: false, moves: 0 };
+// Nothing moves, no dot vanishes, it finds nothing, it never breathes and it never yawns.
+export const STONE = { moves: 0, down: 5, found: 0, gone: 0, caught: false, held: Infinity };
 ```
 
-## What is inside
-
-<img src="docs/file.jpg" height="440" alt="Three questions for any test, and under them the rock's file, with the rock's result next to yours"> <img src="docs/truth.jpg" height="440" alt="After the finger test: ADHD is real, this test isn't. You: 4. The rock: all five. Three sources"> <img src="docs/send.jpg" height="440" alt="The picture for the chat: I gave your test to a rock. It got this: maybe ADHD">
-
-| Test | Where it comes from | What it says of the rock | What is true |
-|---|---|---|---|
-| **How are your lungs?** | A message, 2020 | Perfect lungs | Holding your breath rules nothing out |
-| **Do you have ADHD?** | A video, 2022 | Maybe ADHD | The dots vanish for most people: it is an optical illusion |
-| **Are you a psychopath?** | Articles, since 2015 | Maybe a psychopath | Not yawning doesn't make you one: the study's own author said so. 37 in 100 people don't catch a yawn |
-| **Put a finger down** | A TikTok challenge. The five sentences are ours | Maybe ADHD | Sentences this vague fit almost anybody |
-| **Are you stressed?** | A picture, since 2017 | Zero stress | Change the order of the colours and it stops moving |
-| **Give your test to the rock** | The one on your phone | You tell us | A score is where a professional starts, not where they stop |
-
-### We tried it with twenty tests
+### We tried the rock with twenty tests
 
 We wrote the rule first and looked for the tests afterwards: 20 health tests that people share and that a reliable source had
 already reviewed. A rock can take 8 of them. **Five found something wrong with it, two said it was healthy**, and one had
@@ -132,8 +144,8 @@ says it plainly: if a doctor gave you one, don't throw it away. Answer it for re
   [`src/sources.js`](src/sources.js). This is not medical advice.
 
 The joke is always on the test, never on whoever takes it or whoever has a diagnosis. ADHD is real, and the page says so next to
-the test that isn't. Nobody has to hold their breath, and
-if your phone is set to reduce motion, you can skip the moving dots. If you are short of breath, the page tells you to skip the test and get help.
+the test that isn't. Nobody has to hold their breath: the rabbit can do it for you. If your phone is set to reduce motion, nothing
+bounces, and you can skip the moving dots. If you are short of breath, the page tells you to skip the test and get help.
 
 ## Run it
 
@@ -150,14 +162,14 @@ npm run build     # one HTML file that also works offline
 `?test=yawn` starts with that test, `?class` is for a class, `?friend` asks before and after, and `?lang=es` is in Spanish.
 Browsers: Safari 16, Chrome 108 or Firefox 112, or later. So far we have only tried it in Chrome.
 
-No frameworks and no dependencies. The drawings and the sounds are made in code. The published page is not allowed to connect
-to anything (Content-Security-Policy), so "nothing leaves the page" is more than a promise.
+No frameworks and no dependencies. The drawings, the illusions and the sounds are made in code. The published page is not allowed to
+connect to anything (Content-Security-Policy), so "nothing leaves the page" is more than a promise.
 
 | | |
 |---|---|
-| [`src/visit.js`](src/visit.js) | one visit, from the cover to the last page |
-| [`src/practice.js`](src/practice.js) | the mole, the stool and whoever sits on it |
-| [`src/tests.js`](src/tests.js), [`src/rules.js`](src/rules.js) | what you do in each test, and what each test says about it |
+| [`src/opening.js`](src/opening.js), [`src/garden.js`](src/garden.js) | the flowers, drawn once and never touched again |
+| [`src/practice.js`](src/practice.js), [`src/hall.js`](src/hall.js) | the hall, the mole, the stool and whoever sits on it |
+| [`src/tests.js`](src/tests.js), [`src/rules.js`](src/rules.js) | what you do in each game, and what each test says about it |
 | [`src/copy.en.js`](src/copy.en.js), [`src/copy.es.js`](src/copy.es.js) | every word, in two languages |
 | [`src/send.js`](src/send.js), [`src/lesson.js`](src/lesson.js), [`src/friend.js`](src/friend.js) | the picture for the chat, the class, and the questions before and after |
 
@@ -165,7 +177,7 @@ to anything (Content-Security-Policy), so "nothing leaves the page" is more than
 
 Made for HackTheCure 2026, starting on 27 December 2026. Code, drawings, sounds and texts were made with Claude Code, an AI
 assistant, directed and reviewed by the author. It also helped to look for ideas and sources; every source was opened and read
-before it was used. There is no AI inside the page: it follows five rules that anybody can read.
+before it was used. There is no AI inside the page: it follows nine rules that anybody can read.
 
 Typefaces: [Eczar](https://github.com/rosettatype/eczar) and [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk),
 under the [SIL Open Font License](src/fonts). Code: MIT License. The *New York Times* podcast called Rabbit Hole has nothing
