@@ -95,9 +95,9 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
       sound.play('claw');
       claw.target = 1;
       world.burst(HOME.x + side, -4, 9, crumbs);
-      await pace.wait(190);
+      await pace.wait(140);
     }
-    await pace.wait(260);
+    await pace.wait(200);
     for (const claw of Object.values(world.claws)) Object.assign(claw, { target: 0, force: 200, brake: 24 });
     sound.play('open');
     sound.bed('meadow', 0, 0.8);
@@ -143,7 +143,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
   async function meet(mine) {
     step('mole');
     greeting = mine ? copy.mole.sorry : copy.mole.hello;
-    await pace.wait(180);
+    await pace.wait(120);
     sound.play('sniff');
     den.rise.target = 1;
     sound.play('rise');
@@ -151,7 +151,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     rabbit.feel('curious');
     rabbit.n.turn.target = 0.9;
     world.look({ ...BELOW, x: BELOW.x + 14 }, 20); // room for the hand that waves
-    await pace.wait(380);
+    await pace.wait(260);
   }
 
   /* ---- The mole talks, the rock doesn't ---- */
@@ -230,12 +230,12 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
       const said = say(turn ? words.no : words.rock, 'point');
       await moveOver();
       await seat();
-      await said;
+      if (!turn || !test.tap) await said; // with the five sentences you can start while the mole is still talking
     } else if (world.you.x !== ASIDE) await moveOver();
     rabbit.feel('curious');
     mole.holding = test.holding ? (ctx) => test.holding(ctx, world.clock) : null;
     if (test.exam[0]) await say(test.exam[0], test.holding ? 'show' : 'point');
-    const room = { host, pace, world, patient, still, say, turn };
+    const room = { host, pace, world, patient, still, say, turn, mole };
     const after = await test.during?.(room, test);
     if (turn && test.answer) await test.answer(room, test);
     else if (test.exam[1]) {

@@ -11,7 +11,7 @@ import { TESTS } from './tests.js';
 // `from` is the test of the link you got, if you got one. A `short` visit is only the flowers and the rock.
 export async function visit({ stage, copy, step, from, short }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const done = {}; // what each test said, [you, the rock], and when the rock began
+  const done = {}; // what each test said, [you, the rock] or [before, after], and when the rock began
   const brought = []; // and the ones you brought yourself
   let attention = false; // what the last page is about
   let me = false; // it may really be them: straight to that page
@@ -30,9 +30,9 @@ export async function visit({ stage, copy, step, from, short }) {
     muteButton(stage, copy);
     keep(from, await place.take(from, { first: true }));
   } else {
-    const { papers } = await opening({ place, stage, copy, step, still });
+    const { papers, moves } = await opening({ place, stage, copy, step, still });
     muteButton(stage, copy);
-    done.flowers = { papers: [papers[0], null] };
+    done.flowers = { papers: moves ? papers : [papers[0], null] }; // with the yellow, and without it
     await place.down(true);
     keep('fingers', await place.trial('fingers'));
   }

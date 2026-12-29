@@ -291,10 +291,10 @@ export const TESTS = {
       at(ctx, 0, 40, 0, 0.235, 0.235, () => paw(ctx, [0, 1, 2, 3, 4].map((i) => Number(i < folded))));
     },
     // The same five, about the rock. You tap them, the mole counts, and a rock always gets all five
-    async answer({ say, turn, patient, world }, test) {
+    async answer({ say, turn, patient, world, mole }, test) {
       folded = 0;
-      world.look({ ...BELOW, ay: 0.65 }, 26); // five answers need more room
-      say(test.tap, 'show');
+      world.look({ ...BELOW, ay: 0.62 }, 26); // five answers need more room
+      mole.pose('show');
       await turn.all(test.hers, (i, many) => {
         folded = many;
         Object.assign(patient, { about: i });
@@ -304,7 +304,7 @@ export const TESTS = {
         sound.play('effect', { name: 'snap' });
         navigator.vibrate?.(12);
         if (test.counts[many - 1]) say(test.counts[many - 1]);
-      });
+      }, test.tap);
       patient.idea.target = 0;
       say.hush();
     },

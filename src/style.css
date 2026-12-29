@@ -297,7 +297,7 @@ body.night { background: #000; }
   .room .panel cite { font-size: clamp(16px, calc(1.15 * var(--u)), 20px); }
   .room .keep:not(.lesson) { padding-inline: max(7vw, calc(50vw - 600px)); }
   .room .keep:not(.lesson) h2 { font-size: clamp(34px, calc(3.4 * var(--u)), 60px); }
-  .room .keep:not(.lesson) :is(li, p) { font-size: clamp(19px, calc(1.65 * var(--u)), 28px); }
+  .room .keep:not(.lesson) :is(li, p, summary) { font-size: clamp(19px, calc(1.65 * var(--u)), 28px); }
   .room .keep:not(.lesson) li { padding-left: 2em; }
   .room .keep:not(.lesson) li b { font-size: clamp(24px, calc(2.2 * var(--u)), 38px); }
   .room .keep:not(.lesson) .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.6vw; }
@@ -331,6 +331,8 @@ body.night { background: #000; }
 .turn .answers button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
 /* The five sentences, all at once */
 .turn.many { left: calc(50cqw - min(45.5cqw, 260px)); right: calc(50cqw - min(45.5cqw, 260px)); }
+.turn.many { gap: 8px; }
+.turn.many .line { font-size: min(4.4cqw, 19px); }
 .turn.many .answers { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 9px 8px; }
 .turn.many .answers button { position: relative; min-height: 52px; padding: 6px 9px; border-radius: 19px 23px 18px 22px; font-size: min(4.1cqw, 17px); line-height: 1.14; text-wrap: balance; }
 .turn.many .answers button:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 46px; }
@@ -372,9 +374,9 @@ body.night { background: #000; }
 .games .own canvas { flex: none; width: 66px; height: auto; }
 .games .own b { display: block; font: 800 min(5cqw, 21px)/1.08 var(--display); }
 .games .own small { font-size: 14.500px; }
-.games details { font-size: 16px; line-height: 1.4; }
-.games summary { padding: 6px 0; font-weight: 700; cursor: pointer; }
-.games details p + p { margin-top: 8px; }
+.keep details { font-size: 16px; line-height: 1.4; }
+.keep summary { padding: 6px 0; font-weight: 700; cursor: pointer; }
+.keep details p + p { margin-top: 8px; }
 .games .foot { position: sticky; bottom: calc(-1 * max(2.2cqh, 14px)); margin-inline: -7cqw; padding: 10px 7cqw max(1.4cqh, 8px); background: linear-gradient(#fff3d600, var(--cream) 12px); }
 @media (min-width: 560px) {
   .games { padding-inline: max(7cqw, calc(50vw - 470px)); justify-content: flex-start; }

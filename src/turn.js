@@ -42,12 +42,12 @@ export class Turn {
 
   // All of them on the screen, and all of them to be pressed, in any order. `pressed` gets which one and how many so
   // far. If nobody goes on, they go on by themselves
-  all(answers, pressed, patience = 7000) {
+  all(answers, pressed, line = '', patience = 7000) {
     return new Promise((resolve) => {
       let [many, timer] = [0, 0];
       const left = () => [...this.box.querySelectorAll('.answers button:not(:disabled)')];
       const rest = () => { if (document.hidden) document.addEventListener('visibilitychange', rest, { once: true }); else left()[0]?.click(); };
-      this.show('', answers, (i) => {
+      this.show(line, answers, (i) => {
         const button = this.box.querySelectorAll('.answers button')[i];
         button.disabled = true;
         pressed(i, ++many);

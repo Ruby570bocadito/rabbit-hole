@@ -16,8 +16,8 @@ export function games({ stage, copy, done, brought }) {
   const left = m.order.filter((id) => !done[id]);
   const [, ...three] = copy.lesson.three;
   const paper = Object.assign(document.createElement('section'), { className: 'keep games', tabIndex: -1 });
-  const pair = ([you, hers]) => `<span class="pair"><span>${m.you}${you ? slipSvg(you) : `<em>${m.yours}</em>`}</span>${hers ? `<span>${m.stone}${slipSvg(hers)}</span>` : ''}</span>`;
-  const card = (id) => `<li class="${done[id] ? 'done' : ''}"><button type="button" value="${id}">${done[id] ? pair(done[id].papers) : '<canvas width="300" height="170" aria-hidden="true"></canvas>'}<b>${tests[id].game}</b><small>${done[id] ? tests[id].kind : m.play}</small>${id === 'breath' && done[id] ? `<time data-since="${done[id].since}"></time>` : ''}</button></li>`;
+  const pair = ([you, hers], [mine, other] = [m.you, m.stone]) => `<span class="pair"><span>${mine}${you ? slipSvg(you) : `<em>${m.yours}</em>`}</span>${hers ? `<span>${other}${slipSvg(hers)}</span>` : ''}</span>`;
+  const card = (id) => `<li class="${done[id] ? 'done' : ''}"><button type="button" value="${id}">${done[id] ? pair(done[id].papers, done[id].papers[1] ? tests[id].both : undefined) : '<canvas width="300" height="170" aria-hidden="true"></canvas>'}<b>${tests[id].game}</b><small>${done[id] ? tests[id].kind : m.play}</small>${id === 'breath' && done[id] ? `<time data-since="${done[id].since}"></time>` : ''}</button></li>`;
   paper.innerHTML = `<h2>${m.title(Object.values(done).filter(({ papers }) => papers[0]).length)}</h2>${left.length ? `<p class="lead">${m.lead}</p>` : ''}
     <ul>${m.order.map(card).join('')}</ul>
     ${brought.length ? `<ul class="brought">${brought.map(({ kind, paper: p }) => `<li><p><b>${m.mine}${kind ? `: ${kind}` : ''}</b>${slipSvg(p)}</p></li>`).join('')}</ul>` : ''}
@@ -107,7 +107,7 @@ export async function sheet({ stage, copy, attention }) {
   const paper = Object.assign(document.createElement('section'), { className: 'keep', tabIndex: -1 });
   paper.innerHTML = `<h2><small>${s.no}</small> ${s.yes}</h2>
     <p class="lead">${s.lead}</p>
-    <ol>${s.three.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>${attention ? cite(['nimh'], copy) : ''}<p class="said">${s.said}</p><p class="help">${s.help}</p>
+    <ol>${s.three.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>${attention ? cite(['nimh'], copy) : ''}<details${stage.classList.contains('room') ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details><p class="help">${s.help}</p>
     <div class="foot"><button class="go" type="button">${s.copy}</button><p class="tip" aria-live="polite">${s.tip}</p><button class="link share" type="button">${s.share}</button><button class="link again" type="button">${s.again}</button></div>`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
