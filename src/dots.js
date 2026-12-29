@@ -1,12 +1,13 @@
 // The test that goes round the feeds: a grid of blue crosses turns, you look at the middle, and the yellow lights around
 // it seem to go out. They never do: once they are on, nothing here moves, hides or dims a yellow light, and nothing
-// touches the black next to it. Sizes after Bonneh, Cooperman and Sagi (2001) and Michael Bach's demonstration, for a
-// phone at a forearm.
+// touches the black next to it. The sizes come from two studies, for a phone at a forearm: a light 0.2° wide with nothing
+// blue within 0.4° of it (Libedinsky and others, 2009), and 11 by 11 crosses, 0.8° wide, one every 1.2° (Bonneh and others, 2014).
 
 import { clamp } from './ink.js';
 
 const PER_MINUTE = 13; // turns of the grid
-const DOTS = [-150, -30, 90]; // where they are around it, in degrees
+const DOTS = [-135, -45, 90]; // where they are around it, in degrees
+const FAR = 160; // and how far from it, on a phone: the further, the sooner they go
 const YELLOW = '#ffe600';
 const BLUE = '#2f62ff';
 const LOOK = '#8cb8ff'; // the one in the middle
@@ -29,15 +30,19 @@ export class Dots {
     if (!w || !h) return;
     const dpr = Math.min(3, devicePixelRatio || 1, Math.sqrt(5e6 / (w * h)));
     Object.assign(this.canvas, { width: Math.round(w * dpr), height: Math.round(h * dpr) });
-    const s = Math.min(w * 0.118, h * 0.056) * this.size; // from one cross to the next
+    const s = Math.min(w * 0.118, h * 0.056) * this.size; // how big everybody else is
+    const u = Math.min(w / 390, h / 700, 1.35) * this.size;
     const [x, y] = [Math.round(w / 2), Math.round(h * this.centre)];
-    const spots = DOTS.map((turn) => [x + Math.round(Math.cos((turn * Math.PI) / 180) * s * 2), y + Math.round(Math.sin((turn * Math.PI) / 180) * s * 2)]);
-    const r = s * 0.1;
-    const grid = [];
-    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i || j) grid.push([i * s, j * s]);
-    const arm = s * 0.25;
-    const cross = new Path2D(`M${-arm} 0H${arm}M0 ${-arm}V${arm}`);
-    Object.assign(this, { w, h, dpr, s, x, y, r, spots, grid, cross });
+    const spots = DOTS.map((turn) => [x + Math.round(Math.cos((turn * Math.PI) / 180) * FAR * u), y + Math.round(Math.sin((turn * Math.PI) / 180) * FAR * u)]);
+    const r = 3.2 * u;
+    const [step, arm] = [35 * u, 11.5 * u];
+    const grid = new Path2D();
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+      if (!i && !j) continue;
+      const [a, b] = [i * step, j * step];
+      grid.moveTo(a - arm, b); grid.lineTo(a + arm, b); grid.moveTo(a, b - arm); grid.lineTo(a, b + arm);
+    }
+    Object.assign(this, { w, h, dpr, s, u, x, y, r, spots, grid });
     this.#draw(0);
   }
 
@@ -54,33 +59,30 @@ export class Dots {
   }
 
   #draw(dt) {
-    const { ctx, w, h, dpr, s, x, y, r, spots, grid, cross, on } = this;
+    const { ctx, w, h, dpr, u, x, y, r, spots, grid, on } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
     this.under?.(ctx, this);
-    Object.assign(ctx, { strokeStyle: BLUE, lineWidth: s * 0.075, lineCap: 'butt' });
-    const [cos, sin] = [Math.cos(this.angle), Math.sin(this.angle)];
-    if (on.blue > 0) for (const [i, j] of grid) {
-      // A cross goes out before it gets to a light: its place and the black around it never change
-      const [a, b] = [x + i * cos - j * sin, y + i * sin + j * cos];
-      const far = Math.min(...spots.map(([p, q]) => Math.hypot(p - a, q - b)));
-      ctx.globalAlpha = clamp((far - r * 4.4) / (r * 2.6), 0, 1) * on.blue;
-      if (!ctx.globalAlpha) continue;
-      ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * a, dpr * b);
-      ctx.stroke(cross);
-    }
-    ctx.globalAlpha = 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const light = (colour, a, b, size) => { if (size <= 0) return; ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(a, b, size, 0, 7); ctx.fill(); };
+    if (on.blue > 0) {
+      const [cos, sin] = [dpr * Math.cos(this.angle), dpr * Math.sin(this.angle)];
+      ctx.setTransform(cos, sin, -sin, cos, dpr * x, dpr * y);
+      Object.assign(ctx, { strokeStyle: BLUE, lineWidth: 3 * u, lineCap: 'butt', globalAlpha: clamp(on.blue, 0, 1) });
+      ctx.stroke(grid);
+      ctx.globalAlpha = 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The crosses go behind these: the place of each light, and the black around it, never change
+      for (const [a, b] of [...spots, [x, y]]) light('#000', a, b, 12 * u);
+    }
     spots.forEach(([a, b], i) => light(YELLOW, a, b, r * on.yellow[i]));
-    light(LOOK, x, y, r * (1.05 + 0.2 * Math.sin(this.clock * 5)) * on.middle);
+    light(LOOK, x, y, u * (4.2 + 0.7 * Math.sin(this.clock * 5)) * on.middle);
     // How long is left, where you are looking
     if (this.ring > 0) {
-      Object.assign(ctx, { strokeStyle: LOOK, lineWidth: Math.max(1.5, s * 0.04), lineCap: 'round' });
+      Object.assign(ctx, { strokeStyle: LOOK, lineWidth: 1.7 * u, lineCap: 'round' });
       ctx.beginPath();
-      ctx.arc(x, y, r * 2.7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, this.ring));
+      ctx.arc(x, y, 9.5 * u, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, this.ring));
       ctx.stroke();
     }
     this.over?.(ctx, this, dt);
