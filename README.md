@@ -213,7 +213,7 @@ connect to anything (Content-Security-Policy), so "nothing leaves the page" is m
 
 | | |
 |---|---|
-| [`src/opening.js`](src/opening.js), [`src/garden.js`](src/garden.js) | the flowers, drawn once and never touched again |
+| [`src/opening.js`](src/opening.js), [`src/garden.js`](src/garden.js) | the flowers. They never move: a finger only takes their yellow away |
 | [`src/dark.js`](src/dark.js), [`src/dots.js`](src/dots.js) | the lights that turn, and the yellow ones that never go out |
 | [`src/below.js`](src/below.js), [`src/chat.js`](src/chat.js), [`src/things.js`](src/things.js) | what happens in the burrow, the friend who writes, and what hides behind each thing |
 | [`src/practice.js`](src/practice.js), [`src/hall.js`](src/hall.js) | the hall, the mole, the stool and whoever sits on it |
