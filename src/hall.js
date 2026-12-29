@@ -135,7 +135,8 @@ export class Hall {
   prepare(view, { warm, tilt, wide, size }) {
     this.roomy = wide;
     this.room = clamp(((size.wide / size.w - 1) * BELOW.w) / 150, 0, 1); // how much more than a phone it is
-    this.hung = LAMPS.map((l) => ({ ...l, x: mix(l.x, l.wide?.x ?? l.x, this.room), top: mix(l.top, l.wide?.top ?? l.top, this.room), y: mix(l.y, l.wide?.y ?? l.y, this.room) }));
+    this.low = 46 * clamp((2 - size.high / size.wide) * 3, 0, 1) * (1 - this.room); // on a short phone, what hangs goes under the words
+    this.hung = LAMPS.map((l) => ({ ...l, x: mix(l.x, l.wide?.x ?? l.x, this.room), top: mix(l.top, l.wide?.top ?? l.top, this.room), y: mix(l.y, l.wide?.y ?? l.y, this.room) + this.low }));
     const glow = (on) => { const t = clamp((warm.value - on) / 0.36, 0, 1); return t * t * (3 - 2 * t); };
     this.lamps = LAMPS.map((l) => glow(l.on));
     this.far = FAR.map((l) => glow(l.on));
@@ -313,7 +314,7 @@ export class Hall {
   }
 
   #chart(ctx, letters, k) {
-    at(ctx, mix(318, 361, this.room), 364, 5, 1, 1, () => {
+    at(ctx, mix(318, 361, this.room), 364 + this.low * 0.42, 5, 1, 1, () => {
       fill(ctx, '#0003', 'M-15 -21H20V28H-15Z');
       fill(ctx, lit('#fff6df', k), 'M-17 -24H18V25H-17Z');
       Object.assign(ctx, { fillStyle: C.ink, textAlign: 'center' });
