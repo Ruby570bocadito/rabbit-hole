@@ -1,6 +1,6 @@
 # Rabbit Hole
 
-![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". Then Alex writes again: they move for me too, it says I have a lot of stress. Saying that it's fake makes Alex stop writing. Asking "how are you doing?" works, and so does offering to go with them to tell someone. Who makes these tests? A hand comes out of the ground: I do! Come in, come in. The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper, and the mole, with no paper left, has to ask: how are you?](docs/story.webp)
+![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". Then Alex writes again: they move for me too, it says I have a lot of stress. Saying that it's fake makes Alex stop writing. Asking "how are you doing?" works, and so does offering to go with them to tell someone: ok, my mom, tonight. Alex is still typing when a hand comes out of the ground: next! I'm Doctor Mole, I make the tests. The phone drops, and the rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper, and the mole, with no paper left, opens its eyes for the first time and asks: how are you? Up in the meadow Alex, a hedgehog, is waiting with a paper that says a lot of stress, and says what was left to type: thanks for asking. Then Alex sees that the rock has the same papers, laughs, and sticks it on the rock](docs/story.webp)
 
 A friend sends you some flowers. **Are they moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
 Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. You run to tell your friend. And being right isn't what they need.
@@ -21,13 +21,15 @@ leaves the page.
    changes without you.
 2. **Tell Alex.** The friend who sent you the flowers writes again: *it says i have a lot of stress*. You can laugh, say that it's fake, or
    ask how they are. Two of the three make Alex stop writing.
-3. **Go down and see who makes these tests.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and
-   press the button when a yellow one goes out.
+3. **Fall down the hole.** Alex is still typing when somebody shouts *Next!* It is Doctor Mole, who makes the tests. Down there it is dark,
+   and some lights start to turn. Keep your eyes on the middle one, and press the button when a yellow one goes out.
 4. **Turn on the light.** Doctor Mole can hardly see. His next patient is a rock: the lights gave it the same paper as you, and now
    it is about to pass *ten seconds without breathing, healthy lungs*.
-5. **Turn your paper over, and eat it.** ADHD is real, and that test isn't. Doctor Mole has no paper left, so he has to ask: *how are you?*
-   If the answer is *so-so*, you write a paper of your own: three taps, in your words, for a doctor or someone you trust.
-6. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
+5. **Turn your paper over, and eat it.** ADHD is real, and that test isn't. Doctor Mole has no paper left, so for the first time he opens his
+   eyes and asks: *how are you?* If the answer is *so-so*, you write a paper of your own: three taps, in your words, for a doctor or someone you trust.
+6. **Come up to the meadow.** Alex is waiting there to tell you in person what was left to type. Then Alex sees who comes up behind you,
+   and knows what to do with *a lot of stress*. *No test asked Alex. You did.*
+7. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
 ## Nine hidden tests
@@ -49,7 +51,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, haven't told anyone. You answer: want to tell someone? I'll go with you. And Alex: ok, my mom, tonight, thanks for asking. But who makes these tests?"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
+<img src="docs/dark.jpg" height="330" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="330" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="330" alt="A chat with Alex: not great, since September, haven't told anyone. You answer: want to tell someone? I'll go with you. And Alex: ok, my mom, tonight. There is something else, and Alex is typing it"> <img src="docs/yours.jpg" height="330" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and it's hard to study. This one, you keep: for a doctor, a school counsellor or someone you trust"> <img src="docs/alex.jpg" height="330" alt="Up in the meadow, the rabbit has a daisy on its ear and Alex, a hedgehog, says: thanks for asking. The rock has all the papers now. No test asked Alex. You did">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -73,8 +75,10 @@ you doing?"*, and Alex tells you. Being right about the test was the easy part.
 
 Alex has been like this since September, and hasn't told anyone. You are not a doctor, and you don't need to be. You say
 *"want to tell someone? I'll go with you"*. It is what [the NHS](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/) advises: ask, listen, don't force
-it, and offer to go with them. And Alex decides who: *"ok. my mom, tonight. thanks for asking"*.
-Then Alex wants to know something: *"but who makes these tests?"* That is why you go down the hole.
+it, and offer to go with them. And Alex decides who: *"ok. my mom, tonight"*.
+
+Alex starts to type something else. *"Next!"*, somebody shouts, and there goes your phone: it is Doctor Mole, who makes the tests. What Alex was
+typing, you hear it in person, at the end, up in the meadow: *"thanks for asking"*.
 
 At the end it is your turn. You have eaten the last paper, so the mole has to ask you the one thing that no test asked: *How are you?* He
 doesn't write it down. If you are fine, the next button sends the flowers to somebody else.
