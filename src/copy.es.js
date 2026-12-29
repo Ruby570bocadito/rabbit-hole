@@ -349,6 +349,7 @@ export const es = {
     back: 'Volver a la pregunta',
     hands: (a, n, b, m) => `Comprobarlo o contarlo primero: antes ${a} de ${n}, ahora ${b} de ${m}.`,
     when: ['Antes', 'Ahora'],
+    none: ['No hay manos apuntadas.', 'Con los números de las dos veces, esta página enseña qué haría la clase antes y qué haría ahora.'],
     honest: 'Es esta clase, hoy. No dice si va a durar.',
     last: 'La última página',
     copy: 'Copiar los números',

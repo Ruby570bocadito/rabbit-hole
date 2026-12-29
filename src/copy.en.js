@@ -343,6 +343,7 @@ export const en = {
     back: 'Back to the question',
     hands: (a, n, b, m) => `Check it or tell somebody first: ${a} of ${n} before, ${b} of ${m} now.`,
     when: ['Before', 'Now'],
+    none: ['No hands written down.', 'With the numbers from both times, this page shows what your class would do before and now.'],
     honest: 'This is one class, today. It doesn’t show if the change lasts.',
     last: 'One last page',
     copy: 'Copy the numbers',

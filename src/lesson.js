@@ -69,6 +69,7 @@ export async function lesson({ stage, copy, step }) {
 
   async function result(a, b) {
     const sum = (list) => list.reduce((all, n) => all + n, 0);
+    if (!sum(a) || !sum(b)) return over(await show('result', `<h2>${l.none[0]}</h2><p>${l.none[1]}</p>`, [[l.last, 'go']])); // nobody counted
     const good = ([, , c, d]) => c + d;
     const most = Math.max(1, ...a, ...b);
     const bar = (n, when) => `<span class="${when}"><i style="width:${(100 * n) / most}%"></i>${n}</span>`;
