@@ -12,15 +12,16 @@ import { sound } from './sound.js';
 // A small button in the corner, always there after the first paper: for whoever is worried for real. Nothing goes on behind.
 export function corner({ stage, copy, waiting }) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'corner', textContent: copy.story.worry });
-  stage.help = async () => {
+  // `straight`: the paper has just said the rest
+  stage.help = async (straight) => {
     waiting(true);
-    await sheet({ stage, copy, attention: true, back: copy.catch.back });
+    await sheet({ stage, copy, attention: true, back: copy.catch.back, straight });
     waiting(false);
     button.focus({ preventScroll: true });
   };
   let open = false;
   button.addEventListener('pointerdown', (e) => e.stopPropagation());
-  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(); open = false; });
+  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(false); open = false; });
   stage.append(button);
 }
 
@@ -92,11 +93,10 @@ export async function own({ stage, copy }) {
 
 // Something to keep, and to take to somebody who knows.
 // `back`: it was on top of the story, and the story goes on
-export async function sheet({ stage, copy, attention, back }) {
+export async function sheet({ stage, copy, attention, back, straight }) {
   const { sheet: s } = copy;
   const paper = Object.assign(document.createElement('section'), { className: 'keep', tabIndex: -1 });
-  paper.innerHTML = `<h2><small>${s.no}</small> ${s.yes}</h2>
-    <p class="lead">${s.lead}</p>
+  paper.innerHTML = `${straight ? `<h2>${s.lead}</h2>` : `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.lead}</p>`}
     <ol>${s.three.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>${attention ? cite(['nimh'], copy) : ''}<details${stage.classList.contains('room') ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details><p class="help">${s.help}</p>
     <div class="foot"><button class="go" type="button">${s.copy}</button><p class="tip" aria-live="polite">${s.tip}</p><button class="link share" type="button">${s.share}</button><button class="link again" type="button">${back ?? s.again}</button></div>`;
   stage.append(paper);

@@ -44,7 +44,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The mole, very pleased, and a rock on a stool with three papers: perfect lungs, maybe a psychopath, maybe ADHD"> <img src="docs/truth.jpg" height="440" alt="The paper turned over. ADHD is real. This test isn't">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. A mole gives a rock the same paper as the rabbit: maybe ADHD"> <img src="docs/truth.jpg" height="440" alt="The paper turned over. ADHD is real. This test isn't">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*

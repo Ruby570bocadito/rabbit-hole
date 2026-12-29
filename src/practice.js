@@ -118,7 +118,7 @@ export function practice({ stage, copy, step, still }) {
       rabbit.kick({ lt: 300, rt: -300 });
       await world.until((ms) => {
         const dt = ms / 1000;
-        you.vy = Math.min(430, you.vy + 560 * dt);
+        you.vy = Math.min(560, you.vy + 760 * dt);
         you.y = Math.min(end, you.y + you.vy * dt);
         you.spin = Math.sin(you.y / 55) * 9;
         rabbit.n.squash.target = Math.min(0.16, you.vy / 3200);
@@ -333,7 +333,7 @@ export function practice({ stage, copy, step, still }) {
     rabbit.paper = null;
     rabbit.feel('happy');
     rabbit.act('laugh');
-    await pace.wait(700);
+    if (!wide) await pace.wait(700);
     rabbit.feel('calm');
   }
 

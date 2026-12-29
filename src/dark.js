@@ -83,12 +83,12 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   return {
     async play() {
       step('dark');
-      await pace.wait(400);
+      await pace.wait(300);
       eyes.open.target = 1;
-      for (const [x, ms] of [[-1, 380], [1, 420], [0, 100]]) { look(x, 0); await pace.wait(ms); }
+      for (const [x, ms] of [[-1, 260], [1, 300], [0, 80]]) { look(x, 0); await pace.wait(ms); }
       look(0.9, 0.2);
       const hello = says(t.dark, { tail: 0.72 });
-      await pace.wait(1500); // the lights come on while he is still talking
+      await pace.wait(1300); // the lights come on while he is still talking
       let skip = false;
       if (still) await hello;
       if (still) skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
@@ -142,21 +142,27 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       eyes.open.target = 1;
       const [big, small] = gone ? t.never : t.always;
       words.say(big, { small });
-      for (const i of [0, 1, 2]) {
-        const [a, b] = lights.spots[i];
-        claw.x.target = (a - lights.x) / lights.s;
-        claw.y.target = (b - lights.y) / lights.s + 1.62;
-        look(claw.x.target / 2, -1);
-        await pace.wait(330);
-        counted[i].target = 1;
-        claw.y.speed = still ? 0 : -5;
-        sound.play('effect', { name: 'toc' });
-        navigator.vibrate?.(12);
-        await pace.wait(240);
-      }
-      claw.x.target = 2.4;
-      claw.y.target = AWAY;
+      let counting = true;
+      (async () => {
+        for (const i of [0, 1, 2]) {
+          const [a, b] = lights.spots[i];
+          claw.x.target = (a - lights.x) / lights.s;
+          claw.y.target = (b - lights.y) / lights.s + 1.62;
+          look(claw.x.target / 2, -1);
+          await pace.wait(330);
+          if (!counting) return;
+          counted[i].target = 1;
+          claw.y.speed = still ? 0 : -5;
+          sound.play('effect', { name: 'toc' });
+          navigator.vibrate?.(12);
+          await pace.wait(240);
+          if (!counting) return;
+        }
+        claw.x.target = 2.4;
+        claw.y.target = AWAY;
+      })();
       await words.answers([t.light]);
+      counting = false;
       return { gone, paper: note.text };
     },
     async out() {

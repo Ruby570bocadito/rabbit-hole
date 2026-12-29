@@ -35,14 +35,6 @@ export function below({ place, words, stage, copy, step, still }) {
     quiet = setTimeout(() => { mole.talking = false; }, Math.max(500, long * 1000));
     return pace.wait(Math.max(700 + text.length * 40, long * 1000 + 200));
   };
-  // The rabbit shouts what you have pressed
-  const shout = async (text, act = 'wave') => {
-    words.hush();
-    rabbit.act(act);
-    const gone = world.label({ x: world.you.x - 34, y: world.you.y - 78, text, size: 15, colour: C.cream, back: C.ink });
-    await pace.wait(950);
-    gone();
-  };
   // A paper on the rock: first big, to read it, and then it stays there
   const stick = async (text) => {
     const [x, y, turn] = PLACES[patient.papers.length % PLACES.length];
@@ -64,7 +56,7 @@ export function below({ place, words, stage, copy, step, still }) {
   const stones = (id) => copy.tests[id].papers[RULES[id](STONE)];
   const inHands = () => ({ x: world.you.x, y: world.you.y - 7.5, w: 48 });
 
-  return { story, ending, again, says, shout, stick, stones, read, up, down };
+  return { story, ending, again, says, stick, stones, read, up, down };
 
   /* ---- The dark, the light and the rock ---- */
 
@@ -103,30 +95,32 @@ export function below({ place, words, stage, copy, step, still }) {
     sound.bed('cave', 1, 1.5);
     world.look(BELOW, 13);
     rabbit.n.turn.target = 0.85;
-    await pace.wait(550);
+    await pace.wait(400);
     step('rock');
     says(t.rock);
-    await pace.wait(1500);
+    const cry = words.answers([t.thats], { patience: PATIENCE });
+    await pace.wait(1000);
     rabbit.act('doubt');
     mole.pose('think');
     mole.holding = null;
     const stuck = stick(stones('dots')); // the same paper as yours
-    await pace.wait(600);
+    await pace.wait(350);
     rabbit.act('gasp');
-    await words.answers([t.thats], { patience: PATIENCE });
+    await cry;
     await stuck;
-    await shout(t.thats, 'point');
 
     /* ---- A rock? ---- */
     step('knock');
+    words.hush();
+    rabbit.act('point');
     mole.pose('pat');
-    for (const ms of [220, 280]) {
+    for (const ms of [60, 230]) {
       await pace.wait(ms);
       sound.play('effect', { name: 'toc' });
       patient.wobble.speed = 70;
       navigator.vibrate?.(14);
     }
-    await pace.wait(600); // nobody says a word
+    await pace.wait(260);
     mole.pose('oops');
     world.shake = 0.3;
     says(t.blind);
@@ -164,7 +158,7 @@ export function below({ place, words, stage, copy, step, still }) {
     for (;;) {
       says([t.well, t.soso][how] ?? t.free);
       if (await words.answers([t.up], { links: how === 1 ? [t.who] : [] }) !== 1) break;
-      await stage.help?.();
+      await stage.help?.(true);
     }
     return { gone };
   }
@@ -188,7 +182,7 @@ export function below({ place, words, stage, copy, step, still }) {
     else await pace.wait(260);
     step('truth');
     await paper.turn(html);
-    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.();
+    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.(true);
     rabbit.lookUp?.(false);
     world.dark.target = 0;
     world.light.target = 200;
