@@ -56,16 +56,22 @@ export async function picture(copy, id, where = address()) {
   ctx.save();
   ctx.clip(new Path2D(ROOM));
   fill(ctx, '#3a7f62', 'M0 948Q540 916 1080 948V1100H0Z');
+  // The light that comes down the hole
+  const light = ctx.createLinearGradient(0, 330, 0, 1000);
+  light.addColorStop(0, '#d9f2a84d');
+  light.addColorStop(1, '#d9f2a800');
+  fill(ctx, light, 'M250 330H470L620 1046H60Z');
+  oval(ctx, '#2f6d53', 306, 1034, 238, 24);
+  oval(ctx, '#2f6d53', 712, 1030, 158, 19);
+  ctx.restore();
   const mole = new Mole();
   Object.assign(mole, { doctor: true, sniffing: 0, clock: 0.4 });
-  mole.n.lean.set(-3);
-  mole.n.noseX.set(-0.4);
-  mole.n.mouth.set(0.9);
-  at(ctx, 556, 908, 0, 2, 2, () => mole.body(ctx));
-  ctx.restore();
+  mole.pose('show');
+  mole.settle();
+  at(ctx, 712, 1030, 0, 1.98, 1.98, () => { mole.body(ctx); mole.hands(ctx); });
   // The patient, and what the test found in it
-  at(ctx, 330, 1040, 0, 5.4, 5.4, () => { stool(ctx); at(ctx, 0, -37, 0, 1.42, 1.42, () => stone(ctx)); });
-  at(ctx, 700, 892, 4, 4.2, 4.2, () => slip(ctx, test.papers[RULES[id](STONE)], test.title));
+  at(ctx, 306, 1040, 0, 4.9, 4.9, () => { stool(ctx); at(ctx, 0, -37, 0, 1.42, 1.42, () => stone(ctx)); });
+  at(ctx, 700, 900, 4, 3.9, 3.9, () => slip(ctx, test.papers[RULES[id](STONE)], test.asks));
   // What is true, and who says so
   fill(ctx, '#071915', `M0 1046${EDGE}V1350H0Z`);
   const [, end, base] = write(ctx, copy.send.head, { x: 64, y: 156, size: 116, font: `800 #px ${DISPLAY}`, high: 0.98, most: 2 });

@@ -16,23 +16,6 @@ export function page(inner, now) {
   return root;
 }
 
-// Who sends the test around. Nobody you know.
-export function sender(copy, avatar) {
-  const face = Object.assign(document.createElement('span'), { className: 'face' });
-  avatar.then((picture) => {
-    const own = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height });
-    own.getContext('2d').drawImage(picture, 0, 0);
-    face.append(own);
-  });
-  return [face, Object.assign(document.createElement('p'), { innerHTML: copy.sender + (copy.invented ? `<small>${copy.invented}</small>` : '') })];
-}
-
-// The card on the cover grows until it is the whole screen.
-export function opened(screen) {
-  screen.classList.add('opening');
-  return Promise.race([wait(600), new Promise((resolve) => { screen.addEventListener('animationend', resolve, { once: true }); })]).then(() => screen.classList.remove('opening'));
-}
-
 // One answer, and not the finger that was already there.
 export function choice(screen) {
   const born = performance.now();
@@ -46,7 +29,7 @@ export function choice(screen) {
 
 export const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-// The answer to whoever sent you a test. True if it had to be copied.
+// A message with the way here. True if it had to be copied.
 export async function send(message) {
   const url = location.href.split(/[?#]/)[0];
   try {

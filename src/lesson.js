@@ -9,7 +9,7 @@ import { practice } from './practice.js';
 import { stone } from './slip.js';
 import { sound } from './sound.js';
 
-export async function lesson({ stage, copy, step, avatar }) {
+export async function lesson({ stage, copy, step }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const l = copy.lesson;
   // The same tests, spoken to a whole class
@@ -18,7 +18,7 @@ export async function lesson({ stage, copy, step, avatar }) {
   stage.classList.add('room'); // everything bigger, for the last row
   sound.rest();
   muteButton(stage, copy);
-  const place = practice({ stage, copy: { ...copy, tests }, step, avatar, still, plain: true });
+  const place = practice({ stage, copy: { ...copy, tests }, step, still, plain: true });
   place.indoors();
 
   // A page over the whole window. Gives the page, to look things up in it before it goes

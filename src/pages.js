@@ -1,36 +1,43 @@
-// The three sheets of paper: the file of the stone, "give your test to the rock", and the one to take with you.
+// The three sheets of paper: the games, "give your test to the rock", and the one to take with you.
 
 import { $, choice, send, byHand, tapped, wait } from './dom.js';
+import { icon } from './icons.js';
 import { at } from './ink.js';
 import { cite } from './panel.js';
 import { shout } from './phone.js';
+import { ROCKS } from './rules.js';
 import { answer } from './send.js';
 import { slipSvg, stone } from './slip.js';
 import { sound } from './sound.js';
 
-// The file of the stone, which is also the menu. It says which test comes next, or nothing to go to the last page.
-export function file({ stage, copy, done, brought }) {
-  const { file: f, tests } = copy;
-  const left = f.order.filter((id) => !done[id]);
-  const paper = Object.assign(document.createElement('section'), { className: 'keep file', tabIndex: -1 });
-  const pair = (id) => (done[id] ? `<span class="pair"><span>${f.stone}${slipSvg(done[id].papers[1])}</span><span>${f.you}${slipSvg(done[id].papers[0])}</span></span>` : `<i>${f.go}</i>`);
-  const under = (id) => (done[id] ? `<small>${tests[id].still ? `<time data-since="${done[id].since}"></time>` : tests[id].when}</small>` : '');
-  const [title, ...three] = copy.lesson.three;
-  // First what is useful with any test, and then the stone's
-  paper.innerHTML = `<div class="rules"><h2>${title}</h2><ol>${three.map(([q], i) => `<li><b>${q}</b>${f.short[i]}</li>`).join('')}</ol></div>
-    <div class="chart"><h3><canvas width="220" height="150" aria-hidden="true"></canvas><span>${f.title}<small>${f.about}</small></span></h3>
-    <ul>${f.order.map((id) => `<li><button type="button" value="${id}"><span><b>${tests[id].title}</b>${under(id)}</span>${pair(id)}</button></li>`).join('')}${brought.map(({ kind, paper: p }) => `<li><p><span><b>${f.yours}${kind ? `: ${kind}` : ''}</b><small>${f.brought}</small></span><span class="pair"><span>${f.stone}${slipSvg(p)}</span></span></p></li>`).join('')}<li class="own"><button type="button" value="own"><span><b>${f.own}</b><small>${f.any}</small></span><i>+</i></button></li></ul>
-    <button class="link share" type="button">${copy.send.button}</button><details><summary>${f.why[0]}</summary>${f.why.slice(1).map((p) => `<p>${p}</p>`).join('')}<p>${cite(f.whySources, copy)}</p></details></div>
-    <div class="foot">${left.length ? `<button class="go" type="button" value="${left[0]}"><small>${f.next}</small>${tests[left[0]].title}</button>` : ''}<button class="${left.length ? 'go other' : 'go'}" type="button" value="">${f.out}</button></div>`;
+// The games, and what the ones you have done were hiding. It says which one is next, or nothing to go to the last page.
+export function games({ stage, copy, done, brought }) {
+  const { menu: m, tests } = copy;
+  const left = m.order.filter((id) => !done[id]);
+  const [, ...three] = copy.lesson.three;
+  const paper = Object.assign(document.createElement('section'), { className: 'keep games', tabIndex: -1 });
+  const pair = ([you, hers]) => `<span class="pair"><span>${m.you}${you ? slipSvg(you) : `<em>${m.yours}</em>`}</span>${hers ? `<span>${m.stone}${slipSvg(hers)}</span>` : ''}</span>`;
+  const card = (id) => `<li class="${done[id] ? 'done' : ''}"><button type="button" value="${id}">${done[id] ? pair(done[id].papers) : '<canvas width="300" height="170" aria-hidden="true"></canvas>'}<b>${tests[id].game}</b><small>${done[id] ? tests[id].kind : m.play}</small>${id === 'breath' && done[id] ? `<time data-since="${done[id].since}"></time>` : ''}</button></li>`;
+  paper.innerHTML = `<h2>${m.title(Object.keys(done).length)}</h2>${left.length ? `<p class="lead">${m.lead}</p>` : ''}
+    <ul>${m.order.map(card).join('')}</ul>
+    ${brought.length ? `<ul class="brought">${brought.map(({ kind, paper: p }) => `<li><p><b>${m.mine}${kind ? `: ${kind}` : ''}</b>${slipSvg(p)}</p></li>`).join('')}</ul>` : ''}
+    <button class="dare" type="button">${m.dare}</button>
+    <div class="rules"><h3>${m.rules}</h3><ol>${three.map(([q], i) => `<li><b>${q}</b>${m.short[i]}</li>`).join('')}</ol></div>
+    <button class="own" type="button" value="own"><canvas width="220" height="150" aria-hidden="true"></canvas><span><b>${m.own}</b><small>${m.any}</small></span></button>
+    <details><summary>${m.why[0]}</summary>${m.why.slice(1).map((p) => `<p>${p}</p>`).join('')}<p>${cite(m.whySources, copy)}</p></details>
+    <button class="link answer" type="button">${m.answer}</button>
+    <div class="foot">${left.length ? `<button class="go" type="button" value="${left[0]}">${copy.next}: ${tests[left[0]].game}</button>` : ''}<button class="${left.length ? 'link' : 'go'} out" type="button" value="">${m.out}</button></div>`;
   stage.append(paper);
-  const ctx = $(paper, 'canvas').getContext('2d');
+  for (const canvas of paper.querySelectorAll('li canvas')) icon(canvas, canvas.parentNode.value);
+  const ctx = $(paper, '.own canvas').getContext('2d');
   at(ctx, 110, 88, 0, 4, 4, () => stone(ctx));
   paper.focus({ preventScroll: true });
   sound.play('page');
   const born = performance.now();
-  // A tap that was meant for the rabbit does not choose a test
-  const last = Object.keys(done).at(-1);
-  $(paper, '.share').addEventListener('click', () => answer({ stage, copy, id: last ?? f.order[0] }));
+  // The one to pass on doesn't say what it is: whoever gets it finds out like you did
+  $(paper, '.dare').addEventListener('click', async ({ target }) => { sound.play('tap'); if (await send(m.message)) target.textContent = m.dared; });
+  const last = Object.keys(done).filter((id) => ROCKS.includes(id)).at(-1);
+  $(paper, '.answer').addEventListener('click', () => answer({ stage, copy, id: last ?? ROCKS[0] }));
   // It is still holding its breath
   const clock = paper.querySelector('time');
   (function tick() {
@@ -39,7 +46,8 @@ export function file({ stage, copy, done, brought }) {
     clock.textContent = tests.breath.still(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
     setTimeout(tick, 1000);
   })();
-  return new Promise((resolve) => paper.querySelectorAll('button:not(.share)').forEach((b) => b.addEventListener('click', () => { if (performance.now() - born > 380) { paper.remove(); resolve(b.value); } })));
+  // A tap that was meant for the rabbit does not choose a game
+  return new Promise((resolve) => paper.querySelectorAll('button[value]').forEach((b) => b.addEventListener('click', () => { if (performance.now() - born > 380) { paper.remove(); resolve(b.value); } })));
 }
 
 // Any test you find out there, answered the way a stone would: nobody reads it. In a real questionnaire, whoever does

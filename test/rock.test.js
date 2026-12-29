@@ -7,28 +7,56 @@ import test from 'node:test';
 import { part } from '../experiment/rock.mjs';
 import { en } from '../src/copy.en.js';
 import { es } from '../src/copy.es.js';
-import { RULES, STONE } from '../src/rules.js';
+import { ROCKS, RULES, STONE } from '../src/rules.js';
 import { SOURCES } from '../src/sources.js';
 import { TESTS } from '../src/tests.js';
 
 const LANGUAGES = { en, es };
 
-test('every test on the menu has a rule, and the rule always ends in a paper', () => {
-  const people = [STONE, { gone: 3, held: 4, down: 0, caught: true, moves: 2 }, { gone: 1, held: 10, down: 3, caught: false, moves: 1 }];
+const PEOPLE = {
+  flowers: [{ moves: 0 }, { moves: 1 }],
+  fingers: [0, 1, 2, 3, 4, 5].map((down) => ({ down })),
+  letter: [1, 5].map((fits) => ({ fits })),
+  flies: [{ right: false }, { right: true }],
+  colours: [0, 1, 2].map((seen) => ({ seen })),
+  find: [0, 2, 3].map((found) => ({ found })),
+  dots: [null, 0, 1, 2, 3].map((gone) => ({ gone })),
+  yawn: [{ caught: false }, { caught: true }],
+  breath: [{ held: 3.2 }, { held: 10 }],
+};
+
+test('every game has a rule, and the rule always ends in a paper', () => {
   for (const copy of Object.values(LANGUAGES)) {
-    for (const id of copy.file.order) for (const who of people) assert.equal(copy.tests[id].papers[RULES[id](who)]?.length, 2, `${id} says nothing about ${JSON.stringify(who)}`);
+    assert.deepEqual([...copy.menu.order].sort(), Object.keys(RULES).sort());
+    for (const id of copy.menu.order) for (const who of [STONE, ...PEOPLE[id]]) assert.equal(copy.tests[id].papers[RULES[id](who)]?.length, 2, `${id} says nothing about ${JSON.stringify(who)}`);
   }
 });
 
 test('the rules are the words of the tests', () => {
+  assert.deepEqual([0, 1].map((moves) => RULES.flowers({ moves })), ['none', 'much']);
   assert.deepEqual([0, 1, 2, 3].map((gone) => RULES.dots({ gone })), ['maybe', 'maybe', 'maybe', 'free']);
   assert.deepEqual([3, 9.9, 10, Infinity].map((held) => RULES.breath({ held })), ['bad', 'bad', 'fine', 'fine']);
   assert.deepEqual([false, true].map((caught) => RULES.yawn({ caught })), ['maybe', 'fine']);
   assert.deepEqual([0, 2, 3, 5].map((down) => RULES.fingers({ down })), ['free', 'free', 'maybe', 'maybe']);
+  assert.deepEqual([0, 2, 3].map((found) => RULES.find({ found })), ['maybe', 'maybe', 'free']);
 });
 
-test('the rock does nothing at all', () => {
-  assert.deepEqual(STONE, { gone: 0, held: Infinity, down: 5, caught: false, moves: 0 });
+test('the rock does nothing at all, and every test it takes finds something in it', () => {
+  assert.deepEqual(STONE, { moves: 0, down: 5, found: 0, gone: 0, caught: false, held: Infinity });
+  assert.deepEqual(ROCKS.map((id) => RULES[id](STONE)), ['maybe', 'maybe', 'maybe', 'fine']);
+  for (const copy of Object.values(LANGUAGES)) for (const id of ROCKS) assert.ok(copy.tests[id].can && copy.tests[id].cant && copy.tests[id].sent, id);
+});
+
+test('no game says what it is until it is over', () => {
+  for (const [name, copy] of Object.entries(LANGUAGES)) {
+    const secrets = copy.menu.order.map((id) => copy.tests[id].kind);
+    for (const id of copy.menu.order) {
+      const { game, title = '', sub = '', ask = '', small = '', how = [], boards = [], picks = [] } = copy.tests[id];
+      const shown = [game, title, sub, ask, small, how, boards, picks].flat(2).join(' ').toLowerCase();
+      for (const secret of secrets) assert.ok(!shown.includes(secret.toLowerCase()), `${name} ${id}: ${secret}`);
+      assert.doesNotMatch(shown, /\btest|diagn|psic|psych|tdah|adhd/i, `${name} ${id}`);
+    }
+  }
 });
 
 test('the page asks the rule for both papers, yours and the rock’s', async () => {
@@ -46,18 +74,11 @@ test('a test and its words never use the same name', () => {
 });
 
 test('the sentences that work something out have no holes', () => {
-  const people = {
-    dots: [null, 0, 1, 2, 3].map((gone) => ({ gone })),
-    breath: [{ held: 3.2 }, { held: 10 }],
-    yawn: [{ caught: false }, { caught: true }],
-    fingers: [0, 1, 2, 3, 4, 5].map((down) => ({ down })),
-    picture: [{ moves: 1 }],
-  };
   for (const [name, copy] of Object.entries(LANGUAGES)) {
-    const said = copy.file.order.flatMap((id) => people[id].map((did) => copy.tests[id].rule(did)));
+    const said = copy.menu.order.flatMap((id) => PEOPLE[id].map((did) => copy.tests[id].rule(did)));
     const { proof } = copy.tests.dots;
     for (const n of [0, 1, 2, 3]) said.push(proof.said(n), proof.times(n + 1, copy.number(n / 3)));
-    said.push(copy.sheet.text(true), copy.sheet.text(false));
+    said.push(copy.sheet.text(true), copy.sheet.text(false), copy.tests.fingers.rule(), copy.menu.title(1), copy.menu.title(8));
     for (const text of said) assert.doesNotMatch(text, /undefined|NaN|null|\[object/, `${name}: ${text}`);
   }
 });
@@ -68,7 +89,7 @@ test('every test has sources, and every source has something to look for', () =>
       assert.ok(sources.length, id);
       for (const s of sources) assert.ok(SOURCES[s], `${id}: ${s}`);
     }
-    for (const s of [...copy.own.sources, ...copy.file.whySources, ...copy.send.sources]) assert.ok(SOURCES[s], s);
+    for (const s of [...copy.own.sources, ...copy.menu.whySources, ...copy.send.sources]) assert.ok(SOURCES[s], s);
   }
   for (const [id, { url, check }] of Object.entries(SOURCES)) {
     assert.match(url, /^https?:\/\//, id);
@@ -88,4 +109,16 @@ test('the 63 in 100 comes out of counting', () => {
   assert.equal(all, 4 ** 7);
   assert.equal(inside, 10320);
   for (const copy of Object.values(LANGUAGES)) assert.ok(copy.own.real.includes(String(Math.round(100 * share))));
+});
+
+// A bracket left open swallows every style after it, and the page doesn't complain
+test('the style sheet closes everything it opens', async () => {
+  const css = (await readFile(new URL('../src/style.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"/g, '""');
+  let depth = 0;
+  for (const [i, text] of css.split('\n').entries()) {
+    assert.equal(text.split('(').length, text.split(')').length, `line ${i + 1}: ${text.slice(0, 60)}`);
+    depth += text.split('{').length - text.split('}').length;
+    assert.ok(depth >= 0 && depth < 2, `line ${i + 1}: ${text.slice(0, 60)}`);
+  }
+  assert.equal(depth, 0);
 });

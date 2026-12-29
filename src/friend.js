@@ -1,4 +1,4 @@
-// For somebody you know, on their own phone: three questions, two tests, the same three questions, and one line to send
+// For somebody you know, on their own phone: three questions, the flowers and the rock, the same three questions, and one line to send
 // back to whoever passed the link. Nothing leaves the page unless they send it.
 //
 // A joke can make people doubt everything (Hoes and others, 2024). So we ask about a bad video, about good advice and
@@ -11,7 +11,7 @@ import { stone } from './slip.js';
 import { sound } from './sound.js';
 import { visit } from './visit.js';
 
-export async function friend({ stage, copy, step, avatar }) {
+export async function friend({ stage, copy, step }) {
   const { friend: f } = copy;
   stage.replaceChildren();
 
@@ -41,7 +41,7 @@ export async function friend({ stage, copy, step, avatar }) {
   };
 
   const before = await three(f.before);
-  await visit({ stage, copy, step, avatar, only: ['fingers', 'breath'] });
+  await visit({ stage, copy, step, short: true });
   stage.replaceChildren();
   const after = await three(f.after);
   const pass = await ask(f.one, f.pass, '', `<div class="answers">${f.passes.map((x, i) => `<button type="button" value="${1 - i}">${x}</button>`).join('')}</div>`);
