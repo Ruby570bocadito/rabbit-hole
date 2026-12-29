@@ -20,7 +20,7 @@ export const SOURCES = {
   nhs: source('NHS', 'Shortness of breath', 'https://www.nhs.uk/symptoms/shortness-of-breath/', /severe difficulty breathing/i),
   fear: source('NHS', 'Anxiety, fear and panic', 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/', /struggling to cope with anxiety, fear or panic/i),
   // What to tell a friend, and who a test was tested on
-  friend: source('NHS', 'Helping others', 'https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/', /open questions that start with .how/i),
+  friend: source('NHS', 'Helping others', 'https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/', /open questions that start with .how.*go to professional appointments with them/is),
   secret: source('988 Lifeline', 'Help someone else', 'https://988lifeline.org/help-someone-else/', /sworn to secrecy/i),
   canada: source('9-8-8 Canada', 'How to get help for someone else', 'https://988.ca/', /how to get help for someone else/i),
   line: source('Ministerio de Sanidad', 'Línea 024', 'https://www.sanidad.gob.es/linea024/home.htm', /familiares y allegados/i),

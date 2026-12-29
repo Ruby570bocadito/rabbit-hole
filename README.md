@@ -49,7 +49,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, and I don't know how to say it. And a paper with three gaps that Alex has filled in: like this since September, it happens in class, it's hard to sleep"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
+<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, haven't told anyone. You answer: want to tell someone? I'll go with you. And Alex: ok, my mom, tonight, thanks for asking"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -71,18 +71,18 @@ and you can't wait to tell Alex, who writes first: *"they move for me. it says i
 *"oh. ok"*, starts to write something, and deletes it. Laugh, and the same happens. **The test is fake, and what Alex feels isn't.** Ask *"how are
 you doing?"*, and Alex tells you. Being right about the test was the easy part.
 
-But Alex doesn't know how to say it at home. So you send a paper with three gaps, and Alex fills them in: *Like this since
-September. It happens in class. It's hard to sleep.* No test asks that, and it is what
-[YoungMinds](https://www.youngminds.org.uk/young-person/your-guide-to-support/how-to-speak-to-your-gp/) and
-[the NIMH](https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider) advise you to write down before you talk to
-a doctor: when it started, when it happens, and how it affects your day.
+Alex has been like this since September, and hasn't told anyone. You are not a doctor, and you don't need to be. You say
+*"want to tell someone? I'll go with you"*. It is what [the NHS](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/) advises: ask, listen, don't force
+it, and offer to go with them. And Alex decides who: *"ok. my mom, tonight. thanks for asking"*.
 
 At the end it is your turn. You have eaten the last paper, so the mole has to ask you the one thing that no test asked: *How are you?* He
 doesn't write it down. If you are fine, the next button sends the flowers to somebody else.
 
-If you are not, **you write the next paper yourself**, with the same three gaps. For how long? Where?
+If you are not, **you write the next paper yourself**. It has three gaps, and no test asked you any of them. For how long? Where?
 What gets harder? Three taps, and it says it in your words: *It's been like this for months. It happens in class or at work. It's hard
-to sleep.* You can send it to a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait. It is
+to sleep.* It is what [YoungMinds](https://www.youngminds.org.uk/young-person/your-guide-to-support/how-to-speak-to-your-gp/) and
+[the NIMH](https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider) advise you to write down before you talk to
+a doctor: when it started, when it happens, and how it affects your day. You can send it to a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait. It is
 the only paper that nobody eats. The same three questions are behind *Worried about something?*, on every screen.
 
 ### How it reaches them
