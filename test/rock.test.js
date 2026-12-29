@@ -105,7 +105,9 @@ test('the sentences that work something out have no holes', () => {
   for (const [name, copy] of Object.entries(LANGUAGES)) {
     const said = copy.hall.order.flatMap((id) => PEOPLE[id].map((did) => copy.tests[id].rule(did)));
     for (let n = 0; n < 10; n++) said.push(copy.story.end(n));
-    said.push(copy.sheet.text(true), copy.sheet.text(false), copy.why(1), copy.why(3));
+    const picks = copy.sheet.three.map(([, list]) => list);
+    for (const attention of [true, false]) for (const some of [[[], [], []], [[picks[0][1]], [], []], [[], picks[1].slice(0, 1), picks[2].slice(0, 2)], picks]) said.push(copy.sheet.note(attention, some));
+    said.push(copy.why(1), copy.why(3));
     for (const text of said) assert.doesNotMatch(text, /undefined|NaN|null|\[object/, `${name}: ${text}`);
   }
 });

@@ -1,5 +1,8 @@
 // Everything the visit says, in English.
 
+// Two or more things in a sentence
+const all = (x) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x.at(-1)}` : x[0]);
+
 export const en = {
   intro: { tilt: 'Turn your phone upright.' },
   sound: { on: 'Turn the sound on', off: 'Turn the sound off', better: 'Better with sound' },
@@ -224,11 +227,11 @@ export const en = {
     never: ['They never went out.', 'Your brain rubs them out. It happens to most people.'],
     always: ['That’s right: there were always three.', 'Most people lose some. It’s an optical illusion.'],
     light: 'Turn on the light',
-    rock: 'Next! No lights went out? Maybe ADHD.',
+    rock: 'Next! Same test, same paper: maybe ADHD.',
     thats: 'But that’s a rock!',
     blind: 'Well, the test didn’t notice. It sees less than I do.',
     mine: 'And my paper?',
-    same: 'It gave a rock the same paper as you.',
+    doctor: 'A doctor would ask you: for how long? Where? What does it stop you doing?',
     real: 'What if it’s true for me?',
     turn: 'Turn it over',
     eat: 'Eat it',
@@ -366,17 +369,20 @@ export const en = {
   sheet: {
     no: 'This test can’t tell you yes. It can’t tell you no either.',
     yes: 'Your question still counts.',
-    lead: 'A professional will ask you this:',
-    three: [['For how long?', 'Weeks, months or years.'], ['Where does it happen?', 'In class, at home, with friends.'], ['What does it stop you doing?', 'Or make twice as hard.']],
-    copy: 'Copy all three',
-    copied: 'Copied. Paste them in your notes and take them to your doctor or school counsellor.',
-    tip: 'For a doctor, a school counsellor or someone you trust.',
-    said: ['Someone says “that’s just TikTok”?', 'Maybe you saw it there. But it’s happening to you: show them your three answers.'],
-    text: (attention) => `I want to talk about ${attention ? 'my attention' : 'how I’m feeling'}.\n1. How long it has been happening:\n2. Where it happens (class, home, friends):\n3. What it stops me doing, or makes twice as hard:`,
-    help: 'Struggling, or thinking of hurting yourself? In the US and Canada, call or text <a href="tel:988">988</a>. Anywhere else, <a href="https://findahelpline.com">findahelpline.com</a>. In an emergency, call your emergency number.',
-    share: 'Send it to someone',
-    message: 'Got a result from an internet test? Give the test to a rock:',
-    shared: 'Copied. Paste it wherever you like.',
+    mine: 'This paper, you write.',
+    whom: 'For a doctor, a school counsellor or someone you trust.',
+    three: [['For how long?', ['Weeks', 'Months', 'Years']], ['Where does it happen?', ['Class', 'Work', 'Home', 'Friends']], ['What does it stop you doing?', ['Study', 'Work', 'Sleep', 'Go out']]],
+    // What you have picked, in your own voice
+    note: (attention, [[since], where, hard]) => [
+      attention ? 'I want to talk about my attention.' : 'I want to tell you how I’m feeling.',
+      since && `It’s been like this for ${since.toLowerCase()}.`,
+      where.length && `It happens ${all(where.map((x) => ({ Class: 'in class', Work: 'at work', Home: 'at home', Friends: 'with friends' })[x]))}.`,
+      hard.length && `It’s hard to ${all(hard).toLowerCase()}.`,
+    ].filter(Boolean).join(' '),
+    copy: 'Copy my paper',
+    copied: 'Copied. Paste it in a chat',
+    said: ['Someone says “that’s just TikTok”?', 'Maybe you saw it there. But it’s happening to you: show them your paper.'],
+    help: 'Thinking of hurting yourself? Call or text <a href="tel:988">988</a> in the US and Canada. Anywhere else, <a href="https://findahelpline.com">findahelpline.com</a>. In danger now? Your emergency number.',
     again: 'Again',
   },
 };

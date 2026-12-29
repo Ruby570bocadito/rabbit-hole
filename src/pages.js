@@ -1,5 +1,5 @@
-// The sheets of paper on top of the story: how to catch a bad test, "give your test to the rock", and the one to take with
-// you if you are worried.
+// The sheets of paper on top of the story: how to catch a bad test, "give your test to the rock", and the one you write
+// yourself if you are worried.
 
 import { $, choice, send, byHand, tapped, wait } from './dom.js';
 import { at } from './ink.js';
@@ -12,16 +12,16 @@ import { sound } from './sound.js';
 // A small button in the corner, always there after the first paper: for whoever is worried for real. Nothing goes on behind.
 export function corner({ stage, copy, waiting }) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'corner', textContent: copy.story.worry });
-  // `straight`: the paper has just said the rest
-  stage.help = async (straight) => {
+  // `straight`: the truth has just been on screen. `attention`: about that, and not about how you are
+  stage.help = async ({ straight, attention } = {}) => {
     waiting(true);
-    await sheet({ stage, copy, attention: true, back: copy.catch.back, straight });
+    await sheet({ stage, copy, attention, back: copy.catch.back, straight });
     waiting(false);
     button.focus({ preventScroll: true });
   };
   let open = false;
   button.addEventListener('pointerdown', (e) => e.stopPropagation());
-  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(false); open = false; });
+  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(); open = false; });
   stage.append(button);
 }
 
@@ -95,20 +95,35 @@ export async function own({ stage, copy }) {
 // `back`: it was on top of the story, and the story goes on
 export async function sheet({ stage, copy, attention, back, straight }) {
   const { sheet: s } = copy;
-  const paper = Object.assign(document.createElement('section'), { className: 'keep', tabIndex: -1 });
-  paper.innerHTML = `${straight ? `<h2>${s.lead}</h2>` : `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.lead}</p>`}
-    <ol>${s.three.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>${attention ? cite(['nimh'], copy) : ''}<details${stage.classList.contains('room') ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details><p class="help">${s.help}</p>
-    <div class="foot"><button class="go" type="button">${s.copy}</button><p class="tip" aria-live="polite">${s.tip}</p><button class="link share" type="button">${s.share}</button><button class="link again" type="button">${back ?? s.again}</button></div>`;
+  const paper = Object.assign(document.createElement('section'), { className: 'keep own', tabIndex: -1 });
+  paper.innerHTML = `${straight ? `<h2>${s.mine}</h2><p class="lead">${s.whom}</p>` : `<h2><small>${s.no}</small> ${s.yes}</h2><p class="lead">${s.mine} ${s.whom}</p>`}
+    ${s.three.map(([q, list], i) => `<div class="pick" role="group" aria-labelledby="ask${i}"><b id="ask${i}">${q}</b>${list.map((x) => `<button type="button" aria-pressed="false">${x}</button>`).join('')}</div>`).join('')}
+    <p class="mine" aria-live="polite"></p>
+    <div class="foot"><button class="go other again" type="button">${back ?? s.again}</button><button class="go copy" type="button" aria-live="polite">${s.copy}</button></div>
+    <p class="help">${s.help}</p>${straight ? '' : `<details${stage.classList.contains('room') ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>`}`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
   if (!back) sound.bed('cave', 0, 2);
-  $(paper, '.go').addEventListener('click', async () => {
-    const text = s.text(attention);
-    try { await navigator.clipboard.writeText(text); } catch { byHand(text); }
-    $(paper, '.tip').textContent = s.copied;
+  const [mine, go] = [$(paper, '.mine'), $(paper, '.copy')];
+  const asks = [...paper.querySelectorAll('.pick')].map((x) => [...x.querySelectorAll('button')]);
+  const on = (b) => b.getAttribute('aria-pressed') === 'true';
+  const write = () => {
+    mine.textContent = s.note(attention, asks.map((list) => list.filter(on).map((b) => b.textContent)));
+    go.textContent = s.copy;
+  };
+  asks.forEach((list, i) => list.forEach((b) => b.addEventListener('click', () => {
+    const now = !on(b);
+    if (!i) for (const other of list) other.setAttribute('aria-pressed', 'false'); // only one of the first
+    b.setAttribute('aria-pressed', String(now));
+    sound.play('effect', { name: 'pop' });
+    write();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) mine.animate([{ transform: 'scale(1.035) rotate(1.2deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+  })));
+  write();
+  go.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(mine.textContent); } catch { byHand(mine.textContent); }
+    go.textContent = s.copied;
   });
-  // To whoever sent you the test
-  $(paper, '.share').addEventListener('click', async () => { if (await send(s.message)) $(paper, '.tip').textContent = s.shared; });
   await tapped($(paper, '.again'));
   if (back) paper.remove();
 }

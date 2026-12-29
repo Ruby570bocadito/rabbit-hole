@@ -5,7 +5,7 @@ import { C, Spring, at, clamp, fill, line, page } from './ink.js';
 import { Mole } from './mole.js';
 import { PHONE, Rabbit } from './rabbit.js';
 
-const RABBIT = 0.5; // the rabbit's size in the world
+export const RABBIT = 0.5; // the rabbit's size in the world
 export const HOME = { x: 236, y: 0 }; // where you were sitting
 const FONT = '"Album", "Segoe UI Black", system-ui, sans-serif';
 

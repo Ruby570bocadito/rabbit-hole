@@ -146,7 +146,7 @@ export function below({ place, words, stage, copy, step, still }) {
       world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
       mole.pose('doff');
     };
-    await read({ text: paper, html: `<h2>${copy.tests.dots.lesson}</h2><p>${t.same}</p><p>${copy.sheet.no} <b>${copy.sheet.yes}</b></p>${cite(copy.tests.dots.sources, copy)}`, button: t.eat, link: t.real, meanwhile: next });
+    await read({ text: paper, html: `<h2>${copy.tests.dots.lesson}</h2><p>${t.doctor}</p><p>${copy.sheet.no} <b>${copy.sheet.yes}</b></p>${cite(['viral', 'mib', 'nimh'], copy)}`, button: t.eat, link: t.real, meanwhile: next });
 
     /* ---- And you? ---- */
     step('how');
@@ -158,7 +158,7 @@ export function below({ place, words, stage, copy, step, still }) {
     for (;;) {
       says([t.well, t.soso][how] ?? t.free);
       if (await words.answers([t.up], { links: how === 1 ? [t.who] : [] }) !== 1) break;
-      await stage.help?.(true);
+      await stage.help?.({ straight: true });
     }
     return { gone };
   }
@@ -182,7 +182,7 @@ export function below({ place, words, stage, copy, step, still }) {
     else await pace.wait(260);
     step('truth');
     await paper.turn(html);
-    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.(true);
+    while (await words.answers([button], { links: link ? [link] : [] }) === 1) await stage.help?.({ straight: true, attention: true });
     rabbit.lookUp?.(false);
     world.dark.target = 0;
     world.light.target = 200;

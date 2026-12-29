@@ -21,7 +21,7 @@ leaves the page.
 1. **Look at the flowers and answer.** If they spin for you, press *Take the yellow away* and watch your result change without you.
 2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and touch
    the screen when a yellow one goes out.
-3. **Turn on the light.** The mole who hands out the papers can hardly see, and he has taken a rock for you. Look at what the rock gets.
+3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock. Look at what it gets.
 4. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 

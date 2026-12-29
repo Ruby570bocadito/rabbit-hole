@@ -1,5 +1,7 @@
 // Everything the visit says, in Spanish.
 
+// Two or more things in a sentence
+const all = (x) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} y ${x.at(-1)}` : x[0]);
 // How the sources are called in Spanish
 const SAID = [[' and others', ' y otros'], [' and ', ' y '], ['WHO', 'OMS'], [', in the ', ', en el '], ['(page ', '(página '], ['US health survey', 'Encuesta de salud de EE. UU.'], ['MSD Manual', 'Manual MSD']];
 
@@ -230,11 +232,11 @@ export const es = {
     never: ['No se han apagado nunca.', 'Las borra tu cerebro. Le pasa a la mayoría.'],
     always: ['Eso es: siempre hubo tres.', 'A la mayoría se le borra alguna. Es una ilusión óptica.'],
     light: 'Encender la luz',
-    rock: '¡El siguiente! ¿Ninguna luz? Quizá TDAH.',
+    rock: '¡El siguiente! Mismo test, mismo papel: quizá TDAH.',
     thats: '¡Pero si es una piedra!',
     blind: 'Pues el test no lo ha notado. Ve menos que yo.',
     mine: '¿Y el mío?',
-    same: 'A una piedra le ha dado el mismo papel que a ti.',
+    doctor: 'Un médico te preguntaría: ¿desde cuándo? ¿Dónde? ¿Qué te impide hacer?',
     real: '¿Y si me pasa de verdad?',
     turn: 'Darle la vuelta',
     eat: 'Comérmelo',
@@ -372,17 +374,20 @@ export const es = {
   sheet: {
     no: 'Este test no puede decirte que sí. Tampoco que no.',
     yes: 'Tu duda sigue valiendo.',
-    lead: 'Un profesional te preguntará esto:',
-    three: [['¿Desde cuándo te pasa?', 'Semanas, meses o años.'], ['¿Dónde te pasa?', 'En clase, en casa, con amigos.'], ['¿Qué te impide hacer?', 'O te cuesta el doble.']],
-    copy: 'Copiar las tres',
-    copied: 'Copiadas. Pégalas en tus notas y llévalas al médico o al orientador del insti.',
-    tip: 'Para tu médico, el orientador del insti o alguien en quien confíes.',
-    said: ['¿Te dicen «eso es de TikTok»?', 'Puede que lo vieras allí. Pero te pasa a ti: enseña tus tres respuestas.'],
-    text: (attention) => `Quiero hablar de ${attention ? 'mi atención' : 'cómo estoy'}.\n1. Desde cuándo me pasa:\n2. Dónde me pasa (clase, casa, amigos):\n3. Qué me impide hacer, o me cuesta el doble:`,
-    help: '¿Lo estás pasando mal? ANAR, el teléfono para menores: <a href="tel:900202010">900&nbsp;20&nbsp;20&nbsp;10</a>. ¿Piensas en hacerte daño? <a href="tel:024">024</a>. ¿Es urgente? <a href="tel:112">112</a>. En España son gratis, a cualquier hora. Fuera: <a href="https://findahelpline.com">findahelpline.com</a>.',
-    share: 'Mandárselo a alguien',
-    message: '¿Te ha salido algo en un test de internet? Házselo a una piedra:',
-    shared: 'Copiado. Pégalo donde quieras.',
+    mine: 'Este papel lo escribes tú.',
+    whom: 'Para un médico, el orientador del insti o alguien de confianza.',
+    three: [['¿Desde cuándo te pasa?', ['Semanas', 'Meses', 'Años']], ['¿Dónde te pasa?', ['Clase', 'Trabajo', 'Casa', 'Amigos']], ['¿Qué te impide hacer?', ['Estudiar', 'Trabajar', 'Dormir', 'Salir']]],
+    // What you have picked, in your own voice
+    note: (attention, [[since], where, hard]) => [
+      attention ? 'Quiero hablar de mi atención.' : 'Quiero contarte cómo estoy.',
+      since && `Llevo ${since.toLowerCase()} así.`,
+      where.length && `Me pasa ${all(where.map((x) => ({ Clase: 'en clase', Trabajo: 'en el trabajo', Casa: 'en casa', Amigos: 'con amigos' })[x]))}.`,
+      hard.length && `Me cuesta ${all(hard).toLowerCase()}.`,
+    ].filter(Boolean).join(' '),
+    copy: 'Copiar mi papel',
+    copied: 'Copiado. Pégalo en un chat',
+    said: ['¿Te dicen «eso es de TikTok»?', 'Puede que lo vieras allí. Pero te pasa a ti: enseña tu papel.'],
+    help: '¿Piensas en hacerte daño? <a href="tel:024">024</a>. ¿Eres menor? ANAR, <a href="tel:900202010">900&nbsp;20&nbsp;20&nbsp;10</a>. ¿Es urgente? <a href="tel:112">112</a>. Gratis, a cualquier hora. Fuera de España, <a href="https://findahelpline.com">findahelpline.com</a>.',
     again: 'Otra vez',
   },
 };

@@ -2,10 +2,11 @@
 // Then the same hand counts the lights without seeing them, and there were always three.
 
 import { Dots } from './dots.js';
-import { C, Spring, at, clamp, line, oval } from './ink.js';
+import { C, Spring, at, clamp, line, mix, oval } from './ink.js';
 import { RULES } from './rules.js';
 import { offer } from './slip.js';
 import { sound } from './sound.js';
+import { RABBIT } from './world.js';
 
 const LONG = 11000; // with your eyes on the middle light
 const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
@@ -17,20 +18,24 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   const root = Object.assign(document.createElement('section'), { className: 'dark', innerHTML: '<canvas aria-hidden="true"></canvas>' });
   const spring = (v, force = 150, brake = 15) => new Spring(v, force, brake);
   // Everything goes in steps of the grid, from the middle light
-  const eyes = { open: spring(0, 420, 26), x: spring(0, 200, 20), y: spring(0, 200, 20), next: 2.4, shut: 0 };
+  // They are the last thing you see on the way down, where the rabbit is, and then they have a place under the lights
+  const eyes = { open: spring(1.25, 420, 26), x: spring(0, 200, 20), y: spring(1, 200, 20), home: spring(still ? 1 : 0, 170, 15), from: null, next: 2.4, shut: 0 };
   const claw = { x: spring(1.9, 90, 15), y: spring(AWAY, 90, 14), lean: spring(0, 90, 7) };
   const note = { x: spring(1.9), y: spring(AWAY), k: spring(1), text: null, mine: false };
   const counted = [0, 1, 2].map(() => spring(0, 300, 13));
-  const all = [eyes.open, eyes.x, eyes.y, ...Object.values(claw), note.x, note.y, note.k, ...counted];
+  const all = [eyes.open, eyes.x, eyes.y, eyes.home, ...Object.values(claw), note.x, note.y, note.k, ...counted];
 
   const over = (ctx, { s, x, y, r, spots, h }, dt) => {
     for (const one of all) if (still) one.set(one.target); else one.step(dt);
     eyes.next -= dt;
+    if (!eyes.home.target) { const { you, view: { z, ox, oy } } = world; eyes.from = { x: you.x * z + ox, y: (you.y - 75 * RABBIT) * z + oy }; } // both cover the whole window
+    const home = eyes.home.value;
+    const [ex, ey] = [x - s * 1.9, y + s * EYES].map((to, i) => (eyes.from ? mix(eyes.from[i ? 'y' : 'x'], to, home) : to));
     if (eyes.next < 0 && !eyes.still) { eyes.shut = 0.13; eyes.next = 1.6 + Math.random() * 2.6; }
     eyes.shut = Math.max(0, eyes.shut - dt);
     // The rabbit, or what you can see of it
     const wide = clamp(eyes.shut ? 0.06 : eyes.open.value, 0, 1.25);
-    if (eyes.open.value > 0.03) for (const side of [-1, 1]) at(ctx, x + s * (-1.9 + side * 0.34), y + s * EYES, 0, s, s, () => {
+    if (eyes.open.value > 0.03) for (const side of [-1, 1]) at(ctx, ex + s * side * 0.34, ey, 0, s, s, () => {
       if (wide < 0.16) return line(ctx, '#fffaf0', 0.07, 'M-0.200 0H0.200');
       oval(ctx, '#fffaf0', 0, 0, 0.23, 0.33 * wide);
       oval(ctx, C.ink, eyes.x.value * 0.08, eyes.y.value * 0.13 * wide, 0.13, 0.17 * Math.min(1, wide));
@@ -83,12 +88,14 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   return {
     async play() {
       step('dark');
-      await pace.wait(300);
+      // It lands, and shuts its eyes
+      Object.assign(eyes, { shut: 0.3, next: 3 });
+      eyes.home.target = 1;
       eyes.open.target = 1;
-      for (const [x, ms] of [[-1, 260], [1, 300], [0, 80]]) { look(x, 0); await pace.wait(ms); }
-      look(0.9, 0.2);
+      look(-1, 0);
+      await pace.wait(420);
       const hello = says(t.dark, { tail: 0.72 });
-      await pace.wait(1300); // the lights come on while he is still talking
+      for (const [x, ms] of [[1, 420], [0.9, 880]]) { look(x, 0.1); await pace.wait(ms); } // the lights come on while he is still talking
       let skip = false;
       if (still) await hello;
       if (still) skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
