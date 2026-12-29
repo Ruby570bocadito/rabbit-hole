@@ -214,7 +214,7 @@ export const en = {
     back: 'Back',
   },
   story: {
-    dark: 'Sorry about the dark, rabbit. I never notice it.',
+    dark: 'Sorry about the dark. I never notice it.',
     moves: 'Some lights are going to turn. If that makes you dizzy, skip it.',
     moving: ['Go ahead', 'Skip it'],
     stare: 'Look straight at the middle light. If a yellow one goes out, tell me.',
@@ -243,6 +243,8 @@ export const en = {
     hows: ['Fine', 'So-so'],
     free: 'You don’t have to answer.',
     well: 'I’m glad. I have no paper for that.',
+    ask: 'Ask someone else',
+    asking: 'How are you? Really.',
     soso: 'Thank you for telling me. There’s no paper for that. There are people.',
     who: 'Who can I tell?',
     up: 'Up to the meadow',

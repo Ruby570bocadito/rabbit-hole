@@ -3,7 +3,7 @@
 
 import { stopwatch } from './breath.js';
 import { inTheDark } from './dark.js';
-import { wait } from './dom.js';
+import { send, wait } from './dom.js';
 import { miniDots } from './dots.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
 import { hand } from './mole.js';
@@ -174,10 +174,12 @@ export function below({ place, words, stage, copy, step, still }) {
     let how = await words.answers(t.hows, { patience: PATIENCE });
     mole.pose('open');
     rabbit.act(how === 0 ? 'nod' : 'scratch');
+    // If you are fine, you can ask somebody else. If you are not, you can tell somebody
     for (;;) {
       says([t.well, t.soso][how] ?? t.free);
-      if (await words.answers([t.up], { links: how === 1 ? [t.who] : [] }) !== 1) break;
-      await stage.help?.({ straight: true });
+      if (await words.answers([t.up], { links: [[t.ask], [t.who]][how] ?? [] }) !== 1) break;
+      if (how) await stage.help?.({ straight: true });
+      else send(t.asking, false).then((copied) => { if (copied) words.note(t.passed); }); // and the story doesn't wait for it
     }
     return { gone };
   }

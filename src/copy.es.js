@@ -219,7 +219,7 @@ export const es = {
     back: 'Volver',
   },
   story: {
-    dark: 'Perdone la oscuridad, conejo. Yo no la noto.',
+    dark: 'Perdone la oscuridad. Yo no la noto.',
     moves: 'Unas luces van a girar. Si eso le marea, no lo haga.',
     moving: ['Adelante', 'Me lo salto'],
     stare: 'Mire fijo la luz del centro. Si se apaga una amarilla, avíseme.',
@@ -248,6 +248,8 @@ export const es = {
     hows: ['Bien', 'Regular'],
     free: 'No hace falta contestar.',
     well: 'Me alegro. Para eso no tengo papel.',
+    ask: 'Preguntárselo a alguien',
+    asking: '¿Cómo estás? Pero de verdad.',
     soso: 'Gracias por decírmelo. Para eso no hay papel: hay personas.',
     who: '¿A quién se lo cuento?',
     up: 'Subir al prado',

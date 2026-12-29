@@ -64,7 +64,7 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
 
   stage.append(root);
   // You hear him before you land
-  if (!still) setTimeout(() => says(t.dark, { tail: 0.72 }), 240);
+  if (!still) says(t.dark, { tail: 0.72 });
   const lights = new Dots(root.firstChild, { centre: 0.28, over });
   Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
   // It gets dark on the way down
@@ -101,7 +101,7 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       if (still) {
         await says(t.dark, { tail: 0.72 });
         skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
-      } else await pace.wait(420);
+      } else await pace.wait(200);
       // One after another
       look(0.8, -1);
       sound.play('effect', { name: 'ting' });

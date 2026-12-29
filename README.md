@@ -21,7 +21,8 @@ leaves the page.
 1. **Look at the flowers and answer.** If they spin for you, press *Take the yellow away* and watch your result change without you.
 2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and touch
    the screen when a yellow one goes out.
-3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock. Look at what it gets.
+3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock, and it gets the same paper as
+   you. Now you know the trick, so try it: *ten seconds without breathing, healthy lungs. Does the rock pass?*
 4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
    words, for a doctor or someone you trust.
 5. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
@@ -29,14 +30,14 @@ leaves the page.
 
 ## Nine hidden tests
 
-There is no list of tests to choose from. Two of them catch you in the story, one is only for the rock, and the others are waiting behind
+There is no list of tests to choose from. Two of them catch you in the story, you give one to the rock, and the others are waiting behind
 the things in the burrow. You find out what it was when the paper comes out.
 
 | Where it hides | What it was | What the test says | What you find out | Sources |
 |---|---|---|---|---|
 | **The flowers** | Stress | They move: a lot of stress | They are still. Without the yellow they stop, and you are the same | [Conway](https://pubmed.ncbi.nlm.nih.gov/15944393/), [Lead Stories](https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html) |
 | **Lights in the dark** 🪨 | ADHD | One or two go out: maybe ADHD | They never went out. Your brain rubs them out, and it does it to most people | [Lead Stories](https://leadstories.com/hoax-alert/2022/06/fact-check-this-test-will-not-tell-you-if-you-have-adhd.html), [Bonneh](http://www.scholarpedia.org/article/Motion_induced_blindness) |
-| **Ten seconds** 🪨 | Lungs | It holds its breath: healthy lungs | Only the rock takes this one. Perfect lungs, says the test | [WHO](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters), [Full Fact](https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/) |
+| **Ten seconds** 🪨 | Lungs | It holds its breath: healthy lungs | Only the rock takes this one. Perfect lungs, and it has none | [WHO](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters), [Full Fact](https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/) |
 | **A sleepy mole** 🪨 | Psychopathy | You don't yawn back: maybe a psychopath | The rock doesn't either, and 37 in 100 people don't | [Baylor](https://www.eurekalert.org/news-releases/874751), [Gallup](https://pubmed.ncbi.nlm.nih.gov/34893649/) |
 | **A letter** | Personality | The mole knows you very well | The letter was written to the rock | [Forer](https://skepdic.com/forer.html) |
 | **A jar of fireflies** | Side of the brain | It turns this way: you are right-brained | The same lights turn both ways. In 1,011 brains there were no left-sided and right-sided people | [Live Science](https://www.livescience.com/9192-true-meaning-silhouette-illusion-revealed.html), [Nielsen](https://pubmed.ncbi.nlm.nih.gov/23967180/) |
@@ -46,7 +47,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. A mole gives a rock the same paper as the rabbit: maybe ADHD"> <img src="docs/yours.jpg" height="440" alt="This paper, you write. Three questions with answers to tap, and a slip of paper that says it in your own words">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/yours.jpg" height="440" alt="This paper, you write. Three questions with answers to tap, and a slip of paper that says it in your own words">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
