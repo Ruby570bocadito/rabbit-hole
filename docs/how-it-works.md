@@ -35,13 +35,19 @@ They have to work on a phone, at arm's length, in a few seconds, or there is no 
 - **The flowers** repeat four steps, black, colour, white and yellow, and each step is as bright as it is where
   [the illusion was measured to be the strongest](https://pubmed.ncbi.nlm.nih.gov/28228928/): the colour has 20% of the white's light, and the yellow
   60%. They are few, big and far from each other, because it is stronger where you are not looking.
-- **The lights** are 11 by 11 crosses, as big and as close together as in [this study](https://pubmed.ncbi.nlm.nih.gov/24658600/), and the yellow
-  ones are 0.2 degrees wide, with nothing blue around them, as in [this one](https://pubmed.ncbi.nlm.nih.gov/19271884/). Once they are on, no line of
-  the code moves, hides or dims them.
+- **The lights** turn inside a wheel of crosses, as big and as close together as in [this study](https://pubmed.ncbi.nlm.nih.gov/24658600/), and the yellow
+  ones are 0.2 degrees wide, with nothing blue around them, as in [this one](https://pubmed.ncbi.nlm.nih.gov/19271884/). When the wheel starts, the soft
+  glow around them goes, so that they are as in the study. From then on, no line of the code moves, hides or dims them.
 
 Not everybody sees them. In [a study with a picture like our flowers](https://pubmed.ncbi.nlm.nih.gov/41891116/), it spun for 105 of 105 people in their
 twenties, and for 16 of 100 people over 65. As a stress test, it is quite good at telling your age. If they don't spin for you, the page asks
 you to come closer, and that is a result too: *far away, zero; up close, a lot*.
+
+## A mole that can't see
+
+It never opens its eyes: it has the ones of an Iberian mole, which are
+[always closed](https://pubmed.ncbi.nlm.nih.gov/20007180/) and still notice the light. So it counts the lights by touch, hears you eat the paper, asks how
+you are because it can't see it, and doesn't know that its patient is a rock. The tests don't know either.
 
 ## Which file does what
 

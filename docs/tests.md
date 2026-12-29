@@ -3,7 +3,7 @@
 **This page gives them all away.** [Play first](https://ruby570bocadito.github.io/rabbit-hole/).
 
 There is no list of tests to choose from. Two of them catch you in the story, you see the rock take another one, and the rest are waiting behind the things
-in the burrow. You find out what it was when the paper comes out.
+in the burrow, one after another. A sign by the hole says how many you have left. You find out what each one was when the paper comes out.
 
 | Where it hides | What it was | What the test says | What you find out | Sources |
 |---|---|---|---|---|
