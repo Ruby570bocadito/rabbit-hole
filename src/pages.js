@@ -18,7 +18,7 @@ export function games({ stage, copy, done, brought }) {
   const paper = Object.assign(document.createElement('section'), { className: 'keep games', tabIndex: -1 });
   const pair = ([you, hers]) => `<span class="pair"><span>${m.you}${you ? slipSvg(you) : `<em>${m.yours}</em>`}</span>${hers ? `<span>${m.stone}${slipSvg(hers)}</span>` : ''}</span>`;
   const card = (id) => `<li class="${done[id] ? 'done' : ''}"><button type="button" value="${id}">${done[id] ? pair(done[id].papers) : '<canvas width="300" height="170" aria-hidden="true"></canvas>'}<b>${tests[id].game}</b><small>${done[id] ? tests[id].kind : m.play}</small>${id === 'breath' && done[id] ? `<time data-since="${done[id].since}"></time>` : ''}</button></li>`;
-  paper.innerHTML = `<h2>${m.title(Object.keys(done).length)}</h2>${left.length ? `<p class="lead">${m.lead}</p>` : ''}
+  paper.innerHTML = `<h2>${m.title(Object.values(done).filter(({ papers }) => papers[0]).length)}</h2>${left.length ? `<p class="lead">${m.lead}</p>` : ''}
     <ul>${m.order.map(card).join('')}</ul>
     ${brought.length ? `<ul class="brought">${brought.map(({ kind, paper: p }) => `<li><p><b>${m.mine}${kind ? `: ${kind}` : ''}</b>${slipSvg(p)}</p></li>`).join('')}</ul>` : ''}
     <button class="dare" type="button">${m.dare}</button>

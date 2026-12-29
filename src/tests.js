@@ -70,6 +70,7 @@ export const TESTS = {
       for (const [i, pair] of test.picks.entries()) {
         shout(said, test.pick);
         foot.innerHTML = buttons(pair.map((x) => `<canvas width="336" height="336" aria-hidden="true"></canvas>${x}`));
+        foot.firstElementChild.classList.add('cards');
         draw(foot, i);
         await choice(screen);
         sound.play('tap');
@@ -289,7 +290,7 @@ export const TESTS = {
       ctx.fillRect(-32, -40, 64, 80);
       at(ctx, 0, 40, 0, 0.235, 0.235, () => paw(ctx, [0, 1, 2, 3, 4].map((i) => Number(i < folded))));
     },
-    // The same five, about the rock. All of them are true
+    // The same five, about the rock. You say three, and the mole runs through the rest: it is a rock
     async answer({ say, turn, pace, patient, world }, test) {
       let doubts = 0;
       folded = 0;
@@ -297,11 +298,12 @@ export const TESTS = {
         Object.assign(patient, { about: i });
         Object.assign(patient.idea, { value: 0.3, target: 1 });
         say(line, i ? null : 'show');
-        let said;
-        while ((said = await turn.ask(test.verdicts, test.truths)) === 1) {
+        let said = 0;
+        while (i < 3 && (said = await turn.ask(test.verdicts, test.truths)) === 1) {
           await say(test.oops[doubts++ % test.oops.length], 'shrug');
           say(line, 'show');
         }
+        if (i > 2) await pace.wait(860);
         folded = i + 1;
         patient.idea.target = 0;
         patient.wobble.speed = 60 * (i % 2 ? 1 : -1);

@@ -114,29 +114,32 @@ export async function opening({ place, stage, copy, step, still }) {
 
   /* ---- Without the yellow ---- */
 
-  step('trick');
-  await ask(moves ? f.still[fits] : f.still[2], f.trick, [f.take]);
-  rabbit.lookUp(true);
-  world.look({ ...near, y: near.y - 26, w: near.w * 1.32 }, 16);
-  sound.play('sniff');
-  await garden.shed();
-  rabbit.lookUp(false);
+  // Nothing moves for you: the yellow has nothing to show you
+  let last = [f.still[2], f.spared];
   if (moves) {
+    step('trick');
+    await ask(f.still[fits], f.trick, [f.take]);
+    rabbit.lookUp(true);
+    world.look({ ...near, y: near.y - 26, w: near.w * 1.32 }, 16);
+    sound.play('sniff');
+    await garden.shed();
+    rabbit.lookUp(false);
     await sinks();
     await rises(papers[1]);
     rabbit.act('gasp');
-  } else await pace.wait(500);
-  world.look(near, 16);
-  await pace.wait(300);
-  const who = await ask(moves ? f.now : f.others, f.who[moves ? 0 : 1], f.whos[moves ? 0 : 1]);
-  rabbit.feel('happy');
-  rabbit.act(who ? 'yay' : 'nod');
+    world.look(near, 16);
+    await pace.wait(300);
+    const who = await ask(f.now, f.who, f.whos);
+    rabbit.feel('happy');
+    rabbit.act(who ? 'yay' : 'nod');
+    last = [f.right[who], f.next];
+  }
 
   /* ---- Who gives out these papers? ---- */
 
   step('down');
   waves = true;
-  await ask(f.right[who], f.next, [f.down]);
+  await ask(...last, [f.down]);
   waves = false;
   rabbit.take(claw.paper);
   claw.paper = null;

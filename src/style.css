@@ -379,8 +379,8 @@ body.night { background: #000; }
 .letter.open-flap .flap { transform: rotateX(180deg) scaleY(.92); box-shadow: none; }
 .letter.open-flap .to { animation: say .4s .45s cubic-bezier(.2, 1.4, .4, 1) both; }
 .dots.letter .answers button { background: var(--cream); color: var(--ink); }
-.dots.letter .answers button:has(canvas) { display: grid; align-content: center; justify-items: center; gap: 1.6cqh; height: 40cqh; font-size: min(5.6cqw, 23px); font-weight: 800; border-radius: 28px 33px 27px 31px; animation: say .34s cubic-bezier(.2, 1.4, .4, 1) both; }
-.dots.letter .answers button:has(canvas) + button { animation-delay: .08s; }
+.dots.letter .cards button { display: grid; align-content: center; justify-items: center; gap: 1.6cqh; height: 40cqh; font-size: min(5.6cqw, 23px); font-weight: 800; border-radius: 28px 33px 27px 31px; animation: say .34s cubic-bezier(.2, 1.4, .4, 1) both; }
+.dots.letter .cards button + button { animation-delay: .08s; }
 .letter .answers canvas { position: static; width: min(37cqw, 27cqh); height: auto; }
 .dots.letter .line { margin-top: 1.6cqh; }
 .letter.open-flap h1 { opacity: 0; transition: opacity .2s; }

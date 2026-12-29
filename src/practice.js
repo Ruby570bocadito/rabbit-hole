@@ -143,7 +143,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     step('mole');
     const say = voice();
     const { mole: words } = copy;
-    await pace.wait(420);
+    await pace.wait(180);
     sound.play('sniff');
     den.rise.target = 1;
     sound.play('rise');
@@ -273,15 +273,11 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
       await say(words.bad, 'shrug');
       return;
     }
-    const ask = async (text, answers, wrong, reply) => {
-      for (;;) {
-        say(text, 'think');
-        if (await turn.ask(answers, '') !== wrong) return;
-        await say(reply, 'shrug');
-      }
-    };
-    await ask(test.can, words.noYes, 1, words.stone);
-    await ask(words.fails, words.failers, 1, words.innocent);
+    for (;;) {
+      say(test.can, 'think');
+      if (await turn.ask(words.failers, '') !== 1) break;
+      await say(test.cant, 'shrug');
+    }
     convinced = true;
     rabbit.feel('happy');
     rabbit.act('yay');
