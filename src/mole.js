@@ -238,6 +238,17 @@ const POSES = {
     put(r, l);
     put(b, { open: 1, round: 1, brow: 1.3, nod: 3, shrug: 0.4, tilt: t > 0.35 ? sin(t * 11) * 5 * max(0, 1.6 - t) : 0, squash: -0.04 });
   }],
+  // It takes the mirror off, and it is only a mole
+  doff: [0, 1, (t, l, r, b) => {
+    if (t < 0.62) put(l, { x: 74, y: -221, turn: -46, elbow: 1, index: -0.4, fold: 1, spread: 0, head: 1, body: 0 });
+    else put(l, { x: 126, y: -78, turn: 30, elbow: 1, palm: 1, grip: 1, body: 0.4 });
+    put(b, { nod: t < 0.62 ? -4 : 5, tilt: t < 0.62 ? -4 : 3, brow: 0.7, smile: 0.5, joy: t > 0.8 ? 1 : 0, turn: -0.5, own: 1 });
+  }],
+  // An open hand, and there is no paper in it
+  open: [0, 1, (t, l, r, b) => {
+    put(l, { x: 150 + max(0, sin(t * 2.2 - 1.4)) * 4, y: -66, turn: 58, elbow: 1, palm: 1, spread: 0.8, body: 0.2 });
+    put(b, { lean: -6, hip: -6, turn: -0.62, own: 1, tilt: -5, nod: -4, smile: 0.8, joy: 0.6 });
+  }],
   // Its two hands on an edge, to see you better. It does not see you
   edge: [0, 1, (t, l, r, b, yawning) => {
     const long = yawning > 0.1 && yawning < 0.8; // a yawn needs a good grip
@@ -255,6 +266,15 @@ const HEAD = 'M0 -98C58 -98 98 -58 108 -4C117 46 84 94 0 94C-84 94 -117 46 -108 
 // Its head is a ball, and this is what grows on it: (sideways, down, towards you), and how much it goes down with the jaw
 const SNOUT = [[0, -40, 96, 0], [18, -36, 94, 0], [31, -8, 100, 0], [60, 34, 98, 0.16], [47, 70, 90, 0.86], [0, 82, 94, 1], [-47, 70, 90, 0.86], [-60, 34, 98, 0.16], [-31, -8, 100, 0], [-18, -36, 94, 0]];
 const SNOUT_SHADE = [[3, -39, 96, 0], [18, -36, 94, 0], [31, -8, 100, 0], [60, 34, 98, 0.16], [47, 70, 90, 0.86], [8, 81, 94, 1], [37, 62, 100, 0.95], [36, 16, 104, 0.1], [12, -14, 100, 0]];
+
+// What a doctor has on the forehead
+function mirror(ctx) {
+  oval(ctx, '#8f9cb3', 0, 0, 24, 23, -0.2);
+  oval(ctx, '#dfe8f5', -1, -1, 21, 20, -0.2);
+  oval(ctx, '#ffffff', -7, -8, 9, 6, -0.6);
+  oval(ctx, '#3b2647', 1, 1, 5.6, 5.4);
+}
+const handMirror = (ctx) => { line(ctx, '#cbd5e4', 7, 'M-34 16Q-30 -30 0 -30T34 16'); mirror(ctx); };
 
 export class Mole {
   constructor() {
@@ -319,6 +339,7 @@ export class Mole {
     this.age += dt;
     const [ends] = POSES[this.act];
     if (ends && this.age > ends) this.pose('rest');
+    this.#undo();
     this.#aim(this.age);
     const { n, b, late, arms } = this;
     if (this.fresh) {
@@ -338,10 +359,17 @@ export class Mole {
 
   kick(how) { for (const [k, v] of Object.entries(how)) (this.n[k] ?? this.b[k]).speed += v; }
 
+  // The mirror goes from its head to its hand, and then away
+  #undo() {
+    if (this.act === 'doff' && this.doctor && performance.now() - this.since > 560) { this.doctor = false; this.holding = handMirror; }
+    if (this.act !== 'doff' && this.holding === handMirror) this.holding = null;
+  }
+
   // For people who asked for less motion: every pose is one picture
   settle() {
     const [ends, key] = POSES[this.act];
     if (ends && performance.now() - this.since > ends * 1000) this.pose('rest');
+    this.#undo();
     this.#aim(key);
     this.b.hop.target = 0;
     this.top = this.act === 'think' ? 1 : 0;
@@ -543,12 +571,7 @@ export class Mole {
     band('#f6f9ff', 3, -78, 30, -2.4);
     ctx.restore();
     const [x, y, z] = spot(-20, -64, 82);
-    at(ctx, x, y, this.late.glass.value, clamp(z / 80, 0.5, 1), 1, () => {
-      oval(ctx, '#8f9cb3', 0, 0, 24, 23, -0.2);
-      oval(ctx, '#dfe8f5', -1, -1, 21, 20, -0.2);
-      oval(ctx, '#ffffff', -7, -8, 9, 6, -0.6);
-      oval(ctx, '#3b2647', 1, 1, 5.6, 5.4);
-    });
+    at(ctx, x, y, this.late.glass.value, clamp(z / 80, 0.5, 1), 1, () => mirror(ctx));
   }
 
   #face(ctx, { b, open, sniff, head, word }, spot) {

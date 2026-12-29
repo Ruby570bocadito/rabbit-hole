@@ -18,7 +18,7 @@ export async function lesson({ stage, copy, step }) {
   stage.classList.add('room'); // everything bigger, for the last row
   sound.rest();
   muteButton(stage, copy);
-  const place = practice({ stage, copy: { ...copy, tests }, step, still, plain: true });
+  const place = practice({ stage, copy: { ...copy, tests }, step, still });
   place.indoors();
 
   // A page over the whole window. Gives the page, to look things up in it before it goes

@@ -99,6 +99,11 @@ const EFFECTS = {
   thud: 'drum 118 1 0, crumbs 420 .35 .05',
   snap: 'knock 1500 .7 0, air 2600 .3 .01',
   rip: 'claw 1500>2700 .8 .15',
+  ting: 'glass 7 .4 .4',
+  pop: 'glass 2 .3 .2, knock 900 .4 0',
+  toc: 'knock 760 1.1 0, knock 380 .6 0 .01',
+  switch: 'knock 1900 .9 0, knock 1100 .7 0 .07',
+  tick: 'knock 2300 .35 0',
 };
 
 // Four claws that never arrive together, and what they loosen

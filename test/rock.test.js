@@ -27,8 +27,8 @@ const PEOPLE = {
 
 test('every game has a rule, and the rule always ends in a paper', () => {
   for (const copy of Object.values(LANGUAGES)) {
-    assert.deepEqual([...copy.menu.order].sort(), Object.keys(RULES).sort());
-    for (const id of copy.menu.order) for (const who of [STONE, ...PEOPLE[id]]) assert.equal(copy.tests[id].papers[RULES[id](who)]?.length, 2, `${id} says nothing about ${JSON.stringify(who)}`);
+    assert.deepEqual(Object.keys(copy.tests).sort(), Object.keys(RULES).sort());
+    for (const id of Object.keys(RULES)) for (const who of [STONE, ...PEOPLE[id]]) assert.equal(copy.tests[id].papers[RULES[id](who)]?.length, 2, `${id} says nothing about ${JSON.stringify(who)}`);
   }
 });
 
@@ -44,18 +44,45 @@ test('the rules are the words of the tests', () => {
 test('the rock does nothing at all, and every test it takes finds something in it', () => {
   assert.deepEqual(STONE, { moves: 0, down: 5, found: 0, gone: 0, caught: false, held: Infinity });
   assert.deepEqual(ROCKS.map((id) => RULES[id](STONE)), ['maybe', 'maybe', 'maybe', 'fine']);
-  for (const copy of Object.values(LANGUAGES)) for (const id of ROCKS) assert.ok(copy.tests[id].can && copy.tests[id].cant && copy.tests[id].sent, id);
+  for (const copy of Object.values(LANGUAGES)) for (const id of ROCKS) assert.ok(copy.tests[id].sent, id);
 });
 
 test('no game says what it is until it is over', () => {
   for (const [name, copy] of Object.entries(LANGUAGES)) {
-    const secrets = copy.menu.order.map((id) => copy.tests[id].kind);
-    for (const id of copy.menu.order) {
-      const { game, title = '', sub = '', ask = '', small = '', how = [], boards = [], picks = [] } = copy.tests[id];
-      const shown = [game, title, sub, ask, small, how, boards, picks].flat(2).join(' ').toLowerCase();
+    const secrets = Object.values(copy.tests).map(({ kind }) => kind);
+    for (const [id, { title = '', sub = '', ask = '', small = '', boards = [], picks = [] }] of Object.entries(copy.tests)) {
+      const shown = [title, sub, ask, small, boards, picks, copy.hall.things[id] ?? []].flat(3).join(' ').toLowerCase();
       for (const secret of secrets) assert.ok(!shown.includes(secret.toLowerCase()), `${name} ${id}: ${secret}`);
       assert.doesNotMatch(shown, /\btest|diagn|psic|psych|tdah|adhd/i, `${name} ${id}`);
     }
+    // And in the dark nobody warns you either
+    const { dark, moves, stare, gone } = copy.story;
+    assert.doesNotMatch([dark, moves, stare, gone].join(' '), /\btest|tdah|adhd|atenci|attention/i, name);
+  }
+});
+
+test('everything in the hall hides a test, and there is no test without a place', () => {
+  for (const copy of Object.values(LANGUAGES)) {
+    const { order, things } = copy.hall;
+    assert.deepEqual(Object.keys(things), [...order, 'own']);
+    for (const id of order) assert.ok(TESTS[id].play && copy.tests[id].was, id);
+    for (const id of order) assert.ok(ROCKS.includes(id) || copy.tests[id].remark, `${id}: neither a paper for the rock nor a word from the mole`);
+  }
+});
+
+test('the rock gets the papers that the rules give to a rock', () => {
+  for (const copy of Object.values(LANGUAGES)) {
+    assert.deepEqual(copy.story.rock.map(([id]) => RULES[id](STONE)), ['fine', 'maybe', 'maybe']);
+    for (const [id, line, answer] of copy.story.rock) assert.ok(copy.tests[id].papers[RULES[id](STONE)] && line && answer, id);
+  }
+});
+
+test('it never says yes or no to anybody, and nobody is the joke', () => {
+  const words = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(words) : []);
+  for (const [name, copy] of Object.entries(LANGUAGES)) {
+    assert.match(copy.sheet.no, name === 'es' ? /no puede decirte que sí\. Tampoco que no/ : /can’t tell you yes\. It can’t tell you no/);
+    for (const text of words({ ...copy, lesson: null })) assert.doesNotMatch(text, /\bcieg[oa]s?\b|\bblind\b|\bloc[oa]s?\b|\bcrazy\b/i, `${name}: ${text.slice(0, 80)}`);
+    assert.doesNotMatch(words(copy.story).join(' '), /tienes (tdah|ansiedad|estrés)|you have (adhd|anxiety|stress)/i, name);
   }
 });
 
@@ -75,10 +102,9 @@ test('a test and its words never use the same name', () => {
 
 test('the sentences that work something out have no holes', () => {
   for (const [name, copy] of Object.entries(LANGUAGES)) {
-    const said = copy.menu.order.flatMap((id) => PEOPLE[id].map((did) => copy.tests[id].rule(did)));
-    const { proof } = copy.tests.dots;
-    for (const n of [0, 1, 2, 3]) said.push(proof.said(n), proof.times(n + 1, copy.number(n / 3)));
-    said.push(copy.sheet.text(true), copy.sheet.text(false), copy.tests.fingers.rule(), copy.menu.title(1), copy.menu.title(8));
+    const said = copy.hall.order.flatMap((id) => PEOPLE[id].map((did) => copy.tests[id].rule(did)));
+    for (let n = 0; n < 10; n++) said.push(copy.story.end(n));
+    said.push(copy.sheet.text(true), copy.sheet.text(false), copy.why(1), copy.why(3));
     for (const text of said) assert.doesNotMatch(text, /undefined|NaN|null|\[object/, `${name}: ${text}`);
   }
 });
@@ -89,7 +115,7 @@ test('every test has sources, and every source has something to look for', () =>
       assert.ok(sources.length, id);
       for (const s of sources) assert.ok(SOURCES[s], `${id}: ${s}`);
     }
-    for (const s of [...copy.own.sources, ...copy.menu.whySources, ...copy.send.sources]) assert.ok(SOURCES[s], s);
+    for (const s of [...copy.own.sources, ...copy.catch.whySources, ...copy.send.sources]) assert.ok(SOURCES[s], s);
   }
   for (const [id, { url, check }] of Object.entries(SOURCES)) {
     assert.match(url, /^https?:\/\//, id);

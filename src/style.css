@@ -60,9 +60,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.01
 .panel .row .go { width: 100%; height: 54px; padding: 0 6px; font-size: 17px; }
 .panel .row .link { grid-column: 1 / -1; width: 100%; height: 48px; margin-top: 8px; border: 2px solid #a4e2f780; border-radius: 26px 23px 27px 24px; text-align: center; text-decoration: none; }
 .panel h3 { margin: 6px 0 2px; font: 700 17px/1.2 var(--text); color: #a4e2f7; }
-.panel .home { margin: 0 0 6px; padding: 0; list-style: none; counter-reset: q; display: grid; gap: 7px; }
-.panel .home li { position: relative; padding-left: 32px; font-size: 17px; font-weight: 700; line-height: 1.22; counter-increment: q; }
-.panel .home li::before { content: counter(q); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; border-radius: 50%; background: #a4e2f7; color: #061410; font-size: 14px; line-height: 22px; text-align: center; }
 .panel details { font-size: 16px; line-height: 1.36; }
 .panel summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
 .panel summary::marker { color: var(--seen); }
@@ -97,6 +94,7 @@ html, body, #stage, .keep { touch-action: pan-y; }
 /* The test: a black page with nothing to look at but the middle */
 .dots { position: absolute; inset: 0; overflow: hidden; background: #000; color: #fff; touch-action: none; outline: none; cursor: default; -webkit-touch-callout: none; will-change: transform; }
 .dots.phone { border-radius: 9cqw; box-shadow: 0 0 0 3.4cqw #12141f; }
+.dots.thing { border-radius: 7cqw; }
 .dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .3s; }
 .dots > :not(canvas) { position: absolute; left: 6cqw; right: 6cqw; }
 .dots:not([data-now="start"]) .first, .dots:not([data-now="run"]) .run, .dots:not([data-now="count"]) .count { visibility: hidden; opacity: 0; pointer-events: none; }
@@ -125,28 +123,63 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .dots .big { top: 15cqh; font-size: min(17cqw, 150cqw / var(--n, 8), 9cqh); text-align: center; opacity: 0; }
 .dots .big.in { animation: say .28s cubic-bezier(.2, 1.4, .4, 1) forwards; }
 .dots[data-now="said"] > :not(canvas, .big, .slip) { opacity: 0; pointer-events: none; }
-/* The first minute: a picture that doesn't move, and the words on the earth */
-.meadow { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.says h1 { width: min(30cqw, 14cqh); margin-bottom: min(1cqh, 8px); line-height: 0; }
-.says .title { width: 100%; height: auto; overflow: visible; }
-.says .title path[fill="#1a1d2b"] { fill: var(--cream); }
-.meadow.on h1 { display: none; }
-.says { position: absolute; left: 6cqw; right: 6cqw; bottom: max(3.4cqh, 22px); display: grid; justify-items: center; gap: min(1.5cqh, 12px); text-align: center; color: var(--cream); pointer-events: auto; }
-.says h2 { font-size: min(10cqw, 5.2cqh); line-height: 1.02; text-wrap: balance; }
-.says p { font-size: min(4.7cqw, 2.5cqh); font-weight: 600; line-height: 1.3; text-wrap: balance; }
-.says .answers { width: 100%; max-width: 460px; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
-.says .answers button { min-height: 62px; padding: 8px 10px; border-radius: 24px 28px 23px 27px; background: var(--cream); color: var(--ink); font-size: min(5cqw, 20px); font-weight: 800; line-height: 1.12; box-shadow: 0 4px 0 #0d2a20; }
-.says .answers button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
-.says.in > * { animation: say .36s cubic-bezier(.2, 1.3, .4, 1) both; }
-.says.in > p { animation-delay: .12s; }
-.says.in > .answers { animation-delay: .3s; }
-.meadow.gone { opacity: 0; transition: opacity .35s; pointer-events: none; }
+/* The words of the story: always at the foot, and right above what there is to press */
+.words { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .3s; }
+.words.gone { opacity: 0; }
+.words.gone * { pointer-events: none !important; }
+.words h1 { width: min(30cqw, 14cqh); margin-bottom: min(1cqh, 8px); line-height: 0; }
+.words .title { width: 100%; height: auto; overflow: visible; }
+.words .title path[fill="#1a1d2b"] { fill: var(--cream); }
+.words.on h1 { display: none; }
+.says { position: absolute; left: 6cqw; right: 6cqw; bottom: max(3.4cqh, 22px); display: grid; justify-items: center; gap: min(1.7cqh, 14px); text-align: center; color: var(--cream); }
+.said { display: grid; justify-items: center; gap: min(1cqh, 8px); }
+.said h2 { font-size: min(9.6cqw, 5cqh); line-height: 1.04; text-wrap: balance; }
+.said p { font-size: min(4.7cqw, 2.5cqh); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.said p:empty, .said.none { display: none; }
+/* When the mole speaks */
+.said.mole { position: relative; padding: min(1.6cqh, 13px) min(5cqw, 24px) min(1.9cqh, 15px); border-radius: 26px 31px 25px 29px; background: #472f54; box-shadow: 0 4px 0 #0d2a2066; }
+.said.mole::before { content: ""; position: absolute; left: var(--tail, 72%); bottom: calc(100% - 3px); width: 30px; height: 22px; margin-left: -15px; background: #472f54; clip-path: polygon(0 100%, 62% 0, 100% 100%); }
+.said.mole h2 { max-width: 21em; font-size: min(7.6cqw, 4cqh); line-height: 1.1; }
+.says .answers { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 10px; width: 100%; max-width: 460px; min-height: 66px; margin: 0; }
+.says button { flex: 1 1 0; min-height: 62px; padding: 8px 10px; border-radius: 24px 28px 23px 27px; background: var(--cream); color: var(--ink); font-size: min(5cqw, 20px); font-weight: 800; line-height: 1.12; box-shadow: 0 4px 0 #0d2a20; pointer-events: auto; }
+.says button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
+.says .tall button { flex: 1 0 100%; }
+.says .answers .less { flex: 1 0 100%; min-height: 42px; padding: 0 12px; background: none; box-shadow: none; color: var(--cream); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.says.in > .said { animation: say .36s cubic-bezier(.2, 1.3, .4, 1) both; }
+.says .answers > * { animation: say .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+/* Up in the meadow again, with the hole open: it gets dark on the way down */
+.words.deep .says::before { content: ""; position: absolute; z-index: -1; inset: -6px -100vw -40vh; background: linear-gradient(#12453a00, #12453a 34px); }
 @media (min-width: 900px) and (orientation: landscape) {
-  .says h1 { position: absolute; left: calc(min(46vw, 480px) - 50vw + 3vw); bottom: .4vh; width: 19vh; margin: 0; }
+  .words h1 { position: absolute; left: calc(min(46vw, 480px) - 50vw + 3vw); bottom: .4vh; width: 19vh; margin: 0; }
   .says { left: calc(50cqw - min(46vw, 480px)); right: calc(50cqw - min(46vw, 480px)); bottom: 4vh; }
-  .says h2 { font-size: 5.8vh; }
-  .says p { font-size: max(17px, 2.7vh); }
+  .said h2 { font-size: 5.6vh; }
+  .said.mole h2 { font-size: max(22px, 4.2vh); }
+  .said p { font-size: max(17px, 2.7vh); }
 }
+/* No light at all, over the whole window */
+.dark { position: absolute; z-index: 3; inset: calc(50cqh - 50vh) calc(50cqw - 50vw); background: #000; opacity: 0; transition: opacity .3s; }
+.dark canvas { display: block; width: 100%; height: 100%; }
+.dark.in { opacity: 1; }
+.dark.off { opacity: 0; transition-duration: .22s; }
+#stage[data-step="lights"] :is(.corner, .mute) { opacity: 0; transition: opacity .3s; }
+/* A paper that somebody holds up to read, and its other side */
+.paper { position: absolute; z-index: 3; inset: 0 0 max(12cqh, 104px); display: grid; place-items: center; padding: 58px 5cqw 0; pointer-events: none; }
+.leaf { width: min(100%, 460px); outline: none; pointer-events: auto; }
+.leaf.front { width: min(80%, 330px); rotate: -2.5deg; }
+.leaf svg { display: block; width: 100%; height: auto; }
+.leaf.back { max-height: 100%; overflow: hidden auto; scrollbar-width: none; border-radius: 9px 13px 8px 12px; background: #fffaf0; color: var(--ink); box-shadow: 0 8px 0 #0006; touch-action: pan-y; }
+.leaf h3 { padding: 9px 22px; background: #a4e2f7; font: 800 min(6cqw, 25px)/1.1 var(--display); }
+.leaf .body { display: grid; gap: 10px; padding: 16px 22px 18px; }
+.leaf h2 { font-size: min(9.6cqw, 43px); line-height: 1.02; text-wrap: balance; }
+.leaf :is(p, details) { font-size: min(4.5cqw, 19px); line-height: 1.34; text-wrap: pretty; }
+.leaf summary { padding: 6px 0; font-weight: 700; cursor: pointer; }
+.leaf details p { margin-bottom: 8px; }
+.leaf cite { display: block; font-size: 14px; font-style: normal; line-height: 1.5; }
+.leaf cite span { white-space: nowrap; }
+.leaf a { display: inline-block; padding: 3px 0; color: inherit; font-weight: 700; text-underline-offset: 3px; }
+/* For whoever is worried for real: always there */
+.corner { position: absolute; z-index: 7; left: 3cqw; top: 8px; min-height: 40px; padding: 4px 15px; border-radius: 20px 23px 19px 22px; background: #1a1d2bd9; color: var(--cream); font: 700 15px/1.1 var(--text); }
+@media (min-width: 560px) { #stage.open > .corner { left: calc(50cqw - 50vw + 16px); top: calc(50cqh - 50vh + 18px); } }
 /* The slip comes out line by line, like the ones from a till */
 .dots .slip { top: 33cqh; height: 58cqw; overflow: hidden; opacity: 0; }
 .dots .slip::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 12px; border-radius: 6px; background: #2f3654; box-shadow: inset 0 3px 0 #12141f; }
@@ -167,8 +200,6 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .dots .line { top: max(23.5cqh, 142px); font-size: min(9cqw, 4.7cqh); line-height: 1.05; }
 .dots .line.in { animation: say .28s cubic-bezier(.2, 1.4, .4, 1); }
 /* What a truth lets you touch */
-.panel .show { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 2px 0 10px; }
-.panel .show canvas { width: 100%; height: min(29cqw, 128px); border-radius: 10px; background: #fffaf0; }
 .switch { height: 44px; padding: 0 18px; border-radius: 22px; background: #ffffff2b; font-weight: 700; font-size: 16px; }
 /* Its pixels, against what you saw */
 .dots .look { top: max(6.6cqh, 58px); font-size: min(8.6cqw, 4.6cqh); text-align: center; }
@@ -211,14 +242,13 @@ body.night { background: #000; }
 .file .mark svg { display: block; }
 .file .foot { position: sticky; bottom: calc(-1 * max(2.2cqh, 14px)); margin-inline: -7cqw; padding: 8px 7cqw max(1.4cqh, 8px); background: linear-gradient(#fff3d600, var(--cream) 10px); }
 @media (min-width: 560px) { .keep { inset: calc(50cqh - 50vh) calc(50cqw - 50vw); padding-inline: max(7cqw, calc(50vw - 260px)); justify-content: safe center; } .keep .foot { margin-top: 14px; } .keep h2 { font-size: min(46px, 5.8cqh); } }
-@media (prefers-reduced-motion: reduce) { .dots .big.in, .keep { animation: none; } .dots .big.in { opacity: 1; } .dots .slip.in svg { animation: none; transform: none; } .dots .slip.off svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dots .big.in, .keep, .says .said, .says .answers > * { animation: none; } .dots .big.in { opacity: 1; } .dots .slip.in svg { animation: none; transform: none; } .dots .slip.off svg { transition: none; } }
 
 /* The breath, and how long a rock can hold it */
 .dots.breath .answers button { background: #fff; color: #05060a; }
 .dots.yawn { background: #1d2a5c; }
 .dots.yawn .answers button { background: var(--cream); color: var(--ink); }
 .years { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(4cqh, 26px); text-align: center; color: #ffe27a; font: 800 min(13cqw, 6.6cqh)/1 var(--display); letter-spacing: -.015em; text-shadow: 0 2px 8px #0d2a20; }
-.turn .years { position: static; }
 .years.long { font-size: min(10cqw, 5.2cqh); text-wrap: balance; }
 .years.in { animation: say .16s cubic-bezier(.2, 1.4, .4, 1); }
 .file details { font-size: 16px; line-height: 1.4; }
@@ -243,9 +273,9 @@ body.night { background: #000; }
 .answer .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .answer .who button { min-height: 44px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 18px 22px 17px 20px; background: none; color: var(--ink); font-size: 16px; font-weight: 700; }
 .answer .who button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
-.answer .words { display: grid; gap: 13px; }
+.answer .saying { display: grid; gap: 13px; }
 .answer blockquote { margin: 0; padding: 17px 20px 19px; border-radius: 24px 27px 25px 5px; background: var(--seen); font-size: min(5cqw, 20px); font-weight: 600; line-height: 1.36; }
-.answer .words p { font-size: 17px; line-height: 1.35; }
+.answer .saying p { font-size: 17px; line-height: 1.35; }
 .answer .tip { min-height: 2.7em; }
 .answer .ways { display: flex; flex-wrap: wrap; justify-content: center; }
 .answer .ways .link { display: grid; place-items: center; font-size: 16px; padding: 0 12px; }
@@ -325,76 +355,12 @@ body.night { background: #000; }
   .teacher ul { padding-left: 5mm; margin-top: 2mm; }
   .teacher li { margin-top: 1.6mm; }
 }
-/* Your turn, or the rock's: at the foot, under everybody's feet */
-.turn { position: absolute; z-index: 4; left: calc(50cqw - min(43vw, 240px)); right: calc(50cqw - min(43vw, 240px)); bottom: max(4cqh, 26px); display: grid; gap: 10px; visibility: hidden; }
-.turn.in { visibility: visible; animation: say .3s cubic-bezier(.2, 1.3, .4, 1); }
-.turn .line { justify-self: center; padding: 4px 14px 5px; border-radius: 17px 19px 16px 18px; background: #0d2a20b3; color: var(--cream); font-size: min(5.4cqw, 22px); font-weight: 700; line-height: 1.15; text-align: center; }
-.turn .line[hidden] { display: none; }
-.turn .answers { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin: 0; }
-.turn .answers button { min-height: 62px; padding: 8px 10px; border-radius: 24px 28px 23px 27px; background: var(--cream); color: var(--ink); font-size: min(5cqw, 20px); font-weight: 800; line-height: 1.12; box-shadow: 0 4px 0 #0d2a20; }
-.turn .answers button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
 /* The five sentences, all at once */
-.turn.many { left: calc(50cqw - min(45.5cqw, 260px)); right: calc(50cqw - min(45.5cqw, 260px)); }
-.turn.many { gap: 8px; }
-.turn.many .line { font-size: min(4.4cqw, 19px); }
-.turn.many .answers { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 9px 8px; }
-.turn.many .answers button { position: relative; min-height: 52px; padding: 6px 9px; border-radius: 19px 23px 18px 22px; font-size: min(4.1cqw, 17px); line-height: 1.14; text-wrap: balance; }
-.turn.many .answers button:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 46px; }
-.turn.many .answers button:disabled { background: #a8d345; opacity: 1; transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
-.turn.many .answers button:disabled::after { content: "✓"; position: absolute; right: 2px; top: -7px; width: 23px; height: 23px; border-radius: 50%; background: var(--ink); color: #a8d345; font-size: 15px; line-height: 23px; animation: say .25s cubic-bezier(.2, 1.4, .4, 1); }
-@media (min-width: 900px) and (orientation: landscape) {
-  .turn.many { left: calc(50cqw - min(47vw, 560px)); right: calc(50cqw - min(47vw, 560px)); }
-  .turn.many .answers { grid-template-columns: repeat(5, 1fr); }
-  .turn.many .answers button { min-height: 64px; font-size: 17px; }
-  .turn.many .answers button:last-child:nth-child(odd) { grid-column: auto; }
-}
 /* The games. What each one was hiding is only there once you have done it */
-.games { gap: min(1.8cqh, 15px); }
-.games h2 { font-size: min(8.6cqw, 4.6cqh); text-wrap: balance; }
-.games ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.games ul li { padding: 0; }
-.games ul li::before { content: none; }
-.games li button { position: relative; display: grid; grid-template-rows: auto 1fr; align-content: start; width: 100%; height: 100%; padding: 0 0 10px; border-radius: 20px 23px 19px 22px; overflow: hidden; background: #fffaf0; text-align: left; transition: transform .16s cubic-bezier(.2, 1.4, .4, 1); }
-.games li button:active { transform: scale(.96); }
-.games li canvas { display: block; width: 100%; height: auto; }
-.games ul b { padding: 8px 12px 0; font: 800 min(5cqw, 21px)/1.08 var(--display); }
-.games li :is(small, time) { padding: 2px 12px 0; font-size: 14.500px; font-weight: 600; }
-.games li:not(.done) small { color: #1f6a4c; font-weight: 800; }
-.games .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; place-items: center; aspect-ratio: 300 / 170; padding: 6px 8px 0; font-size: 12.500px; font-weight: 700; text-align: center; background: #f0e2c0; }
-.games .pair > span { width: 100%; max-width: 104px; }
-.games .pair svg { display: block; width: 100%; }
-.games .pair em { display: grid; place-items: center; aspect-ratio: 126 / 84; border: 2px dashed #1a1d2b77; border-radius: 8px; font: 800 14px/1.1 var(--display); }
-.games .brought p { display: grid; gap: 6px; padding: 10px 12px; border-radius: 20px 23px 19px 22px; background: #fffaf0; }
-.games .brought b { padding: 0; }
-.games .brought svg { width: 96px; }
-.games .dare { min-height: 54px; padding: 8px 16px; border-radius: 27px 30px 26px 29px; background: #ffe27a; font-size: min(4.6cqw, 18px); font-weight: 800; line-height: 1.15; }
-.games .dare:active { transform: scale(.97); }
-.games .rules { display: grid; gap: 10px; margin-top: 6px; }
-.games h3 { font: 800 min(6.4cqw, 27px)/1.05 var(--display); }
-.games .rules ol { gap: 10px; }
-.games .rules li { padding-left: 34px; font-size: min(4.3cqw, 17px); }
-.games .rules li b { display: block; font-size: min(5.2cqw, 22px); }
-.games .own { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px dashed #1a1d2b66; border-radius: 20px 23px 19px 22px; text-align: left; }
-.games .own canvas { flex: none; width: 66px; height: auto; }
-.games .own b { display: block; font: 800 min(5cqw, 21px)/1.08 var(--display); }
-.games .own small { font-size: 14.500px; }
 .keep details { font-size: 16px; line-height: 1.4; }
 .keep summary { padding: 6px 0; font-weight: 700; cursor: pointer; }
 .keep details p + p { margin-top: 8px; }
-.games .foot { position: sticky; bottom: calc(-1 * max(2.2cqh, 14px)); margin-inline: -7cqw; padding: 10px 7cqw max(1.4cqh, 8px); background: linear-gradient(#fff3d600, var(--cream) 12px); }
-@media (min-width: 560px) {
-  .games { padding-inline: max(7cqw, calc(50vw - 470px)); justify-content: flex-start; }
-  .games ul { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .games h2 { font-size: min(46px, 5.8cqh); }
-  .games .rules ol { grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  .games :is(.dare, .own, .answer, .foot .go) { justify-self: center; align-self: center; min-width: 380px; width: auto; }
-  .games .foot { grid-auto-flow: column; justify-content: center; align-items: center; gap: 20px; }
-}
 /* The nine of them at a glance */
-@media (min-width: 1000px) {
-  .games { padding-inline: max(6cqw, calc(50vw - 560px)); }
-  .games ul { grid-template-columns: repeat(5, 1fr); }
-}
 /* The letter. Its first line is folded, and nobody notices */
 .dots.letter { background: #7f6189; color: var(--cream); }
 .dots.letter .note { top: max(21cqh, 128px); left: 7cqw; right: 7cqw; padding: 0 20px 14px; border-radius: 6px 9px 7px 10px; background: #fffaf0; color: var(--ink); font-size: min(4.7cqw, 2.45cqh); font-weight: 600; line-height: 1.28; opacity: 0; transform: translateY(30cqh) rotate(5deg); transition: transform .5s cubic-bezier(.2, 1.1, .3, 1), opacity .2s; }

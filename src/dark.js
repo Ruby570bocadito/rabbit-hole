@@ -1,0 +1,161 @@
+// The end of the fall: no light at all. Three yellow lights, somebody very polite who says where to look, and a paper.
+// Then the same hand counts the lights without seeing them, and there were always three.
+
+import { Dots } from './dots.js';
+import { C, Spring, at, clamp, line, oval } from './ink.js';
+import { RULES } from './rules.js';
+import { offer } from './slip.js';
+import { sound } from './sound.js';
+
+const LONG = 11000; // with your eyes on the middle light
+const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
+
+// Gives how many lights went out for you (null, if you skipped it) and its paper. `out()` turns the light on.
+export async function inTheDark({ stage, place, words, copy, step, still, says }) {
+  const { world, pace } = place;
+  const { story: t, tests: { dots: test } } = copy;
+  const root = Object.assign(document.createElement('section'), { className: 'dark', innerHTML: '<canvas aria-hidden="true"></canvas>' });
+  const spring = (v, force = 150, brake = 15) => new Spring(v, force, brake);
+  // Everything goes in steps of the grid, from the middle light
+  const eyes = { open: spring(0, 420, 26), x: spring(0, 200, 20), y: spring(0, 200, 20), next: 2.4, shut: 0 };
+  const claw = { x: spring(1.9, 90, 15), y: spring(AWAY, 90, 14), lean: spring(0, 90, 7) };
+  const note = { x: spring(1.9), y: spring(AWAY), k: spring(1), text: null, mine: false };
+  const counted = [0, 1, 2].map(() => spring(0, 300, 13));
+  const all = [eyes.open, eyes.x, eyes.y, ...Object.values(claw), note.x, note.y, note.k, ...counted];
+
+  const over = (ctx, { s, x, y, r, spots, h }, dt) => {
+    for (const one of all) if (still) one.set(one.target); else one.step(dt);
+    eyes.next -= dt;
+    if (eyes.next < 0 && !eyes.still) { eyes.shut = 0.13; eyes.next = 1.6 + Math.random() * 2.6; }
+    eyes.shut = Math.max(0, eyes.shut - dt);
+    // The rabbit, or what you can see of it
+    const wide = clamp(eyes.shut ? 0.06 : eyes.open.value, 0, 1.25);
+    if (eyes.open.value > 0.03) for (const side of [-1, 1]) at(ctx, x + s * (-1.9 + side * 0.34), y + s * EYES, 0, s, s, () => {
+      if (wide < 0.16) return line(ctx, '#fffaf0', 0.07, 'M-0.200 0H0.200');
+      oval(ctx, '#fffaf0', 0, 0, 0.23, 0.33 * wide);
+      oval(ctx, C.ink, eyes.x.value * 0.08, eyes.y.value * 0.13 * wide, 0.13, 0.17 * Math.min(1, wide));
+      return oval(ctx, '#ffffff', eyes.x.value * 0.08 - 0.04, eyes.y.value * 0.13 * wide - 0.06, 0.04);
+    });
+    const q = s / 17.5; // the hand and its paper are as big as in the meadow
+    const [cx, cy] = [x + claw.x.value * s, y + claw.y.value * s];
+    if (cy < h + s * 3) {
+      at(ctx, cx, cy, claw.lean.value, q, q, () => offer(ctx, note.mine ? null : note.text, true));
+      // Its arm comes out of nowhere
+      const [top, low] = [cy + s * 0.55, cy + s * 2.1];
+      const fade = ctx.createLinearGradient(0, top, 0, low);
+      fade.addColorStop(0, '#0000');
+      fade.addColorStop(0.6, '#000');
+      ctx.fillStyle = fade;
+      ctx.fillRect(cx - s * 2, top, s * 4, s * 3);
+    }
+    if (note.text && note.mine) at(ctx, x + note.x.value * s, y + note.y.value * s, -4, note.k.value * q, note.k.value * q, () => offer(ctx, note.text));
+    counted.forEach((one, i) => {
+      if (one.value < 0.02) return;
+      Object.assign(ctx, { font: FONT.replace('#', s * 0.95 * one.value), fillStyle: '#fff3d6', textAlign: 'center' });
+      ctx.fillText(String(i + 1), spots[i][0] + s * 0.62, spots[i][1] - r * 2);
+      ctx.textAlign = 'left';
+    });
+  };
+
+  stage.append(root);
+  const lights = new Dots(root.firstChild, { centre: 0.28, over });
+  Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
+  // It gets dark on the way down
+  requestAnimationFrame(() => root.classList.add('in'));
+  const grow = (ms, draw) => new Promise((resolve) => {
+    if (still) { draw(1); resolve(); return; }
+    let past = 0;
+    world.until((dt) => { past += dt; draw(Math.min(1, past / ms)); return past >= ms; }, Infinity).then(resolve);
+  });
+  const look = (x, y) => { eyes.x.target = x; eyes.y.target = y; };
+  const pop = (i) => grow(260, (k) => { lights.on.yellow[i] = k < 0.7 ? k * 1.9 : 1.33 - (k - 0.7) * 1.1; }).then(() => { lights.on.yellow[i] = 1; });
+
+  return {
+    async play() {
+      step('dark');
+      await pace.wait(650);
+      eyes.open.target = 1;
+      for (const [x, ms] of [[-1, 380], [1, 420], [0, 100]]) { look(x, 0); await pace.wait(ms); }
+      look(0.9, 0.2);
+      await says(t.dark, { tail: 0.72 });
+      let skip = false;
+      if (still) skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
+      // One after another
+      look(0.8, -1);
+      sound.play('effect', { name: 'ting' });
+      await grow(300, (k) => { lights.on.middle = k; });
+      for (const i of [0, 1, 2]) { sound.play('effect', { name: 'pop' }); await pop(i); }
+      let gone = null;
+      if (!skip) {
+        step('lights');
+        lights.turning = true;
+        grow(900, (k) => { lights.on.blue = k; });
+        says(t.stare, { tail: 0.72 });
+        sound.bed('scratch', 0.16, 4); // somebody is busy in there
+        eyes.still = true; // nothing else moves
+        const from = lights.clock;
+        const timer = setInterval(() => { lights.ring = (lights.clock - from) * 1000 / LONG; }, 60);
+        await pace.wait(3600, true);
+        words.hush();
+        await pace.wait(LONG - 3600, true);
+        clearInterval(timer);
+        lights.ring = 0;
+        eyes.still = false;
+        sound.bed('scratch', 0, 0.4);
+        step('count');
+        gone = await words.ask(t.gone, ['0', '1', '2', '3']);
+      }
+      /* ---- And its paper ---- */
+      step('paper');
+      words.hush();
+      note.text = test.papers[RULES.dots({ gone })];
+      sound.play('claw');
+      claw.y.target = EYES + 0.7;
+      claw.lean.speed = still ? 0 : 130;
+      navigator.vibrate?.([20, 30, 30]);
+      look(1, 0.1);
+      eyes.open.target = 1.2;
+      await pace.wait(420);
+      sound.play('effect', { name: 'snap' });
+      await words.ask(gone === null ? t.skipped : t.was, [t.some], { small: t.viral });
+      /* ---- It counts them ---- */
+      step('three');
+      Object.assign(note, { mine: true });
+      for (const k of ['x', 'y']) note[k].set(claw[k].value);
+      Object.assign(note.x, { target: -1.9 });
+      Object.assign(note.y, { target: EYES + 1.9 });
+      note.k.target = 0.72;
+      sound.play('page');
+      lights.turning = false;
+      grow(500, (k) => { lights.on.blue = 1 - k; });
+      eyes.open.target = 1;
+      says(t.count, { tail: 0.72 });
+      for (const i of [0, 1, 2]) {
+        const [a, b] = lights.spots[i];
+        claw.x.target = (a - lights.x) / lights.s;
+        claw.y.target = (b - lights.y) / lights.s + 1.62;
+        look(claw.x.target / 2, -1);
+        await pace.wait(430);
+        counted[i].target = 1;
+        claw.y.speed = still ? 0 : -5;
+        sound.play('effect', { name: 'toc' });
+        navigator.vibrate?.(12);
+        await pace.wait(330);
+      }
+      claw.x.target = 2.4;
+      claw.y.target = AWAY;
+      await pace.wait(650);
+      const [big, small] = gone ? t.never : t.always;
+      await words.ask(big, [t.light], { small });
+      return { gone, paper: note.text };
+    },
+    async out() {
+      sound.play('effect', { name: 'switch' });
+      root.classList.add('off');
+      setTimeout(() => { lights.destroy(); root.remove(); }, still ? 0 : 260);
+    },
+  };
+}
+
+const EYES = 4.75; // how far they are under the middle light
+const AWAY = 16; // where the hand can't be seen

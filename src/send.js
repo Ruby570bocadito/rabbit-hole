@@ -5,7 +5,7 @@ import { $, byHand, calledOff, tapped } from './dom.js';
 import { C, at, fill, line, oval, page } from './ink.js';
 import { TITLE } from './logo.js';
 import { Mole } from './mole.js';
-import { cite } from './panel.js';
+import { cite } from './paper.js';
 import { RULES, STONE } from './rules.js';
 import { slip, stone, stool } from './slip.js';
 import { SOURCES } from './sources.js';
@@ -105,7 +105,7 @@ async function show({ stage, copy, id }) {
   const sheet = Object.assign(document.createElement('section'), { className: 'keep answer', tabIndex: -1 });
   sheet.innerHTML = `<div class="who" role="group" aria-label="${s.who}">${s.whos.map((x, i) => `<button type="button" aria-pressed="${!i}">${x}</button>`).join('')}</div>
     <img alt="${s.alt(copy.tests[id].papers[RULES[id](STONE)].join(' '))}" src="${paper.toDataURL('image/jpeg', 0.9)}">
-    <div class="words" hidden><h2>${s.ask}</h2><blockquote>${s.say}</blockquote><p>${copy.tests[id].worried ? `<b>${copy.tests[id].worried}</b> ` : ''}${s.then}</p>${cite(s.sources, copy)}</div>
+    <div class="saying" hidden><h2>${s.ask}</h2><blockquote>${s.say}</blockquote><p>${copy.tests[id].worried ? `<b>${copy.tests[id].worried}</b> ` : ''}${s.then}</p>${cite(s.sources, copy)}</div>
     <div class="foot"><button class="go" type="button">${shares ? s.go : s.picture}</button><p class="tip" aria-live="polite">${s.tip}</p>
     <div class="ways"><button class="link copy" type="button">${s.link}</button>${shares ? '' : `<a class="link" download="${name}.jpg" href="${paper.toDataURL('image/jpeg', 0.9)}">${s.save}</a>`}<button class="link back" type="button">${s.back}</button></div></div>`;
   stage.append(sheet);
@@ -119,7 +119,7 @@ async function show({ stage, copy, id }) {
     worried = i === 1;
     both.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     for (const e of sheet.querySelectorAll('img, .copy, .ways a')) e.hidden = worried;
-    $(sheet, '.words').hidden = !worried;
+    $(sheet, '.saying').hidden = !worried;
     go.textContent = worried ? s.words[navigator.share ? 0 : 1] : shares ? s.go : s.picture;
     tip.textContent = worried ? s.yours : s.tip;
   }));

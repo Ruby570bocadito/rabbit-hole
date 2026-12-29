@@ -15,12 +15,17 @@ export class Pace {
     on(window, 'keydown', (e) => { if ([' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) { world.poked = false; faster(); setTimeout(calm, 500); } });
   }
 
-  wait(ms) {
+  // `firm`: this one can't be hurried
+  wait(ms, firm = false) {
     return new Promise((resolve) => {
-      // With nobody looking, the story waits
-      const over = () => { if (document.hidden) document.addEventListener('visibilitychange', over, { once: true }); else resolve(); };
+      // With nobody looking, or with a page open on top, the story waits
+      const over = () => {
+        if (document.hidden) document.addEventListener('visibilitychange', over, { once: true });
+        else if (this.held) setTimeout(over, 300);
+        else resolve();
+      };
       const timer = setTimeout(over, ms);
-      this.hurry = () => { clearTimeout(timer); resolve(); };
+      this.hurry = firm ? () => {} : () => { clearTimeout(timer); resolve(); };
     });
   }
 

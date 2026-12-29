@@ -1,74 +1,63 @@
-// One visit. Up in the meadow you answer a question about some flowers, and it was a health test. Down in the hall a mole
-// shows you his trick to catch bad tests: he gives them to a rock. And then there are more games, each one hiding another.
+// One visit. Up in the meadow you answer a question about some flowers, and it was a health test. You go down to see who
+// hands out the papers, and it is a mole who never looks at anybody: he gives the same tests to a rock. At the end
+// somebody asks how you are. And if you go down again, the hall is full of things, each one hiding another test.
 
+import { below } from './below.js';
+import { TITLE } from './logo.js';
 import { muteButton } from './mute.js';
-import { opening } from './opening.js';
-import { games, own, sheet } from './pages.js';
+import { above, opening } from './opening.js';
+import { catches, corner } from './pages.js';
 import { practice } from './practice.js';
 import { sound } from './sound.js';
-import { TESTS } from './tests.js';
+import { things } from './things.js';
+import { send } from './dom.js';
+import { HOLE } from './plot.js';
+import { Words } from './words.js';
 
-// `from` is the test of the link you got, if you got one. A `short` visit is only the flowers and the rock.
+// `from` is the thing you got a link to, if you got one. A `short` visit ends the first time you come up.
 export async function visit({ stage, copy, step, from, short }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const done = {}; // what each test said, [you, the rock] or [before, after], and when the rock began
-  const brought = []; // and the ones you brought yourself
-  let attention = false; // what the last page is about
-  let me = false; // it may really be them: straight to that page
-
   stage.replaceChildren();
+  stage.classList.add('open');
   sound.rest();
-  const place = practice({ stage, copy, step, still, more: short ? copy.next : copy.more });
+  const place = practice({ stage, copy, step, still });
+  const words = new Words(stage, `<h1 aria-label="Rabbit Hole">${TITLE}</h1>`);
+  const scene = { place, words, stage, copy, step, still };
+  const tale = below(scene);
+  const hall = things({ ...scene, tale });
   const { world, pace } = place;
+  let papers = 0; // how many have talked about you
+  let fitted = false; // one of them sounded like you
+  const waiting = (on) => { words.held = on; pace.held = on; };
 
-  let next = null;
-  if (from === 'own' || from === 'games') {
-    place.indoors();
+  if (hall.has(from)) {
+    // A link to one of them, or to the hall
+    words.page.classList.add('on');
     muteButton(stage, copy);
-    if (from === 'own') next = from;
-  } else if (from !== 'flowers' && TESTS[from]) {
-    muteButton(stage, copy);
-    keep(from, await place.take(from, { first: true }));
+    corner({ stage, copy, waiting });
+    papers += await hall.visit(from);
   } else {
-    const { papers, moves } = await opening({ place, stage, copy, step, still });
+    const up = await opening(scene);
     muteButton(stage, copy);
-    done.flowers = { papers: moves ? papers : [papers[0], null] }; // with the yellow, and without it
-    await place.down(true);
-    keep('fingers', await place.trial('fingers'));
+    corner({ stage, copy, waiting });
+    fitted = up.fits;
+    await tale.story();
+    papers = 2;
   }
-
-  while (!me && !short) {
-    if (!next) {
-      step('games');
-      next = await games({ stage, copy, done, brought });
+  for (;;) {
+    const view = () => above(world, words, { x: HOLE, y: -62, w: world.wide ? (world.size.w * 250) / world.size.h : Math.max(200, (world.size.w * 380) / world.size.h), ay: 0.4 });
+    let next = await tale.ending({ papers, fitted, view, links: short ? [] : [copy.catch.link], short });
+    while (next !== 1 && !short) {
+      if (next === 2) { waiting(true); await catches({ stage, copy }); waiting(false); }
+      // Nobody waits for the menu of the phone: the buttons are there again
+      if (next === 0) send(copy.story.message).then((copied) => { if (copied) words.note(copy.story.passed); });
+      next = await tale.again();
     }
-    if (!next) break;
-    if (next === 'own') {
-      step('own');
-      address('own'); // you leave to look for it, and the phone may drop this page meanwhile
-      const mine = await own({ stage, copy, still, brought });
-      address(null);
-      if (mine) [me, attention] = [true, mine.kind === copy.own.kinds[0]];
-    } else if (next === 'flowers') me = await place.truth(next);
-    else keep(next, await place.take(next, { known: Boolean(done[next]?.papers[1]) }));
-    next = null;
+    if (short) break;
+    await tale.down();
+    papers += await hall.visit();
   }
   pace.end();
-  if (me || !short) {
-    step('sheet');
-    await sheet({ stage, copy, attention });
-  }
+  words.end();
   world.destroy();
-
-  function keep(id, { papers, really, since }) {
-    done[id] = { papers: papers.map((x, i) => x ?? done[id]?.papers[i] ?? null), since: done[id]?.since ?? since };
-    attention = copy.tests[id].kind === copy.own.kinds[0];
-    me = really;
-  }
-
-  function address(test) {
-    const asked = new URLSearchParams(location.search);
-    if (test) asked.set('test', test); else asked.delete('test');
-    try { history.replaceState(null, '', location.pathname + (String(asked) && `?${asked}`)); } catch { /* inside somebody else's page */ }
-  }
 }

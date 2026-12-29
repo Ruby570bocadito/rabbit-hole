@@ -1,53 +1,60 @@
-// Under the ground: a big hall, a mole who is not a doctor, and a trick to catch bad tests. You play a game, out comes
-// the paper of the health test it was hiding, and then a rock gets the same test. The visit and the class both come here.
+// The place where everything happens: the meadow, the fall, a big hall, a stool and a rock. The story and the class both
+// come here. The class also gets its own two tests, which go to a rock in front of everybody.
 
 import { Burrow } from './burrow.js';
 import { $, page } from './dom.js';
 import { Garden } from './garden.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
 import { Pace } from './pace.js';
-import { cite, openPanel } from './panel.js';
+import { cite } from './paper.js';
+import { openPanel } from './panel.js';
 import { Phone, shout } from './phone.js';
 import { ASIDE, BELOW, FLOOR, HOST, SEAT } from './plot.js';
-import { thought } from './props.js';
 import { RULES, STONE } from './rules.js';
 import { slip, slipSvg, stone, stool } from './slip.js';
 import { sound } from './sound.js';
 import { TESTS } from './tests.js';
-import { Turn } from './turn.js';
 import { HOME, newPlace } from './world.js';
 
-const TALL = 21; // the stool
+export const TALL = 21; // the stool
 
-// `plain` is for a class: nothing to send, and nobody leaves halfway.
-export function practice({ stage, copy, step, still, plain, more = copy.next }) {
+export function practice({ stage, copy, step, still }) {
   const world = new Burrow(newPlace(stage), { still, chart: copy.chart });
   const { rabbit, mole, den, host } = world;
   world.bare();
+  let met = false; // the class already knows the mole
   const pace = new Pace(stage, world);
-  // The rock, what it is thinking about (it isn't) and its paper
-  const patient = { x: 0, y: 0, turn: 0, wobble: new Spring(0, 130, 5), pop: new Spring(0, 300, 15), idea: new Spring(0, 260, 16), about: 0, here: false, paper: null };
-  let convinced = false; // you have already said who is wrong
-  let greeting = ''; // what the mole says as soon as he comes out
+  // The rock and its papers. `papers` are the ones that stay on it: { text, x, y, turn, k }, all of them springs
+  const patient = { x: 0, y: 0, turn: 0, wobble: new Spring(0, 130, 5), pop: new Spring(0, 300, 15), here: false, paper: null, papers: [] };
+  const loose = { text: null, x: 0, y: 0, turn: 0 }; // the paper that you lose on the way down
   world.practice = true;
   mole.doctor = true;
   Object.assign(den, HOST);
-  world.between = (ctx) => at(ctx, SEAT.x, SEAT.y, 0, 1, 1, () => {
-    stool(ctx);
-    if (patient.here) at(ctx, patient.x, -37 - patient.y, patient.turn + patient.wobble.value, 1.42, 1.42, () => stone(ctx));
-  });
+  world.between = (ctx) => {
+    at(ctx, SEAT.x, SEAT.y, 0, 1, 1, () => stool(ctx));
+    if (!patient.here) return;
+    at(ctx, SEAT.x + patient.x, SEAT.y - 37 - patient.y, patient.turn + patient.wobble.value, 1, 1, () => {
+      at(ctx, 0, 0, 0, 1.42, 1.42, () => stone(ctx));
+      for (const { text, x, y, turn, k } of patient.papers) at(ctx, x.value, y.value, turn.value, k.value, k.value, () => slip(ctx, text));
+    });
+  };
   world.over = (ctx) => {
     const k = patient.pop.value * 0.52;
     if (patient.paper && k > 0.01) at(ctx, SEAT.x + 2, SEAT.y - 5, 3, k, k, () => slip(ctx, patient.paper));
-    if (patient.idea.value > 0.02) at(ctx, SEAT.x - 11, SEAT.y - 71, 0, patient.idea.value, patient.idea.value, () => thought(ctx, patient.about, still ? 0 : world.clock));
+    if (loose.text) at(ctx, loose.x, loose.y, loose.turn, 0.42, 0.42, () => slip(ctx, loose.text));
+    place.over?.(ctx);
   };
-  world.until((ms) => { for (const s of [patient.wobble, patient.pop, patient.idea]) if (still) s.set(s.target); else s.step(ms / 1000); return !host.isConnected; }, 1e9);
+  world.until((ms) => {
+    for (const s of [patient.wobble, patient.pop, ...patient.papers.flatMap(({ x, y, turn, k }) => [x, y, turn, k])]) if (still) s.set(s.target); else s.step(ms / 1000);
+    return !host.isConnected;
+  }, 1e9);
 
   // The two papers of a test, yours and the rock's, out of the same rule.
   const slips = (id, did) => [did, STONE].map((who) => copy.tests[id].papers[RULES[id](who)]);
   const whole = (id) => ({ ...copy.tests[id], ...TESTS[id] });
 
-  return { world, pace, indoors, outdoors, down, take, trial, truth: (id, did) => truth(id, whole(id), did) };
+  const place = { world, pace, patient, indoors, outdoors, fall, seat, moveOver, hop, eat, play, take, whole, slips };
+  return place;
 
   /* ---- Up and down ---- */
 
@@ -74,16 +81,12 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     world.showPhone = false;
     patient.here = false;
     patient.paper = null;
+    patient.papers = [];
     patient.pop.set(0);
   }
 
-  // The ground opens. Whoever lives there comes out to say sorry
-  async function down(mine) {
-    await fall();
-    await meet(mine);
-  }
-
-  async function fall() {
+  // The ground opens. `black`: down there nobody has turned the lights on, and there is nothing to see on the way
+  async function fall(black) {
     step('fall');
     const { you } = world;
     const crumbs = { size: 2.6, push: 50, up: 110, colours: [C.grass, C.soil[0], C.grassDark] };
@@ -109,6 +112,7 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     navigator.vibrate?.([60, 40, 90]);
     rabbit.feel('falling');
     you.where = 'air';
+    if (black && rabbit.paper) { Object.assign(loose, { text: rabbit.paper.text, x: you.x, y: you.y - 12, turn: -3 }); rabbit.paper = null; }
     const end = SEAT.y - TALL;
     if (still) { you.y = end; world.look(BELOW); } else {
       rabbit.kick({ lt: 300, rt: -300 });
@@ -118,12 +122,19 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
         you.y = Math.min(end, you.y + you.vy * dt);
         you.spin = Math.sin(you.y / 55) * 9;
         rabbit.n.squash.target = Math.min(0.16, you.vy / 3200);
+        // A paper falls slower than a rabbit
+        loose.y += Math.min(you.vy, 150) * dt;
+        loose.x += Math.cos(you.y / 26) * 70 * dt;
+        loose.turn += 210 * dt;
+        if (black && you.y > 150) black();
         if (you.y > 120) { world.dark.target = 0.8; world.light.target = 60; }
         world.look({ x: HOME.x, y: you.y + 20, w: 172, ay: 0.46 }, 110);
         return you.y >= end;
       });
     }
-    Object.assign(you, { spin: 0, vy: 0, x: SEAT.x });
+    loose.text = null;
+    if (black) black();
+    Object.assign(you, { spin: 0, vy: 0, x: black ? ASIDE : SEAT.x, y: black ? FLOOR : end });
     rabbit.n.squash.target = 0;
     if (!still) { rabbit.kick({ squash: -5.5, lt: -420, rt: 420 }); world.shake = 0.9; }
     world.burst(you.x, FLOOR, 16, { size: 3.4, push: 90, up: 70 });
@@ -133,25 +144,12 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     sound.play('land');
     rabbit.feel('dizzy');
     world.look(BELOW, 20);
+    if (black) return;
     // The lamps go on by themselves, one after another
     await pace.wait(260);
     world.dark.target = 0;
     world.warm.target = 1;
     sound.play('seeing');
-  }
-
-  async function meet(mine) {
-    step('mole');
-    greeting = mine ? copy.mole.sorry : copy.mole.hello;
-    await pace.wait(120);
-    sound.play('sniff');
-    den.rise.target = 1;
-    sound.play('rise');
-    world.burst(HOST.x, FLOOR, 9, { size: 3, push: 60, up: 60 });
-    rabbit.feel('curious');
-    rabbit.n.turn.target = 0.9;
-    world.look({ ...BELOW, x: BELOW.x + 14 }, 20); // room for the hand that waves
-    await pace.wait(260);
   }
 
   /* ---- The mole talks, the rock doesn't ---- */
@@ -179,22 +177,30 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     return say;
   }
 
-  // Out of the way: there is somebody waiting.
-  async function moveOver() {
+  // From one place to another, in as many hops as it takes
+  async function hop(x, y = FLOOR, high = 24) {
     const { you } = world;
-    const [x, y] = [you.x, you.y];
-    if (!still && Math.abs(x - ASIDE) > 1) {
+    const from = { x: you.x, y: you.y };
+    const many = Math.max(1, Math.round(Math.abs(x - from.x) / 95));
+    if (still) { Object.assign(you, { x, y }); return; }
+    if (Math.abs(x - from.x) + Math.abs(y - from.y) < 2) return;
+    for (let i = 0; i < many; i++) {
       rabbit.kick({ squash: 2.4, lt: 160, rt: -160 });
       sound.play('rise');
-      await world.tween(430, (t) => {
-        you.x = x + (ASIDE - x) * ease(t);
-        you.y = y + (FLOOR - y) * t - Math.sin(t * Math.PI) * 24;
+      const [a, b] = [i / many, (i + 1) / many];
+      await world.tween(many > 1 ? 330 : 430, (t) => {
+        const k = a + (b - a) * ease(t);
+        you.x = from.x + (x - from.x) * k;
+        you.y = from.y + (y - from.y) * k - Math.sin(t * Math.PI) * high;
       });
       rabbit.kick({ squash: 2.6, lt: -200, rt: 200 });
       sound.play('land');
     }
-    Object.assign(you, { x: ASIDE, y: FLOOR });
+    Object.assign(you, { x, y });
   }
+
+  // Out of the way: there is somebody waiting.
+  function moveOver() { return hop(ASIDE); }
 
   // The rock comes down the same hole. It lands on its feet, or whatever that is
   async function seat() {
@@ -214,34 +220,28 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     await pace.wait(420);
   }
 
-  // The same test, for the next one.
+  // For a class: the same test, for a rock.
   async function exam(id, test) {
     step('stone');
     const say = voice();
-    const turn = plain ? null : new Turn(host, copy.turn);
     const { mole: words } = copy;
     world.look(BELOW, 26);
     patient.pop.target = 0;
     rabbit.n.turn.target = 0.8;
-    if (!patient.here) {
-      const hello = say(greeting, 'wave');
-      await (turn ? turn.ask([words.how], '') : hello);
-      if (!turn) await say(words.doctor, 'secret');
-      const said = say(turn ? words.no : words.rock, 'point');
-      await moveOver();
-      await seat();
-      if (!turn || !test.tap) await said; // with the five sentences you can start while the mole is still talking
-    } else if (world.you.x !== ASIDE) await moveOver();
+    if (!patient.here) await seat();
+    if (world.you.x !== ASIDE) await moveOver();
+    if (!met) {
+      met = true;
+      await say(words.hello, 'wave');
+      await say(words.doctor, 'secret');
+      await say(words.rock, 'point');
+    }
     rabbit.feel('curious');
     mole.holding = test.holding ? (ctx) => test.holding(ctx, world.clock) : null;
-    if (test.exam[0]) await say(test.exam[0], test.holding ? 'show' : 'point');
-    const room = { host, pace, world, patient, still, say, turn, mole };
-    const after = await test.during?.(room, test);
-    if (turn && test.answer) await test.answer(room, test);
-    else if (test.exam[1]) {
-      await say(test.exam[1]);
-      await pace.wait(850); // it takes its time. It is a rock
-    }
+    await say(test.exam[0], test.holding ? 'show' : 'point');
+    const after = await test.during?.({ host, pace, world, patient, still, say, mole }, test);
+    await say(test.exam[1]);
+    await pace.wait(850); // it takes its time. It is a rock
     after?.();
     await say(test.exam[2], 'cheer');
     // And out comes its paper
@@ -252,36 +252,16 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     Object.assign(patient.pop, { value: 1.5, target: 1 });
     patient.wobble.speed = 90;
     sound.play('effect', { name: 'snap' });
-    navigator.vibrate?.(20);
     rabbit.feel('alert');
     rabbit.act('gasp');
-    world.look({ x: SEAT.x + 14, y: FLOOR, w: 250, ay: 0.72, beside: { x: SEAT.x + 14, w: 165, ay: 0.78 } }, 40); // close enough to read it
+    world.look({ x: SEAT.x + 14, y: FLOOR, w: 250, ay: 0.72, beside: { x: SEAT.x + 14, w: 165, ay: 0.7 } }, 40); // close enough to read it
     say.hush();
     await pace.wait(900);
-    await verdict(test, say, turn);
-    turn?.end();
+    // A rock can't have that
+    await say(test.cant, 'think');
+    rabbit.act('nod');
+    await say(words.bad, 'shrug');
     say.end();
-  }
-
-  // A rock can't have that. So who is wrong? The first time, you say it
-  async function verdict(test, say, turn) {
-    const { mole: words } = copy;
-    if (!turn || convinced) {
-      await say(test.cant, 'think');
-      rabbit.act('nod');
-      await say(words.bad, 'shrug');
-      return;
-    }
-    for (;;) {
-      say(test.can, 'think');
-      if (await turn.ask(words.failers, '') !== 1) break;
-      await say(test.cant, 'shrug');
-    }
-    convinced = true;
-    rabbit.feel('happy');
-    rabbit.act('yay');
-    sound.play('seeing');
-    await say(words.right, 'cheer');
   }
 
   /* ---- The slip ---- */
@@ -319,23 +299,18 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     if (home) await pace.wait(500);
   }
 
-  // What is true, in two lines, and the rest for whoever asks why. True if it may really be them.
+  // For a class: what is true, in two lines, and the rest for whoever asks why.
   async function truth(id, test, did) {
     step('truth');
     sound.bed('cave', 0.4, 2);
     rabbit.feel('curious');
     mole.pose('rest');
-    const first = !did && test.hers; // the rock alone: you take three questions home, not your score
-    const [ask, ...three] = copy.menu.ask;
     const panel = openPanel(world, copy);
     panel.view((free) => world.look({ x: SEAT.x + 13, y: FLOOR - 50, w: 276 * Math.max(1, 0.5 / (1 - free)), ay: (1 - free) / 2 + 0.02, beside: { x: SEAT.x + 13, w: 205, ay: 0.6 } }, 30));
-    const read = panel.step(`<h2>${test.lesson}</h2>${test.show?.(test) ?? ''}${first ? '' : `<p>${test.rule(did)}</p>`}<p>${test.truth}</p>${first ? `<h3>${ask}</h3><ol class="home">${three.map((x) => `<li>${x}</li>`).join('')}</ol>` : ''}
-      <details${world.split && world.size.high > 820 ? ' open' : ''}><summary>${copy.why(test.sources.length)}</summary>${test.why.map((p) => `<p>${p}</p>`).join('')}${cite(test.sources, copy)}</details>`, more, plain ? '' : copy.menu.out);
-    test.wire?.($(stage, '.panel'), test, still);
-    const me = await read;
+    await panel.step(`<h2>${test.lesson}</h2><p>${test.rule(did)}</p><p>${test.truth}</p>
+      <details${world.split && world.size.high > 820 ? ' open' : ''}><summary>${copy.why(test.sources.length)}</summary>${test.why.map((p) => `<p>${p}</p>`).join('')}${cite(test.sources, copy)}</details>`, copy.next);
     panel.close();
-    if (!me) await eat();
-    return me;
+    await eat();
   }
 
   // What a rabbit does with a paper that is no use.
@@ -362,20 +337,11 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     rabbit.feel('calm');
   }
 
-  /* ---- A whole test ---- */
+  /* ---- A game ---- */
 
-  // Only the rock: you have not done it yet
-  async function trial(id) {
-    const test = whole(id);
-    const since = performance.now(); // nobody has told the rock to stop
-    await exam(id, test);
-    return { papers: [null, slips(id, STONE)[1]], really: await truth(id, test), since };
-  }
-
-  // From the screen to the paper: you play, and then the rock does, unless it already has. With a link to one test you
-  // are up in the grass, and there is a long way down. Gives both papers, when the rock began, and whether it may
-  // really be them.
-  async function take(id, { first = false, known = false } = {}) {
+  // From the screen to the paper in the rabbit's hands. `first`: you came with a link, and you are up in the grass.
+  // `spot`: the thing in the hall where the game is. Gives what you did, and what the test says about it
+  async function play(id, { first = false, spot } = {}) {
     const test = whole(id);
     const screen = test.page?.(test, still) ?? page(`<h1>${test.title}<small>${test.sub}</small></h1>${test.lines ? '<h2 class="line" aria-live="polite"></h2>' : ''}
       <div class="foot">${test.ask ? `<h2>${test.ask}</h2>` : ''}<div class="answers">${test.answers.map((x, i) => `<button type="button" value="${i}">${x}</button>`).join('')}</div></div>
@@ -386,35 +352,28 @@ export function practice({ stage, copy, step, still, plain, more = copy.next }) 
     else {
       screen.style.visibility = 'hidden';
       stage.append(screen);
-      ready = new Phone(world, screen, 1).enter(900);
+      ready = new Phone(world, screen, { turned: 1, spot }).enter(900);
     }
     const played = test.play(screen, test, { still, ready, step });
     await ready;
-    document.body.style.background = getComputedStyle(screen).backgroundColor; // on a wide window, from side to side
+    if (first) document.body.style.background = getComputedStyle(screen).backgroundColor;
     if (!screen.contains(document.activeElement)) screen.focus({ preventScroll: true });
     if (first) outdoors(true);
     step(`${id}-ask`);
     const did = await played;
     const [text, hers] = slips(id, did);
-    const out = new Phone(world, screen);
+    const out = new Phone(world, screen, { spot });
     out.inside();
     await printed(screen, out, text, test, first);
     test.off?.();
-    if (first) await down();
-    const since = performance.now();
-    if (test.remark) {
-      const say = voice();
-      if (first) {
-        await say(greeting, 'wave');
-        say.hush();
-        await moveOver();
-        await seat();
-        await say(copy.mole.doctor, 'secret');
-      }
-      await say(test.remark, 'shrug');
-      say.end();
-    } else if (!known) await exam(id, test);
-    await test.after?.({ world, pace, stage, step, copy, still }, test, did);
-    return { papers: [text, test.remark ? null : hers], really: await truth(id, test, did), since };
+    return { did, text, hers };
+  }
+
+  // For a class: you play, the rock takes the same test, and then what is true.
+  async function take(id) {
+    const test = whole(id);
+    const { did } = await play(id);
+    await exam(id, test);
+    await truth(id, test, did);
   }
 }

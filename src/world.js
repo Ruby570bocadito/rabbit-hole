@@ -171,7 +171,7 @@ export class World {
 
   // Two animals that notice when you touch them. `poked` tells the others that this touch was theirs.
   #touch(e) {
-    this.poked = !e.target.closest?.('.panel, .dots, .keep, .turn') && this.poke(...this.#here(e));
+    this.poked = !e.target.closest?.('.panel, .dots, .keep, .says button, .paper, .corner') && this.poke(...this.#here(e));
   }
 
   // The mole sneezes. The rabbit moves an ear and goes on with its things.
@@ -295,8 +295,7 @@ export class World {
   #night(ctx, view) {
     const d = this.dark.value;
     if (d < 0.01) return;
-    const x = this.you.x;
-    const y = this.you.y - 14;
+    const { x, y } = this.spot ?? { x: this.you.x, y: this.you.y - 14 }; // around you, or around something else
     const r = Math.max(0, this.light.value + (this.still ? 0 : Math.sin(this.clock * 7) * 0.7));
     for (const [radius, strength] of [[r * 1.36, 0.62], [r, 0.8]]) {
       ctx.globalAlpha = d * strength;

@@ -1,16 +1,16 @@
 // The first minute, up in the meadow. The flowers seem to spin and they are perfectly still. Nobody says this is a test
 // until its paper comes out of the ground. Then the yellow goes away, and the same test changes its mind about you.
 
-import { $ } from './dom.js';
 import { C, Spring, at } from './ink.js';
-import { TITLE } from './logo.js';
-import { hand } from './mole.js';
 import { HOLE } from './plot.js';
 import { RULES } from './rules.js';
-import { slip } from './slip.js';
+import { offer } from './slip.js';
 import { sound } from './sound.js';
 
-export async function opening({ place, stage, copy, step, still }) {
+// The grass hangs down a little, and it ends above the words in any window
+export const above = (world, words, view) => ({ ...view, ay: Math.min(view.ay, (words.box.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
+
+export async function opening({ place, words, stage, copy, step, still }) {
   const { world, pace } = place;
   const { rabbit } = world;
   const f = copy.tests.flowers;
@@ -19,28 +19,7 @@ export async function opening({ place, stage, copy, step, still }) {
   stage.classList.add('open');
   document.body.classList.remove('night');
 
-  // The words go on the earth, under the grass, always in the same place
-  const page = Object.assign(document.createElement('section'), { className: 'meadow', innerHTML: `<div class="says"><h1 aria-label="Rabbit Hole">${TITLE}</h1><h2 aria-live="polite"></h2><p></p><div class="answers"></div></div>` });
-  stage.append(page);
-  const says = $(page, '.says');
-  const ask = (title, small, answers) => new Promise((resolve) => {
-    const born = performance.now();
-    says.classList.remove('in');
-    void says.offsetWidth;
-    if (!world.frozen) says.classList.add('in');
-    $(says, 'h2').textContent = title;
-    $(says, 'p').textContent = small;
-    $(says, '.answers').replaceChildren(...answers.map((text, i) => {
-      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: text });
-      button.addEventListener('click', () => {
-        if (performance.now() - born < 260) return;
-        sound.play('tap');
-        for (const b of says.querySelectorAll('button')) b.disabled = true;
-        resolve(i);
-      });
-      return button;
-    }));
-  });
+  const ask = (title, small, answers, flat) => words.ask(title, answers, { small, flat });
 
   // The hand of somebody very polite. It comes up with a paper, waits, and goes down again
   const claw = { up: new Spring(0, 150, 13), lean: new Spring(0, 90, 7), paper: null };
@@ -49,8 +28,7 @@ export async function opening({ place, stage, copy, step, still }) {
     if (claw.up.value < 0.01) return;
     const { x, y } = WHERE;
     at(ctx, x, y - claw.up.value * 58, claw.lean.value + Math.sin(calls) * 11, 1, 1, () => {
-      if (claw.paper) at(ctx, 0, -42, -3, 0.62, 0.62, () => slip(ctx, claw.paper));
-      at(ctx, 0, 8, 0, 0.3, 0.3, () => hand(ctx, 0));
+      offer(ctx, claw.paper, true);
     });
   };
   let waves = false;
@@ -80,17 +58,15 @@ export async function opening({ place, stage, copy, step, still }) {
   /* ---- A picture that doesn't move at all ---- */
 
   step('start');
-  // The grass hangs down a little, and it ends above the words in any window
-  const above = (view) => ({ ...view, ay: Math.min(view.ay, (says.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
-  const far = () => world.cut(above(world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
-  const answer = ask(f.ask, f.small, f.answers);
+  const far = () => world.cut(above(world, words, world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
+  const answer = ask(f.ask, f.small, f.answers, true);
   far();
   rabbit.lookUp(true);
   rabbit.settle();
   world.frozen = true;
   const resized = new ResizeObserver(() => { if (world.frozen) far(); });
   resized.observe(stage);
-  resized.observe(says);
+  resized.observe(words.box);
   const moves = 1 - await answer; // 1, they move; 0, they don't
   resized.disconnect();
   world.frozen = false;
@@ -100,12 +76,11 @@ export async function opening({ place, stage, copy, step, still }) {
   /* ---- And its paper ---- */
 
   step('paper');
-  page.classList.add('on');
+  words.page.classList.add('on');
   const papers = [moves, 0].map((m) => f.papers[RULES.flowers({ moves: m })]);
   const near = world.wide ? { x: HOLE + 22, y: -52, w: (world.size.w * 215) / world.size.h, ay: 0.36 } : { x: HOLE + 22, y: -56, w: Math.max(150, (world.size.w * 320) / world.size.h), ay: 0.34 };
   world.look(near, 14);
-  says.classList.remove('in');
-  $(says, '.answers').replaceChildren();
+  words.hush();
   rabbit.lookUp(false);
   await pace.wait(240);
   await rises(papers[0]);
@@ -148,10 +123,10 @@ export async function opening({ place, stage, copy, step, still }) {
   rabbit.take(claw.paper);
   claw.paper = null;
   sound.play('page');
-  page.classList.add('gone');
-  setTimeout(() => page.remove(), 420);
+  words.hush();
   await sinks();
-  return { moves, papers };
+  world.sprout = null;
+  return { moves, papers, fits: moves && fits === 0 };
 }
 
 const WHERE = { x: HOLE + 52, y: 30 }; // the hand comes out here

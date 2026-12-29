@@ -37,8 +37,8 @@ export const THINGS = {
   crystal: (c, a, b) => { fill(c, a, 'M-30 38L-34 0L-20 -16L-8 2L-10 38ZM-10 38L-12 -24L4 -46L18 -22L16 38ZM16 38L20 6L32 -6L42 12L36 38Z'); fill(c, b, 'M-12 -24L4 -46L4 38H-10ZM-34 0L-20 -16L-21 38H-30ZM20 6L32 -6L30 38H16Z'); },
   jaw: (c, a, b) => { fill(c, a, 'M-46 -18C-40 -40 -4 -40 10 -26L44 -18C50 -12 48 -4 40 -2L4 0L-8 8L42 12C48 20 40 28 30 27L-12 28C-36 28 -50 4 -46 -18Z'); oval(c, b, -18, -14, 9, 9); fill(c, b, 'M8 0l5 9 4 -9zM20 -1l5 9 4 -9zM31 -1l4 8 4 -9zM2 9l4 -7 5 8zM15 10l4 -7 5 8zM27 11l4 -7 5 8z'); },
 };
-// The ones worth finding: bigger, with colours of their own, and each one in its place. Right under the grass there are
-// none: that is where the words go.
+// The ones worth finding: bigger, with colours of their own, and each one in its place. Right under the grass, and
+// right under the hall, there are none: that is where the words go.
 const GOLD = ['#e0b040', '#a87a24'];
 const BONE = ['#f1e4c3', '#b7a57e'];
 const LILAC = ['#b79ad6', '#7f63a3'];
@@ -59,12 +59,12 @@ const FINDS = [
   { x: 610, y: 104, s: 0.72, r: 60, draw: (c) => at(c, 0, 0, 14, 1.15, 1.15, () => THINGS.sock(c, ...LILAC)) },
   { x: 730, y: 150, s: 0.8, r: 56, draw: (c) => at(c, 0, 0, 20, 1.2, 1.2, () => THINGS.ball(c, '#f7f7f2', '#2b3040')) },
   { x: -190, y: 118, s: 0.76, r: 60, draw: (c) => at(c, 0, 0, -8, 1.2, 1.2, () => THINGS.cable(c, '#f1e4c3', '#b7a57e')) },
-  { x: -30, y: 768, s: 0.8, r: 62, draw: (c) => at(c, 0, 0, 12, 1.25, 1.25, () => THINGS.shell(c, ...BONE)) },
+  { x: -330, y: 700, s: 0.8, r: 62, draw: (c) => at(c, 0, 0, 12, 1.25, 1.25, () => THINGS.shell(c, ...BONE)) },
   { x: -330, y: 170, s: 0.76, r: 62, draw: (c) => at(c, 0, 0, -14, 1.1, 1.1, () => THINGS.brick(c, ...BONE)) }, // somebody's first phone
-  { x: 330, y: 794, s: 0.8, r: 92, draw: (c) => { // it also wanted one more video
+  { x: 880, y: 720, s: 0.8, r: 92, draw: (c) => { // it also wanted one more video
     at(c, 0, 6, 0, 1.55, 1.55, () => { THINGS.jaw(c, ...BONE); line(c, '#2b3040', 7, 'M-40 -14C-44 -46 -6 -52 2 -26'); oval(c, '#2b3040', -36, -8, 9, 13, 0.1); oval(c, LILAC[0], -37, -8, 5, 9, 0.1); });
   } },
-  { x: 130, y: 780, s: 0.7, r: 60, draw: (c) => at(c, 0, 0, 24, 1.2, 1.2, () => THINGS.trilobite(c, ...BONE)) },
+  { x: -210, y: 780, s: 0.7, r: 60, draw: (c) => at(c, 0, 0, 24, 1.2, 1.2, () => THINGS.trilobite(c, ...BONE)) },
   { x: 860, y: 210, s: 0.8, r: 60, draw: (c) => at(c, 0, 0, 30, 1.2, 1.2, () => THINGS.spoon(c, ...GOLD)) },
 ];
 const BY_LAYER = [

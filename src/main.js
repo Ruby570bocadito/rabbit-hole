@@ -20,6 +20,6 @@ document.querySelector('#tilt').textContent = copy.intro.tilt;
   const asked = new URLSearchParams(location.search);
   let from = asked.get('test');
   while (asked.has('class') || asked.has('clase')) await lesson({ stage, copy, step });
-  if (asked.has('friend') || asked.has('amigo')) { await friend({ stage, copy, step }); from = 'games'; }
+  if (asked.has('friend') || asked.has('amigo')) { await friend({ stage, copy, step }); from = 'hall'; }
   for (;;) { await visit({ stage, copy, step, from }); from = null; }
 })();

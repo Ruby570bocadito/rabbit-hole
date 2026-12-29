@@ -6,7 +6,7 @@
 
 import { $, byHand, calledOff, choice, tapped } from './dom.js';
 import { at } from './ink.js';
-import { cite } from './panel.js';
+import { cite } from './paper.js';
 import { stone } from './slip.js';
 import { sound } from './sound.js';
 import { visit } from './visit.js';

@@ -2,6 +2,7 @@
 // cards with holes in them, one behind another. The further a card is, the more it comes
 // along with you when you move, and that is what makes it big.
 
+import { stripe } from './colours.js';
 import { C, at, clamp, fill, line, mix, oval, page, path } from './ink.js';
 import { BELOW, FLOOR, HALL, SEAT } from './plot.js';
 import { THINGS } from './soil.js';
@@ -12,8 +13,8 @@ const EYE = { x: 240, y: 436 }; // from here every card is in its place
 
 // The cut in the ground, from the right side of the shaft all the way round to the left one.
 const CUT = [
-  [272, 158], [270, 184], [268, 208], [270, 221], [277, 235], [294, 244], [330, 247], [380, 253], [430, 265], [478, 285], [520, 316], [554, 360], [575, 414], [582, 472], [579, 530], [567, 584], [536, 620], [480, 639], [400, 648], [310, 652],
-  [236, 653], [150, 651], [60, 647], [-20, 637], [-72, 616], [-100, 580], [-110, 530], [-109, 470], [-99, 412], [-76, 356], [-38, 312], [14, 281], [70, 262], [126, 251], [168, 246], [188, 242], [200, 232], [204, 218], [204, 206], [202, 184], [200, 158],
+  [272, 158], [270, 184], [268, 208], [270, 221], [277, 235], [294, 244], [330, 247], [380, 253], [430, 265], [478, 285], [520, 316], [554, 360], [575, 414], [582, 472], [579, 530], [567, 579], [536, 594], [480, 602], [400, 606], [310, 607],
+  [236, 608], [150, 607], [60, 605], [-20, 601], [-72, 592], [-100, 577], [-110, 530], [-109, 470], [-99, 412], [-76, 356], [-38, 312], [14, 281], [70, 262], [126, 251], [168, 246], [188, 242], [200, 232], [204, 218], [204, 206], [202, 184], [200, 158],
 ];
 // The wall at the back. What is between it and the cut is the ceiling, and the walls at the sides.
 const BACK = [[236, 287], [322, 289], [392, 298], [450, 314], [496, 341], [526, 379], [543, 426], [549, 476], [548, 530], [540, 610], [-66, 610], [-76, 530], [-77, 474], [-68, 420], [-48, 374], [-14, 336], [34, 309], [92, 294], [160, 288], [236, 287]];
@@ -46,7 +47,7 @@ export function nearHall(x, y, r) {
     const t = clamp(((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2 || 1), 0, 1);
     gap = Math.min(gap, Math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1)));
   });
-  return inside || gap < r + (y > 230 ? 110 : 42);
+  return inside || gap < r + (y > 560 ? 260 : y > 230 ? 110 : 42); // under the hall there are words
 }
 
 // An opening dug by hand: flat below, round above, and never quite straight.
@@ -135,8 +136,8 @@ export class Hall {
   prepare(view, { warm, tilt, wide, size }) {
     this.roomy = wide;
     this.room = clamp(((size.wide / size.w - 1) * BELOW.w) / 150, 0, 1); // how much more than a phone it is
-    this.low = 46 * clamp((2 - size.high / size.wide) * 3, 0, 1) * (1 - this.room); // on a short phone, what hangs goes under the words
-    this.hung = LAMPS.map((l) => ({ ...l, x: mix(l.x, l.wide?.x ?? l.x, this.room), top: mix(l.top, l.wide?.top ?? l.top, this.room), y: mix(l.y, l.wide?.y ?? l.y, this.room) + this.low }));
+    this.chartX = mix(318, 361, this.room);
+    this.hung = LAMPS.map((l) => ({ ...l, x: mix(l.x, l.wide?.x ?? l.x, this.room), top: mix(l.top, l.wide?.top ?? l.top, this.room), y: mix(l.y, l.wide?.y ?? l.y, this.room) }));
     const glow = (on) => { const t = clamp((warm.value - on) / 0.36, 0, 1); return t * t * (3 - 2 * t); };
     this.lamps = LAMPS.map((l) => glow(l.on));
     this.far = FAR.map((l) => glow(l.on));
@@ -177,7 +178,7 @@ export class Hall {
     this.#drop(ctx, clock);
     fill(ctx, C.soil[1], CRUST);
     fill(ctx, C.soil[1], ROOTS);
-    fill(ctx, C.vein[1], STONES);
+    at(ctx, 0, -46, 0, 1, 1, () => fill(ctx, C.vein[1], STONES));
     fill(ctx, lit(this.roomy ? '#2a6440' : '#285f44', all, '#205239'), GRASS[0]);
     fill(ctx, lit(this.roomy ? '#3b7d41' : '#2d6a46', all, '#255a40'), GRASS[1]); // on a phone there are words over it
     this.#rug(ctx);
@@ -262,13 +263,13 @@ export class Hall {
     const { all } = this;
     ctx.fillStyle = lit('#4c9563', all, '#17493c');
     ctx.beginPath();
-    ctx.moveTo(-117, 592);
+    ctx.moveTo(-117, 582);
     ctx.quadraticCurveTo(-86 + x, 546 + y, 44 + x, 533 + y);
     ctx.quadraticCurveTo(236 + x, 520 + y, 428 + x, 533 + y);
-    ctx.quadraticCurveTo(558 + x, 546 + y, 589, 592);
-    ctx.quadraticCurveTo(556, 648, 420, 662);
-    ctx.lineTo(60, 662);
-    ctx.quadraticCurveTo(-84, 648, -117, 592);
+    ctx.quadraticCurveTo(558 + x, 546 + y, 589, 582);
+    ctx.quadraticCurveTo(556, 606, 420, 618);
+    ctx.lineTo(60, 618);
+    ctx.quadraticCurveTo(-84, 606, -117, 582);
     ctx.fill();
     oval(ctx, lit('#5da66a', all, '#1b5344'), 236, 576, 268, 41);
     oval(ctx, lit('#73b874', all, '#22604d'), 236, 569, 164, 26);
@@ -281,9 +282,7 @@ export class Hall {
       // It hung it itself
       at(ctx, 420, 398, 187, 1.05, 1.05, () => {
         fill(ctx, lit('#b98a4a', right), 'M-21 -16H21V16H-21Z');
-        fill(ctx, lit('#a4e2f7', right), 'M-17 -12H17V12H-17Z');
-        fill(ctx, lit('#ffd84f', right), 'M-9 -5a4 4 0 1 1 0 .1Z');
-        fill(ctx, lit('#7eae34', right), 'M-17 12V4Q-6 -4 4 4T17 2V12Z');
+        for (let i = 0; i < 13; i++) fill(ctx, lit(`#${stripe(i * 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`, right), `M${-17 + i * 2.6} -12H17V12H${-17 + i * 2.6}Z`);
       });
       if (world.practice) this.#chart(ctx, world.chart, this.lamps[1]);
     });
@@ -314,7 +313,7 @@ export class Hall {
   }
 
   #chart(ctx, letters, k) {
-    at(ctx, mix(318, 361, this.room), 364 + this.low * 0.42, 5, 1, 1, () => {
+    at(ctx, this.chartX, 364, 5, 1, 1, () => {
       fill(ctx, '#0003', 'M-15 -21H20V28H-15Z');
       fill(ctx, lit('#fff6df', k), 'M-17 -24H18V25H-17Z');
       Object.assign(ctx, { fillStyle: C.ink, textAlign: 'center' });
@@ -335,7 +334,11 @@ export class Hall {
     fill(ctx, c('#f1e4c3'), 'M-11 433H10V438H-11Z');
     at(ctx, -24, 441, 0, 0.21, 0.21, () => THINGS.ball(ctx, c('#f7f7f2'), c('#2b3040')));
     at(ctx, -41, 480, 4, 0.24, 0.24, () => THINGS.key(ctx, c('#e0b040'), c('#a87a24')));
-    at(ctx, -12, 480, 0, 0.26, 0.26, () => THINGS.brick(ctx, c('#f1e4c3'), c('#b7a57e')));
+    // Somebody dropped it in the grass, and it fell down here
+    at(ctx, -12, 481, -8, 1, 1, () => {
+      fill(ctx, c(C.ink), 'M-6 -11H5Q7 -11 7 -9V9Q7 11 5 11H-6Q-8 11 -8 9V-9Q-8 -11 -6 -11Z');
+      fill(ctx, c('#f7c62f'), 'M-6.500 -9H5.500V8H-6.500Z');
+    });
     at(ctx, 12, 482, 60, 0.2, 0.2, () => THINGS.bud(ctx, c('#f7f7f2'), c('#b9c3cc')));
     // A jar of glow-worms, for reading the labels
     if (k > 0.01) { for (const [r, a] of [[46, 0.08], [25, 0.14]]) { ctx.globalAlpha = a * k; oval(ctx, '#eaff9a', -48, 438, r * (0.7 + 0.3 * k)); } ctx.globalAlpha = 1; }
@@ -453,7 +456,7 @@ export class Hall {
     const pull = Math.sin(clock * 1.5);
     const x = 128 + ((clock * 1.3 + pull * 0.5) % 330);
     const k = this.all;
-    at(ctx, x, 617, 0, 0.5, 0.5, () => {
+    at(ctx, x, 590, 0, 0.5, 0.5, () => {
       oval(ctx, '#0a2b2733', 0, 0.6, 19, 2.4);
       const long = 1 + pull * 0.07;
       at(ctx, 0, 0, 0, long, 1, () => {

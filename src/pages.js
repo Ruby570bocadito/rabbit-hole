@@ -1,58 +1,48 @@
-// The three sheets of paper: the games, "give your test to the rock", and the one to take with you.
+// The sheets of paper on top of the story: how to catch a bad test, "give your test to the rock", and the one to take with
+// you if you are worried.
 
 import { $, choice, send, byHand, tapped, wait } from './dom.js';
-import { icon } from './icons.js';
 import { at } from './ink.js';
-import { cite } from './panel.js';
+import { cite } from './paper.js';
 import { shout } from './phone.js';
-import { ROCKS } from './rules.js';
 import { answer } from './send.js';
 import { slipSvg, stone } from './slip.js';
 import { sound } from './sound.js';
 
-// The games, and what the ones you have done were hiding. It says which one is next, or nothing to go to the last page.
-export function games({ stage, copy, done, brought }) {
-  const { menu: m, tests } = copy;
-  const left = m.order.filter((id) => !done[id]);
-  const [, ...three] = copy.lesson.three;
-  const paper = Object.assign(document.createElement('section'), { className: 'keep games', tabIndex: -1 });
-  const pair = ([you, hers], [mine, other] = [m.you, m.stone]) => `<span class="pair"><span>${mine}${you ? slipSvg(you) : `<em>${m.yours}</em>`}</span>${hers ? `<span>${other}${slipSvg(hers)}</span>` : ''}</span>`;
-  const card = (id) => `<li class="${done[id] ? 'done' : ''}"><button type="button" value="${id}">${done[id] ? pair(done[id].papers, done[id].papers[1] ? tests[id].both : undefined) : '<canvas width="300" height="170" aria-hidden="true"></canvas>'}<b>${tests[id].game}</b><small>${done[id] ? tests[id].kind : m.play}</small>${id === 'breath' && done[id] ? `<time data-since="${done[id].since}"></time>` : ''}</button></li>`;
-  paper.innerHTML = `<h2>${m.title(Object.values(done).filter(({ papers }) => papers[0]).length)}</h2>${left.length ? `<p class="lead">${m.lead}</p>` : ''}
-    <ul>${m.order.map(card).join('')}</ul>
-    ${brought.length ? `<ul class="brought">${brought.map(({ kind, paper: p }) => `<li><p><b>${m.mine}${kind ? `: ${kind}` : ''}</b>${slipSvg(p)}</p></li>`).join('')}</ul>` : ''}
-    <button class="dare" type="button">${m.dare}</button>
-    <div class="rules"><h3>${m.rules}</h3><ol>${three.map(([q], i) => `<li><b>${q}</b>${m.short[i]}</li>`).join('')}</ol></div>
-    <button class="own" type="button" value="own"><canvas width="220" height="150" aria-hidden="true"></canvas><span><b>${m.own}</b><small>${m.any}</small></span></button>
-    <details><summary>${m.why[0]}</summary>${m.why.slice(1).map((p) => `<p>${p}</p>`).join('')}<p>${cite(m.whySources, copy)}</p></details>
-    <button class="link answer" type="button">${m.answer}</button>
-    <div class="foot">${left.length ? `<button class="go" type="button" value="${left[0]}">${copy.next}: ${tests[left[0]].game}</button>` : ''}<button class="${left.length ? 'link' : 'go'} out" type="button" value="">${m.out}</button></div>`;
+// A small button in the corner, always there after the first paper: for whoever is worried for real. Nothing goes on behind.
+export function corner({ stage, copy, waiting }) {
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'corner', textContent: copy.story.worry });
+  stage.help = async () => {
+    waiting(true);
+    await sheet({ stage, copy, attention: true, back: copy.catch.back });
+    waiting(false);
+    button.focus({ preventScroll: true });
+  };
+  let open = false;
+  button.addEventListener('pointerdown', (e) => e.stopPropagation());
+  button.addEventListener('click', async () => { if (open) return; open = true; sound.play('page'); await stage.help(); open = false; });
+  stage.append(button);
+}
+
+// To take home: three questions for any test, why a rock, and who says each thing.
+export async function catches({ stage, copy }) {
+  const { catch: c, tests } = copy;
+  const paper = Object.assign(document.createElement('section'), { className: 'keep catches', tabIndex: -1 });
+  paper.innerHTML = `<h2>${c.title}</h2><ol>${c.asks.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>
+    <details><summary>${c.why[0]}</summary>${c.why.slice(1).map((p) => `<p>${p}</p>`).join('')}<p>${cite(c.whySources, copy)}</p></details>
+    <details><summary>${c.who}</summary><p>${c.lead}</p>${Object.values(tests).map((x) => `<p><b>${x.kind}.</b> ${x.truth} ${cite(x.sources, copy)}</p>`).join('')}</details>
+    <div class="foot"><button class="go" type="button">${c.back}</button><button class="link answer" type="button">${c.answer}</button></div>`;
   stage.append(paper);
-  for (const canvas of paper.querySelectorAll('li canvas')) icon(canvas, canvas.parentNode.value);
-  const ctx = $(paper, '.own canvas').getContext('2d');
-  at(ctx, 110, 88, 0, 4, 4, () => stone(ctx));
   paper.focus({ preventScroll: true });
   sound.play('page');
-  const born = performance.now();
-  // The one to pass on doesn't say what it is: whoever gets it finds out like you did
-  $(paper, '.dare').addEventListener('click', async ({ target }) => { sound.play('tap'); if (await send(m.message)) target.textContent = m.dared; });
-  const last = Object.keys(done).filter((id) => ROCKS.includes(id)).at(-1);
-  $(paper, '.answer').addEventListener('click', () => answer({ stage, copy, id: last ?? ROCKS[0] }));
-  // It is still holding its breath
-  const clock = paper.querySelector('time');
-  (function tick() {
-    if (!clock || !paper.isConnected) return;
-    const s = Math.floor((performance.now() - clock.dataset.since) / 1000);
-    clock.textContent = tests.breath.still(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
-    setTimeout(tick, 1000);
-  })();
-  // A tap that was meant for the rabbit does not choose a game
-  return new Promise((resolve) => paper.querySelectorAll('button[value]').forEach((b) => b.addEventListener('click', () => { if (performance.now() - born > 380) { paper.remove(); resolve(b.value); } })));
+  $(paper, '.answer').addEventListener('click', () => answer({ stage, copy, id: 'yawn' }));
+  await tapped($(paper, '.go'));
+  paper.remove();
 }
 
 // Any test you find out there, answered the way a stone would: nobody reads it. In a real questionnaire, whoever does
 // that tends to look ill (Zorowitz and others, 2023).
-export async function own({ stage, copy, still, brought }) {
+export async function own({ stage, copy }) {
   const { own: o, sheet: s } = copy;
   const paper = Object.assign(document.createElement('section'), { className: 'keep file ask', tabIndex: -1 });
   stage.append(paper);
@@ -94,24 +84,24 @@ export async function own({ stage, copy, still, brought }) {
     kind = o.kinds[await choice(paper)];
     mark = [o.sample.paper[0], kind];
   }
-  brought.push({ kind, paper: mark });
   page(`<h2>${verdict[0]}</h2>${rock(`<div class="mark">${slipSvg(mark, copy.result)}</div>`)}<p class="lead">${verdict[1]}</p>${got === 0 ? `<p>${o.real} ${cite(o.sources, copy)}</p>` : ''}<p>${s.no} <b>${s.yes}</b></p><p class="help">${s.help}</p>`, buttons([o.back, o.three]));
-  const out = await choice(paper);
+  if (await choice(paper)) await sheet({ stage, copy, attention: kind === o.kinds[0], back: copy.catch.back });
   paper.remove();
-  return out ? { kind } : null; // what to talk about, or back to the file
+  return mark; // for the rock
 }
 
 // Something to keep, and to take to somebody who knows.
-export async function sheet({ stage, copy, attention }) {
+// `back`: it was on top of the story, and the story goes on
+export async function sheet({ stage, copy, attention, back }) {
   const { sheet: s } = copy;
   const paper = Object.assign(document.createElement('section'), { className: 'keep', tabIndex: -1 });
   paper.innerHTML = `<h2><small>${s.no}</small> ${s.yes}</h2>
     <p class="lead">${s.lead}</p>
     <ol>${s.three.map(([q, a]) => `<li><b>${q}</b>${a}</li>`).join('')}</ol>${attention ? cite(['nimh'], copy) : ''}<details${stage.classList.contains('room') ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details><p class="help">${s.help}</p>
-    <div class="foot"><button class="go" type="button">${s.copy}</button><p class="tip" aria-live="polite">${s.tip}</p><button class="link share" type="button">${s.share}</button><button class="link again" type="button">${s.again}</button></div>`;
+    <div class="foot"><button class="go" type="button">${s.copy}</button><p class="tip" aria-live="polite">${s.tip}</p><button class="link share" type="button">${s.share}</button><button class="link again" type="button">${back ?? s.again}</button></div>`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
-  sound.bed('cave', 0, 2);
+  if (!back) sound.bed('cave', 0, 2);
   $(paper, '.go').addEventListener('click', async () => {
     const text = s.text(attention);
     try { await navigator.clipboard.writeText(text); } catch { byHand(text); }
@@ -120,4 +110,5 @@ export async function sheet({ stage, copy, attention }) {
   // To whoever sent you the test
   $(paper, '.share').addEventListener('click', async () => { if (await send(s.message)) $(paper, '.tip').textContent = s.shared; });
   await tapped($(paper, '.again'));
+  if (back) paper.remove();
 }

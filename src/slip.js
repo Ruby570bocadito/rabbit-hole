@@ -1,6 +1,7 @@
 // What you get after a test: a slip of paper, torn from a roll. The same one comes out for anybody.
 
 import { C, at, fill, line, oval } from './ink.js';
+import { hand } from './mole.js';
 
 const PAPER = '#fffaf0';
 const teeth = (y, dir) => Array.from({ length: 8 }, (_, i) => `L${dir * (15 * i - 52.5)} ${y - 6 * dir}L${dir * (15 * i - 45)} ${y}`).join('');
@@ -26,6 +27,12 @@ export function slip(ctx, [small, large], head = '') {
 }
 
 export const slipSvg = ([small, large], head = '') => `<svg viewBox="-63 -42 126 84" role="img" aria-label="${small} ${large}"><path d="${EDGE}" fill="#0004" transform="translate(1.500 3)"/><path d="${EDGE}" fill="${PAPER}"/><path d="${HEAD}" fill="${C.lie}"/><g fill="${C.ink}" text-anchor="middle"><text y="-21.500" font-family="Page" font-weight="700" font-size="9">${head}</text><g font-family="Album" font-weight="800"><text y="0" font-size="17">${small}</text><text y="28" font-size="${big(large).toFixed(1)}">${large}</text></g></g></svg>`;
+
+// The hand of somebody very polite, with a paper in it. Its wrist is at (0, 8)
+export function offer(ctx, paper, withHand = !paper) {
+  if (paper) at(ctx, 0, -42, -3, 0.62, 0.62, () => slip(ctx, paper));
+  if (withHand) at(ctx, 0, 8, 0, 0.3, 0.3, () => hand(ctx, 0));
+}
 
 // The next in the queue. It has never had anything on its mind.
 export function stone(ctx) {

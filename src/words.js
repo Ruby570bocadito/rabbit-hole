@@ -1,0 +1,77 @@
+// The words of the story, always in the same place: under everybody's feet, and right above what there is to press.
+// What the mole says goes in a bubble, the story speaks plainly, and the buttons are what you say.
+
+import { $ } from './dom.js';
+import { sound } from './sound.js';
+
+export class Words {
+  constructor(stage, title = '') {
+    this.page = Object.assign(document.createElement('section'), { className: 'words', innerHTML: `<div class="says">${title}<div class="said none" aria-live="polite"><h2></h2><p></p></div><div class="answers"></div></div>` });
+    this.box = $(this.page, '.says');
+    this.held = false; // there is a page open on top: nobody is in a hurry
+    for (const type of ['pointerdown', 'keydown']) {
+      this.box.addEventListener(type, (e) => { this.keys = type === 'keydown'; if (e.target.closest('button')) e.stopPropagation(); }); // these touches hurry nobody
+    }
+    stage.append(this.page);
+  }
+
+  // `mole`: he says it. `small`: a second line. `tail`: where he is, from 0 to 1. `flat`: it doesn't move at all
+  say(text, { mole = false, small = '', tail = 0.72, flat = false } = {}) {
+    const { box } = this;
+    const said = $(box, '.said');
+    box.classList.remove('in');
+    void box.offsetWidth;
+    said.classList.toggle('mole', mole);
+    said.classList.toggle('none', !text);
+    said.style.setProperty('--tail', `${Math.round(tail * 100)}%`);
+    $(box, 'h2').textContent = text;
+    $(box, 'p').textContent = small;
+    $(box, '.answers').replaceChildren();
+    // The bubble is as wide as its words, also when they take two lines
+    const h2 = $(box, 'h2');
+    h2.style.width = '';
+    if (mole) {
+      const range = document.createRange();
+      range.selectNodeContents(h2);
+      h2.style.width = `${Math.ceil(range.getBoundingClientRect().width) + 1}px`;
+    }
+    if (!flat) box.classList.add('in');
+  }
+
+  // Which one, or null if nobody touches any and there is no more patience. The links go below, and count on from there
+  answers(list, { patience, links = [], tall = false } = {}) {
+    const row = $(this.box, '.answers');
+    row.classList.toggle('tall', tall);
+    return new Promise((resolve) => {
+      const born = performance.now();
+      let timer;
+      const done = (i) => { clearTimeout(timer); for (const b of row.children) b.disabled = true; resolve(i); };
+      const make = (className) => (text, i) => {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className, textContent: text });
+        button.addEventListener('click', () => {
+          if (performance.now() - born < 260) return; // the finger that was already there
+          sound.play('tap');
+          done(className ? list.length + i : i);
+        });
+        return button;
+      };
+      row.replaceChildren(...list.map(make('')), ...links.map(make('less')));
+      if (this.keys) row.firstElementChild?.focus({ preventScroll: true });
+      if (!patience) return;
+      const over = () => { if (document.hidden || this.held) timer = setTimeout(over, 1500); else done(null); };
+      timer = setTimeout(over, patience);
+    });
+  }
+
+  ask(text, list, how = {}) { this.say(text, how); return this.answers(list, how); }
+
+  // Something has just happened: the second line says it
+  note(text) { $(this.box, 'p').textContent = text; }
+
+  hush() { this.say('', { flat: true }); }
+
+  // Out of the way, and back
+  hide(on = true) { this.page.classList.toggle('gone', on); }
+
+  end() { this.page.remove(); }
+}

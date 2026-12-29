@@ -1,17 +1,7 @@
 // The sheet of text at the bottom (or at the side on a wide window) that explains what was on screen.
 
-import { SOURCES } from './sources.js';
-
 // A number and its % never part at the end of a line.
 const html = (text) => document.createRange().createContextualFragment(text.replace(/(\d) %/g, '$1&nbsp;%'));
-
-// Who says so, to open and read.
-export function cite(ids, copy) {
-  const name = (by) => copy.detail.by(by);
-  // The dot stays with the name before it when the line breaks
-  const one = (id, i) => `<span><a href="${SOURCES[id].url}" target="_blank" rel="noopener">${name(SOURCES[id].by)}</a>${i < ids.length - 1 ? ' ·' : ''}</span>`;
-  return ids.length ? `<cite>${copy.detail.source} ${ids.map(one).join(' ')}</cite>` : '';
-}
 
 export function openPanel(world) {
   const { host } = world;
