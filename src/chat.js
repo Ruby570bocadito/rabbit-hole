@@ -1,11 +1,10 @@
 // Alex sent you the flowers, and now writes again: they move, and it says a lot of stress. You have just learnt the trick and
-// you can't wait to tell. You are right, and it isn't what Alex needs: a person gets a question. And then some help to say
-// it: a paper with three gaps, which is the one you can write for yourself too.
+// you can't wait to tell. You are right, and it isn't what Alex needs: a person gets a question. And then, company to tell
+// somebody else.
 
 import { bunch } from './garden.js';
 import { Paper } from './paper.js';
 import { sound } from './sound.js';
-import { ink } from './yours.js';
 
 // Somebody with spines, and you can tell how they are. The face is in the styles, by `data-mood`
 const SPINES = Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2; const r = i % 2 ? 19 : 27; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('L');
@@ -72,9 +71,9 @@ export function chat({ place, words, stage, copy, step }) {
       await says(c.fine[said], 900);
       feels('sad');
       rabbit.act('doubt');
-      await pace.wait(500);
-      await writes(1500);
-      await pace.wait(450);
+      await pace.wait(400);
+      await writes(1300);
+      await pace.wait(400);
       sound.play('sniff');
       await words.ask(c.gone, [c.instead], { small: c.rule[said] });
       words.hush();
@@ -83,20 +82,15 @@ export function chat({ place, words, stage, copy, step }) {
     await pace.wait(350);
     feels('');
     await says(c.told, 900);
-    await pace.wait(900);
-    // You give the gaps, and Alex the words. The first one you already know: you asked
-    const own = bubble('me', `<span class="own"><b>${c.own}</b><span class="lines">${c.three.map(([line]) => `<span>${line.replace('…', '<i></i>')}</span>`).join('')}</span></span>`);
+    await words.answers([c.together]);
+    words.hush();
+    bubble('me', c.together);
     await pace.wait(450);
-    now.textContent = c.writing;
-    for (const [i, gap] of own.querySelectorAll('i').entries()) {
-      await ink(world, gap, c.three[i][1]);
-      await pace.wait(170);
-    }
-    now.textContent = '';
-    await says(c.thanks, 650);
+    await says(c.thanks, 800);
     feels('glad');
     sound.play('seeing');
     rabbit.feel('happy');
+    await pace.wait(350);
     await words.ask(c.about, [c.makes]);
     words.hush();
     await paper.back(world.phone);

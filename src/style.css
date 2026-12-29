@@ -199,15 +199,10 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .bubble.me > div { justify-content: flex-end; }
 .leaf .bubble p { max-width: 84%; margin-top: 7px; padding: 8px 13px 9px; border-radius: 6px 19px 18px 20px; background: #fffaf0; font-size: min(4.5cqw, 18px); font-weight: 600; line-height: 1.25; text-wrap: balance; transform-origin: 0 100%; animation: bubble .3s cubic-bezier(.2, 1.5, .4, 1) both; }
 .leaf .bubble.me p { border-radius: 19px 6px 20px 18px; background: #cfe7a0; transform-origin: 100% 100%; }
-.bubble canvas { display: block; width: min(100%, 165px); height: auto; margin: 0 auto 4px; }
 .film { display: block; width: min(58cqw, 225px); margin: -3px -8px -4px; border-radius: 12px; overflow: hidden; background: #1a1d2b; color: var(--cream); }
-.film canvas { width: 100%; height: min(23cqw, 90px); margin: 0; }
+.film canvas { display: block; width: 100%; height: min(23cqw, 90px); }
 .film b { display: block; padding: 5px 10px 7px; font-size: min(3.9cqw, 15px); line-height: 1.2; }
 /* A paper with three gaps, inside the chat */
-.own { display: block; margin: -2px -7px -3px; border-radius: 8px 13px 9px 12px; overflow: hidden; background: #fffaf0; rotate: -1deg; box-shadow: 0 2px 0 #0002; }
-.own b { display: block; padding: 5px 12px 6px; background: #a4e2f7; font: 800 min(4.3cqw, 17px)/1.15 var(--display); }
-.leaf .own .lines { display: block; min-height: 0; margin: 5px 12px 9px; font-size: min(4.3cqw, 17px); }
-.own .lines > span { display: block; }
 .bubble.typing p { display: flex; gap: 5px; padding: 13px 15px; }
 .bubble.typing i { width: 8px; height: 8px; border-radius: 50%; background: #7b8498; animation: typing 1s ease-in-out infinite; }
 .bubble.typing i:nth-child(2) { animation-delay: .15s; }

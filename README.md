@@ -1,9 +1,9 @@
 # Rabbit Hole
 
-![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper. Then Alex writes again: the flowers say that they have a lot of stress. The answer that works is a question, how are you doing?, and a paper with three gaps helps them say it. The mole has never thought of asking, and he asks you too.](docs/story.webp)
+![A friend, Alex, writes: look at this. The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". Then Alex writes again: they move for me too, it says I have a lot of stress. Saying that it's fake makes Alex stop writing. Asking "how are you doing?" works, and a paper with three gaps helps them say it. The rabbit falls down a hole, into the dark. Lights turn, and a yellow one seems to go out. A hand counts them, one, two, three, and gives it another paper all the same: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper, and the mole, with no paper left, has to ask: how are you?](docs/story.webp)
 
 A friend sends you some flowers. **Are they moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
-Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. So who hands out these papers?
+Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. You run to tell your friend. And being right isn't what your friend needs.
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
@@ -19,14 +19,14 @@ leaves the page.
 
 1. **Look at the flowers and answer.** If they spin for you, rub one with your finger. Without the yellow it stops, and your result
    changes without you.
-2. **Go down and see who hands out the papers.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and
-   touch a yellow one when it goes out.
-3. **Turn on the light.** Doctor Mole can hardly see. His next patient is a rock: the lights gave it the same paper as you, and now
+2. **Tell Alex.** The friend who sent you the flowers writes again: *it says i have a lot of stress*. You can laugh, say that it's fake, or
+   ask how they are. Two of the three make Alex stop writing.
+3. **Go down and see who makes these tests.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and
+   press the button when a yellow one goes out.
+4. **Turn on the light.** Doctor Mole can hardly see. His next patient is a rock: the lights gave it the same paper as you, and now
    it is about to pass *ten seconds without breathing, healthy lungs*.
-4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
-   words, for a doctor or someone you trust. The rabbit eats the other one, and keeps yours behind its ear.
-5. **Answer Alex.** The friend who sent you the flowers writes again: *it says i have a lot of stress*. You can send the joke about the
-   rock, tell them that it's fake, or ask how they are. Two of the three make Alex stop writing.
+5. **Turn your paper over, and eat it.** ADHD is real, and that test isn't. Doctor Mole has no paper left, so he has to ask: *how are you?*
+   If the answer is *so-so*, you write a paper of your own: three taps, in your words, for a doctor or someone you trust.
 6. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
@@ -49,7 +49,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, I don't know how to tell my mom. And a paper with three gaps that Alex has filled in: like this since September, it happens in class, it's hard to sleep"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to talk about my attention, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
+<img src="docs/dark.jpg" height="400" alt="In the dark, three yellow lights that somebody has counted, one, two, three, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="400" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/chat.jpg" height="400" alt="A chat with Alex: not great, since September, and I don't know how to say it. And a paper with three gaps that Alex has filled in: like this since September, it happens in class, it's hard to sleep"> <img src="docs/yours.jpg" height="400" alt="Down in the burrow, a paper that you write: I want to tell you how I'm feeling, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -66,10 +66,10 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
   [the WHO warned](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters).
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
-still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story Alex writes *"they move for
-me. it says i have a lot of stress"*. By then you know the trick, and you want to tell them. Say that it's fake, and Alex says *"oh. ok"*, starts
-to write something, and deletes it. Send the rock, and the same happens. **The test is fake, and what Alex feels isn't.** Ask *"how are you
-doing?"*, and Alex tells you. Being right about the test was the easy part.
+still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story you have just found the trick,
+and you can't wait to tell Alex, who writes first: *"they move for me. it says i have a lot of stress"*. Say that it's fake, and Alex says
+*"oh. ok"*, starts to write something, and deletes it. Laugh, and the same happens. **The test is fake, and what Alex feels isn't.** Ask *"how are
+you doing?"*, and Alex tells you. Being right about the test was the easy part.
 
 But Alex doesn't know how to say it at home. So you send a paper with three gaps, and Alex fills them in: *Like this since
 September. It happens in class. It's hard to sleep.* No test asks that, and it is what
@@ -77,10 +77,10 @@ September. It happens in class. It's hard to sleep.* No test asks that, and it i
 [the NIMH](https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider) advise you to write down before you talk to
 a doctor: when it started, when it happens, and how it affects your day.
 
-The mole has been watching, and he asks you the one thing that no test asked: *How are you?* He doesn't write it down. If you are
-fine, the next button sends the flowers to somebody else.
+At the end it is your turn. You have eaten the last paper, so the mole has to ask you the one thing that no test asked: *How are you?* He
+doesn't write it down. If you are fine, the next button sends the flowers to somebody else.
 
-If you are not, or if the test could be right about you, **you write the next paper yourself**, with the same three gaps. For how long? Where?
+If you are not, **you write the next paper yourself**, with the same three gaps. For how long? Where?
 What gets harder? Three taps, and it says it in your words: *It's been like this for months. It happens in class or at work. It's hard
 to sleep.* You can send it to a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait. It is
 the only paper that nobody eats. The same three questions are behind *Worried about something?*, on every screen.

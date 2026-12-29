@@ -56,7 +56,7 @@ export function yours({ place, words, stage, copy, step }) {
 }
 
 // It writes itself, like a pen: what is left of the word has its place from the start
-export async function ink(world, gap, text) {
+async function ink(world, gap, text) {
   const line = gap.parentElement;
   if (!text) { line.remove(); return; }
   line.parentElement.setAttribute('aria-busy', 'true');

@@ -187,5 +187,5 @@ function rubbing({ world, stage, garden, still, first }) {
 }
 
 const WHERE = { x: HOLE + 52, y: 30 }; // the hand comes out here
-const REST = 3600;
+const REST = 9000;
 const LIP = 11; // how far the grass hangs
