@@ -80,14 +80,18 @@ export async function opening({ place, stage, copy, step, still }) {
   /* ---- A picture that doesn't move at all ---- */
 
   step('start');
-  const far = () => world.cut(world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 });
+  // The grass hangs down a little, and it ends above the words in any window
+  const above = (view) => ({ ...view, ay: Math.min(view.ay, (says.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
+  const far = () => world.cut(above(world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
+  const answer = ask(f.ask, f.small, f.answers);
   far();
   rabbit.lookUp(true);
   rabbit.settle();
   world.frozen = true;
   const resized = new ResizeObserver(() => { if (world.frozen) far(); });
   resized.observe(stage);
-  const moves = 1 - await ask(f.ask, f.small, f.answers); // 1, they move; 0, they don't
+  resized.observe(says);
+  const moves = 1 - await answer; // 1, they move; 0, they don't
   resized.disconnect();
   world.frozen = false;
   sound.wake();
@@ -150,4 +154,5 @@ export async function opening({ place, stage, copy, step, still }) {
   return { moves, papers };
 }
 
-const WHERE = { x: HOLE + 52, y: 30 };
+const WHERE = { x: HOLE + 52, y: 30 }; // the hand comes out here
+const LIP = 11; // how far the grass hangs
