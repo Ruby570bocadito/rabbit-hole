@@ -1,0 +1,222 @@
+[
+  {
+    "test": "The spoon on the tongue",
+    "since": "2016",
+    "where": "viral sites and video",
+    "says": "Scrape your tongue with a spoon. Colour or smell means a sick organ.",
+    "rock": "cannot",
+    "result": "no tongue",
+    "behind": "Bad breath can have a medical cause. As a check-up it does not work.",
+    "by": "Snopes",
+    "url": "https://www.snopes.com/fact-check/scraping-tongue-spoon-diagnose/"
+  },
+  {
+    "test": "The window between your nails",
+    "since": "2019",
+    "where": "social media and press",
+    "says": "Put two fingernails together. No diamond of light means clubbed fingers, a sign of lung disease.",
+    "rock": "cannot",
+    "result": "no nails",
+    "behind": "A real sign, with many causes.",
+    "by": "Roy Castle Lung Cancer Foundation",
+    "url": "https://roycastle.org/simple-test-for-lesser-known-lung-cancer-symptom/"
+  },
+  {
+    "test": "Baking soda and a burp",
+    "since": "2025",
+    "where": "TikTok",
+    "says": "Drink it. No burp in five minutes means low stomach acid.",
+    "rock": "cannot",
+    "result": "cannot drink",
+    "behind": "A rough clue. It has to be confirmed.",
+    "by": "Cleveland Clinic",
+    "url": "https://my.clevelandclinic.org/health/diseases/23392-hypochlorhydria"
+  },
+  {
+    "test": "Thumb across the palm",
+    "since": "2024",
+    "where": "TikTok",
+    "says": "If your thumb goes past the edge of your palm, you may have a hidden aneurysm.",
+    "rock": "cannot",
+    "result": "no hand",
+    "behind": "A real study of 305 patients. Most people who can do it have none.",
+    "by": "Yale News",
+    "url": "https://news.yale.edu/2021/05/25/all-favor-test-aortic-aneurysms-raise-your-hand"
+  },
+  {
+    "test": "The magnet",
+    "since": "2021",
+    "where": "Facebook and video",
+    "says": "A magnet sticks where you got the COVID vaccine: there is metal in it.",
+    "rock": "cannot",
+    "result": "no arm",
+    "behind": "Nothing in the vaccine attracts a magnet.",
+    "by": "Full Fact",
+    "url": "https://fullfact.org/online/covid-vaccine-magnet/"
+  },
+  {
+    "test": "Ten seconds without air",
+    "since": "2020",
+    "where": "Facebook and WhatsApp",
+    "says": "Ten seconds without coughing means healthy lungs and no infection.",
+    "rock": "healthy",
+    "result": "healthy lungs, no infection",
+    "behind": "No evidence that it works.",
+    "by": "Full Fact",
+    "url": "https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/"
+  },
+  {
+    "test": "The spinning dancer",
+    "since": "2007",
+    "where": "viral test",
+    "says": "The way she turns says which half of your brain you use.",
+    "rock": "silent",
+    "result": "it says nothing about somebody who sees no dancer",
+    "behind": "It depends on how the eye reads a flat picture.",
+    "by": "Queen’s University",
+    "url": "https://www.eurekalert.org/news-releases/540121"
+  },
+  {
+    "test": "Ten seconds on one leg",
+    "since": "2022",
+    "where": "social media and press",
+    "says": "Can’t do it? Nearly twice the risk of dying early.",
+    "rock": "something",
+    "result": "almost double the risk of dying early",
+    "behind": "A real study of about 1,700 people. It does not say why.",
+    "by": "Harvard Health",
+    "url": "https://www.health.harvard.edu/healthbeat/can-a-10-second-balance-test-predict-longevity"
+  },
+  {
+    "test": "Sit on the floor and get up",
+    "since": "2024",
+    "where": "X",
+    "says": "Fail, and you are more likely to die in six years.",
+    "rock": "something",
+    "result": "more likely to die in six years",
+    "behind": "A real study. It measures strength and mobility.",
+    "by": "Snopes",
+    "url": "https://www.snopes.com/fact-check/sit-to-stand-test/"
+  },
+  {
+    "test": "Find the camel",
+    "since": "2019",
+    "where": "WhatsApp",
+    "says": "If you can’t see it, you are at risk of Alzheimer’s.",
+    "rock": "something",
+    "result": "at risk of Alzheimer’s",
+    "behind": "Somebody added the camel to an old picture.",
+    "by": "BOOM Live",
+    "url": "https://www.boomlive.in/will-finding-a-camel-in-an-image-help-in-diagnosing-risk-of-alzheimers"
+  },
+  {
+    "test": "The yawn",
+    "since": "2015",
+    "where": "viral articles and video",
+    "says": "If yours doesn’t spread to them, they are a psychopath.",
+    "rock": "something",
+    "result": "a psychopath",
+    "behind": "A real study of 135 students. Its author warned against reading it this way.",
+    "by": "Baylor University",
+    "url": "https://www.eurekalert.org/news-releases/874751"
+  },
+  {
+    "test": "Cortisol face",
+    "since": "2024",
+    "where": "TikTok",
+    "says": "A round face means too much stress.",
+    "rock": "cannot",
+    "result": "no face",
+    "behind": "No such diagnosis. A round face can come from an illness or a medicine.",
+    "by": "Ohio State University",
+    "url": "https://health.osu.edu/health/skin-and-body/is-cortisol-face-real"
+  },
+  {
+    "test": "Peanut butter",
+    "since": "2013",
+    "where": "viral article",
+    "says": "If your left nostril can’t smell it, it is Alzheimer’s.",
+    "rock": "cannot",
+    "result": "no nose",
+    "behind": "A small study that another team could not repeat.",
+    "by": "Snopes",
+    "url": "https://www.snopes.com/can-you-use-peanut-butter-to-diagnose-alzheimers-disease/"
+  },
+  {
+    "test": "Iodine on the skin",
+    "since": "2023",
+    "where": "viral video",
+    "says": "If the stain fades, you lack iodine.",
+    "rock": "cannot",
+    "result": "no skin",
+    "behind": "It fades because it evaporates.",
+    "by": "NewsMeter",
+    "url": "https://newsmeter.in/fact-check/does-the-iodine-patch-test-provide-accurate-results-719709"
+  },
+  {
+    "test": "The crease in your earlobe",
+    "since": "2024",
+    "where": "TikTok and press",
+    "says": "It means heart trouble.",
+    "rock": "cannot",
+    "result": "no ears",
+    "behind": "Studied, and not enough to tell you anything about one person.",
+    "by": "McGill University",
+    "url": "https://www.mcgill.ca/oss/article/health-quackery/mark-heart-attack-your-ear"
+  },
+  {
+    "test": "The picture that moves",
+    "since": "2017",
+    "where": "Facebook, Twitter and Reddit",
+    "says": "If it stays still you are calm. If it moves, you are stressed.",
+    "rock": "healthy",
+    "result": "calm",
+    "behind": "A designer drew it. It has nothing to do with stress.",
+    "by": "Lead Stories",
+    "url": "https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html"
+  },
+  {
+    "test": "Blue muffins",
+    "since": "2021",
+    "where": "TikTok",
+    "says": "How long the colour takes to come out tells you how healthy your gut is.",
+    "rock": "cannot",
+    "result": "cannot eat",
+    "behind": "Researchers do measure it this way.",
+    "by": "Nationwide Children’s Hospital",
+    "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2021/09/the-red-poop-challenge"
+  },
+  {
+    "test": "Pinch your skin",
+    "since": "2022",
+    "where": "TikTok",
+    "says": "If it stays up, you are dehydrated.",
+    "rock": "cannot",
+    "result": "no skin",
+    "behind": "A real sign that doctors use.",
+    "by": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003281.htm"
+  },
+  {
+    "test": "How many push-ups",
+    "since": "2019",
+    "where": "press, shared around",
+    "says": "Ten or fewer put you in the group with the most heart trouble.",
+    "rock": "something",
+    "result": "the group with the most heart trouble",
+    "behind": "A real study, of 1,104 male firefighters.",
+    "by": "Harvard Health",
+    "url": "https://www.health.harvard.edu/staying-healthy/more-push-ups-may-mean-less-risk-of-heart-problems"
+  },
+  {
+    "test": "A white eye in a photo",
+    "since": "2015",
+    "where": "Facebook",
+    "says": "A white glow with flash could be cancer.",
+    "rock": "cannot",
+    "result": "no eyes",
+    "behind": "Real: it is worth having it looked at. Often it is nothing.",
+    "by": "American Academy of Ophthalmology",
+    "url": "https://www.aao.org/eye-health/diseases/diagnosing-children-from-photographs"
+  }
+]
