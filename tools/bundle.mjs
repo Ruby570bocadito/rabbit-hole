@@ -3,9 +3,10 @@
 // url("fonts/x.woff2") travel inside it. Its own rules forbid the browser to
 // connect to anything: "nothing leaves this page" is not only a promise.
 // Usage: node tools/bundle.mjs [name]
+// With SITE=https://somewhere/ the page also says where the picture for its link is: chats only take a whole address.
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,7 +39,9 @@ const style = readFileSync(join(root, 'src/style.css'), 'utf8').replace(/url\("?
   `url("data:font/woff2;base64,${readFileSync(join(root, 'src', file)).toString('base64')}")`);
 const inline = `\n(() => {\n${script}\n})();\n`.replace(/\r\n/g, '\n');
 const rules = ["default-src 'none'", `script-src 'sha256-${createHash('sha256').update(inline).digest('base64')}'`, "style-src 'unsafe-inline'", 'img-src data:', 'font-src data:', "base-uri 'none'", "form-action 'none'"].join('; ');
+const { SITE } = process.env;
 const page = readFileSync(join(root, 'index.html'), 'utf8')
+  .replace('<title>', () => (SITE ? `<meta property="og:url" content="${SITE}">\n<meta property="og:image" content="${SITE}link.jpg">\n<title>` : '<title>'))
   .replace('<meta charset="utf-8">', () => `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${rules}">`)
   .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>\n${style}</style>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script>${inline}</script>`);
@@ -48,4 +51,5 @@ if (/(src|href)="(?!#|data:)/.test(page.replace(/<script>[\s\S]*<\/script>/, '')
 mkdirSync(join(root, 'dist'), { recursive: true });
 const out = `dist/${process.argv[2] ?? 'rabbit-hole'}.html`;
 writeFileSync(join(root, out), page);
+copyFileSync(join(root, 'link.jpg'), join(root, 'dist/link.jpg'));
 console.log(`${out}  ${(page.length / 1024).toFixed(0)} KB, ${done.size} modules`);
