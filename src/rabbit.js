@@ -2,7 +2,7 @@
 // quite still. What has bones moves first; ears, cheeks and tail hear about it late.
 // Local units: it sits on (0, 0), the head ends near y = -108 and the ears near -175.
 
-import { C, Spring, at, clamp, fill, line, loop, mix, oval } from './ink.js';
+import { C, Spring, at, clamp, daisy, fill, line, loop, mix, oval } from './ink.js';
 import { wide } from './mole.js';
 import { slip } from './slip.js';
 
@@ -59,6 +59,8 @@ const MOODS = {
   doubt: { lt: -5, lb: 4, rt: 50, rb: 74, brow: 0.8, wink: 0.42, tilt: 10, skew: 0.9, grin: -0.1, gx: 0.5, gy: -0.5, R: [15, -44] },
   dizzy: { lt: -36, lb: 62, rt: 30, rb: 84, dizzy: 1, grin: -0.3, open: 0.3, skew: 0.5, L: [-29, -13], R: [29, -13] },
   falling: { lt: -9, lb: 5, rt: 10, rb: -4, lids: 0, wide: 0.2, brow: 1, worry: 0.45, open: 0.9, oh: 0.25, grin: 0.5, air: 1, pl: 1, pr: 1, L: [-49, -80], R: [49, -80] },
+  hanging: { lt: -4, lb: 2, rt: 4, rb: -2, lids: 0, wide: 0.22, brow: 1, oh: 0.35, open: 0.25, air: 1, pl: 0.4, pr: 0.4, L: [-34, -44], R: [34, -44] },
+  flying: { lt: -34, lb: -44, rt: 32, rb: 46, lids: 0, wide: 0.12, brow: 0.9, grin: 1, open: 0.9, air: 1, pl: 1, pr: 1, gy: -0.5, L: [-44, -80], R: [44, -80] },
   glued: { lids: 0.2, nod: 0.3, tilt: 3, gy: 0.75, gx: 0.2, grin: 0.3 },
   bored: { lt: -36, lb: -56, rt: 32, rb: 98, lids: 0.46, nod: 0.3, gy: 0.5, grin: -0.3 },
   sees: { lt: -16, lb: 9, rt: 19, rb: 92, lids: 0, wide: 0.12, brow: 0.6, nod: -1.05, gy: -0.85, grin: 0.75, open: 0.5, oh: 0.25, tilt: -4, L: [-8, -23], R: [8, -22] },
@@ -265,6 +267,7 @@ export class Rabbit {
     this.ready = false; // true: its paws wait for a phone that is still the page
     this.paper = null;
     this.own = null; // the paper that you wrote, behind its ear
+    this.daisy = null; // and at the other one, what somebody gave you
     this.bite = 0; // how much of the paper is really gone: `eaten` jumps, teeth do not
     this.bits = [];
     this.plus = {};
@@ -319,6 +322,7 @@ export class Rabbit {
     for (const [, s] of this.all) s.set(s.target);
     if (this.paper) { this.paper.pop.set(1); this.paper.turn.set(0); }
     this.own?.set(this.own.target);
+    this.daisy?.set(this.daisy.target);
   }
 
   step(dt) {
@@ -336,6 +340,7 @@ export class Rabbit {
     for (const [, s] of this.all) s.step(dt);
     if (this.paper) { this.paper.pop.step(dt); this.paper.turn.step(dt); }
     this.own?.step(dt);
+    this.daisy?.step(dt);
     this.#travel(dt);
     this.#drag(dt);
   }
@@ -367,12 +372,21 @@ export class Rabbit {
     this.kick({ lt: 260, rt: -120, tilt: -50 });
   }
 
+  // A flower at its ear, that gives a little
+  wear() {
+    this.daisy = Object.assign(new Spring(0.3, 300, 12), { target: 1 });
+    this.kick({ rt: 420, tilt: 60, squash: -2 });
+  }
+
+  // For a moment its eyes go along the lines
+  reading(ms) { this.reads = this.clock + ms / 1000; }
+
   // Somebody gives it a slip of paper, and it holds it up for you to read.
   take(text) {
     this.paper = { text, eaten: 0, eating: false, pop: Object.assign(new Spring(0.2, 260, 15), { target: 1 }), turn: new Spring(0, 90, 6) };
     this.paper.turn.speed = 130;
     this.bite = 0;
-    this.reads = this.clock + 1.7;
+    this.reading(1700);
     this.kick({ squash: 1.6, lt: -200, rt: 160 });
   }
 
@@ -446,11 +460,11 @@ export class Rabbit {
     if (!doing && c < this.glance.until) { gx += this.glance.x; gy += this.glance.y; to.look = this.glance.turn; to.tilt = mood.tilt + this.glance.tilt; }
     if (!doing && c < this.tap.until) to[this.tap.name] = max(0, sin((this.tap.until - c) * 26)) * (this.tap.name === 'fl' ? -17 : 17);
     const eating = Boolean(paper?.eating);
+    // It reads, line by line, over the edge
+    if (!eating && c < this.reads && !still) Object.assign(to, { nod: 0.2, gy: 0.95, gx: sin((this.reads - c) * 7.4) * 0.8, brow: 0.6, lids: 0.05 });
     if (paper) {
       to.legs = 1;
       to.tall = 0.03;
-      // It reads it, line by line, over the edge
-      if (!eating && c < this.reads && !still) Object.assign(to, { nod: 0.2, gy: 0.95, gx: sin((this.reads - c) * 7.4) * 0.8, brow: 0.6, lids: 0.05 });
       if (eating) {
         const chewing = !this.biting && this.bite > 0;
         Object.assign(to, {
@@ -663,6 +677,7 @@ export class Rabbit {
     if (this.own?.value > 0.02) at(ctx, -29 - v.turn * 4, -112, -30 + (v.lt + 10) * 0.5, this.own.value, this.own.value, () => note(ctx));
     this.#ear(ctx, v, -near);
     this.#ear(ctx, v, near);
+    if (this.daisy) at(ctx, 25 - v.turn * 4, -108, 14 + (v.rt - 10) * 0.35, this.daisy.value, this.daisy.value, () => daisy(ctx, 0, 0, 15, 10));
     const p = this.#skull(v);
     // Tufts of the cheeks, behind
     for (const s of [-1, 1]) {

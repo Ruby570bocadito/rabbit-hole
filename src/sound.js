@@ -107,6 +107,8 @@ const EFFECTS = {
   buzz: 'drum 150+150+150+150+150 .6 .02 0 .034, knock 420+420+420+420 .16 0 0 .04',
   brush: 'air 1900>2700 .22 .05',
   sent: 'air 700>1900 .3 .05, glass 5 .16 .1 .05',
+  giggle: 'bird 900>1300+1000>1450+850>1200 .09 .14 0 .12',
+  sigh: 'air 800>1300 .2 .2, air 1250>430 .3 .45 .28',
 };
 
 // Four claws that never arrive together, and what they loosen

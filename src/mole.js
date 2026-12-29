@@ -159,7 +159,7 @@ export function wide(t) {
 const BELLY = { x: 78, y: -74, turn: -106, elbow: -0.75, palm: 0, spread: 0.15, fold: 0, index: 0, grip: 0, body: 1, head: 0 };
 const UP = { x: 134, y: -190, turn: 6, elbow: 1, palm: 1, spread: 0.85, body: 0.4 };
 const CARRY = { x: 112, y: -86, turn: 6, elbow: 1, palm: 1, grip: 1, body: 0.8, spread: 0.4 };
-const STAND = { lean: 0, hip: 0, hop: 0, squash: 0, shrug: 0, turn: 0, own: 0, tilt: 0, nod: 0, sniff: 0, joy: 0, wink: 0, brow: 0, smile: 0.35, open: 0, round: 0 };
+const STAND = { lean: 0, hip: 0, hop: 0, squash: 0, shrug: 0, turn: 0, own: 0, tilt: 0, nod: 0, sniff: 0, joy: 0, wink: 0, look: 0, brow: 0, smile: 0.35, open: 0, round: 0 };
 
 const leap = (t, from, long, high) => (t > from && t < from + long ? 4 * high * ((t - from) / long) * (1 - (t - from) / long) : 0);
 
@@ -249,6 +249,46 @@ const POSES = {
     put(l, { x: 150 + max(0, sin(t * 2.2 - 1.4)) * 4, y: -66, turn: 58, elbow: 1, palm: 1, spread: 0.8, body: 0.2 });
     put(b, { lean: -6, hip: -6, turn: -0.62, own: 1, tilt: -5, nod: -4, smile: 0.8, joy: 0.6 });
   }],
+  // An ear on the rock. It is a very quiet patient
+  listen: [0, 1, (t, l, r, b) => {
+    put(l, { x: 176, y: -84, turn: 78, elbow: -0.6, spread: 0.3, body: 0 });
+    put(b, { lean: -17, hip: -30, turn: -0.35, own: 1, tilt: -21, nod: -2, brow: t > 0.45 ? 1.2 : 0.3, smile: 0, round: 0.4 });
+  }],
+  // And on goes the paper
+  slap: [1.5, 0.5, (t, l, r, b) => {
+    put(l, t < 0.2 ? { x: 118, y: -196, turn: 16 } : { x: 184, y: -122, turn: 92 }, { elbow: -0.5, palm: 1, grip: 1, body: 0 });
+    put(b, t < 0.2 ? { lean: 5, hip: 5, squash: -0.05 } : { lean: -10, hip: -13, squash: t < 0.34 ? 0.1 : 0 }, { turn: -0.72, own: 1, tilt: -6, nod: 2, joy: 1, smile: 1.1 });
+  }],
+  // It has run out of papers: two empty hands. So it bends down and, for once, it opens its eyes
+  ask: [0, 1.8, (t, l, r, b) => {
+    if (t < 0.8) {
+      put(l, { x: 104, y: -96, turn: 34, elbow: 0.7, palm: 1, spread: 0.8, body: 0.5 });
+      put(b, { brow: 1.3, round: 1, open: 0.5, nod: 3, turn: -0.45, own: 1, shrug: 0.5 });
+    } else {
+      put(l, { x: 58, y: -50, turn: -98, elbow: -0.6 });
+      put(b, { lean: -15, hip: -22, turn: -0.66, own: 1, tilt: -5, nod: -9, look: t > 1.05 ? 1 : 0, brow: 1, smile: 0.5 });
+    }
+    put(r, l);
+  }],
+  // Two small nods: it has heard you
+  hear: [0, 1.4, (t, l, r, b) => {
+    if (t > 0.8) put(l, { x: 148 + max(0, sin(t * 2.2 - 1.4)) * 4, y: -62, turn: 58, elbow: 1, palm: 1, spread: 0.8, body: 0.2 });
+    put(b, { lean: -13, hip: -19, turn: -0.64, own: 1, tilt: -7, nod: -7 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), look: 1, brow: 0.9, smile: 0.6 });
+  }],
+  glad: [0, 1, (t, l, r, b) => {
+    put(b, { lean: -11, hip: -14, turn: -0.62, own: 1, tilt: 4, nod: -4 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), look: t < 0.2 ? 1 : 0, joy: t < 0.2 ? 0 : 1, brow: 0.8, smile: 1.2 });
+  }],
+  // Up you go
+  toss: [2.6, 0.7, (t, l, r, b) => {
+    if (t < 0.24) {
+      put(l, { x: 158, y: -26, turn: 64, elbow: -0.4, palm: 1, spread: 0.6, body: 0 });
+      put(b, { lean: -13, hip: -17, squash: 0.17, turn: -0.6, own: 1, nod: -9, smile: 0.8 });
+    } else {
+      put(l, UP, { x: 150, y: -214, turn: 12 + sin(t * 15) * (t > 0.9 ? 12 : 3), spread: 1, body: 0.2 });
+      put(r, UP, { x: 118, y: -190 });
+      put(b, { hop: leap(t, 0.24, 0.5, 40), nod: 12, joy: 1, open: 1, smile: 1, brow: 1, turn: -0.4, own: 1, tilt: -4 });
+    }
+  }],
   // Its two hands on an edge, to see you better. It does not see you
   edge: [0, 1, (t, l, r, b, yawning) => {
     const long = yawning > 0.1 && yawning < 0.8; // a yawn needs a good grip
@@ -259,7 +299,7 @@ const POSES = {
 };
 
 const ARM_SPRINGS = { x: [115, 15], y: [98, 13], turn: [140, 14], elbow: [90, 15], palm: [170, 21], spread: [240, 24], fold: [240, 24], index: [240, 24], grip: [260, 26], body: [90, 19], head: [90, 19] };
-const BODY_SPRINGS = { lean: [90, 12], hip: [70, 13], hop: [2400, 96], squash: [260, 14], shrug: [170, 16], turn: [95, 13], own: [110, 21], tilt: [80, 11], nod: [90, 12], sniff: [120, 20], joy: [200, 22], wink: [200, 22], brow: [200, 17], smile: [200, 18], open: [420, 32], round: [300, 30] };
+const BODY_SPRINGS = { lean: [90, 12], hip: [70, 13], hop: [2400, 96], squash: [260, 14], shrug: [170, 16], turn: [95, 13], own: [110, 21], tilt: [80, 11], nod: [90, 12], sniff: [120, 20], joy: [200, 22], wink: [200, 22], look: [170, 17], brow: [200, 17], smile: [200, 18], open: [420, 32], round: [300, 30] };
 const springs = (table, start) => Object.fromEntries(Object.entries(table).map(([k, [f, b]]) => [k, new Spring(start[k], f, b)]));
 
 const HEAD = 'M0 -98C58 -98 98 -58 108 -4C117 46 84 94 0 94C-84 94 -117 46 -108 -4C-98 -58 -58 -98 0 -98Z';
@@ -286,7 +326,7 @@ export class Mole {
     this.late = { sway: s(0, 12, 6), tuft: s(0, 130, 7), glass: s(0, 210, 6), say: s(0, 190, 27), card: s(1, 260, 17) };
     this.all = [this.n, this.b, this.late, ...this.arms].flatMap((set) => Object.values(set));
     this.goal = [{}, {}, {}];
-    put(this, { clock: 0, age: 0, act: 'rest', since: 0, sniffing: 1, yawning: 0, talking: false, doctor: false, holding: null, top: 0 });
+    put(this, { clock: 0, age: 0, act: 'rest', since: 0, sniffing: 1, yawning: 0, talking: false, doctor: false, holding: null, gave: false, top: 0 });
   }
 
   pose(name) { put(this, { act: POSES[name] ? name : 'rest', age: 0, since: performance.now(), fresh: true }); }
@@ -545,7 +585,7 @@ export class Mole {
     for (const [x, y, z, r] of [[-56, -62, 52, 5], [-44, -74, 48, 3.4], [68, -56, 46, 4.4]]) { const [cx, cy] = spot(x, y, z); oval(ctx, CRUMB, cx, cy, r, r * 0.8, -0.5); }
     if (this.doctor) this.#kit(ctx, head, spot);
     const [dx, dy] = spot(44, -83, 26);
-    at(ctx, dx, dy, 15 + n.daisy.value, 1, 1, () => {
+    if (!this.gave) at(ctx, dx, dy, 15 + n.daisy.value, 1, 1, () => {
       line(ctx, '#7eae34', 5, 'M0 6Q-6 -10 1 -26');
       daisy(ctx, 2, -32, 20, 10);
     });
@@ -588,6 +628,15 @@ export class Mole {
         oval(ctx, which < 0 ? '#543a61' : '#3b2647', 0, 0, 23, 19);
         put(ctx, { strokeStyle: CLAW, lineWidth: 5.4, lineCap: 'round' });
         const [end, mid] = [mix(-1, 5, joy), mix(15, -14, joy)];
+        // Open, once: small, shiny, and on you
+        const look = b.look * (this.clock % 3.3 < 0.12 ? 0.15 : 1) * (1 - joy);
+        if (look > 0.12) {
+          oval(ctx, '#fffaf0', 0, 0, 17, 16.5 * look);
+          oval(ctx, '#1a1d2b', -4, 2.5 * look, 11, 11.8 * look);
+          oval(ctx, '#ffffff', -8, -3 * look, 4, 4 * look);
+          oval(ctx, '#ffffff', 0, 7.5 * look, 1.9, 1.9 * look);
+          return;
+        }
         ctx.beginPath();
         ctx.moveTo(-13.5, end);
         ctx.quadraticCurveTo(0, mid, 13.5, end);
