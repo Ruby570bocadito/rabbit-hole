@@ -125,7 +125,7 @@ test('every test has sources, and every source has something to look for', () =>
       assert.ok(sources.length, id);
       for (const s of sources) assert.ok(SOURCES[s], `${id}: ${s}`);
     }
-    for (const s of [...copy.own.sources, ...copy.catch.whySources, ...copy.send.sources]) assert.ok(SOURCES[s], s);
+    for (const s of [...copy.own.sources, ...copy.catch.whySources, ...copy.send.sources, ...copy.sheet.sources]) assert.ok(SOURCES[s], s);
   }
   for (const [id, { url, check }] of Object.entries(SOURCES)) {
     assert.match(url, /^https?:\/\//, id);

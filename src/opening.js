@@ -1,6 +1,7 @@
-// The first minute, up in the meadow. The flowers seem to spin and they are perfectly still. Nobody says this is a test
-// until its paper comes out of the ground. Then the yellow goes away, and the same test changes its mind about you.
+// The first minute, up in the meadow. A friend has sent you some flowers: they seem to spin, and they are perfectly still.
+// Nobody says this is a test until its paper comes out of the ground. Then the yellow goes away, and the same test changes its mind about you.
 
+import { ALEX } from './chat.js';
 import { C, Spring, at } from './ink.js';
 import { HOLE } from './plot.js';
 import { RULES } from './rules.js';
@@ -59,6 +60,8 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   /* ---- A picture that doesn't move at all ---- */
 
   step('start');
+  const from = Object.assign(document.createElement('p'), { className: 'ping', innerHTML: `${ALEX.replace('>', ' data-mood="glad">')}<span><b>${copy.chat.name}</b>${copy.chat.look}</span>` });
+  stage.prepend(from); // it is the first thing that you read
   let far = () => world.cut(above(world, words, world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
   const answer = ask(f.ask, f.small, f.answers, true);
   far();
@@ -70,6 +73,8 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   resized.observe(words.box);
   document.fonts.ready.then(async () => { await place.rehearse(); if (!world.frozen) return; ready(); sound.build(); });
   let moves = 1 - await answer; // 1, they move; 0, they don't
+  from.classList.add('gone');
+  setTimeout(() => from.remove(), 400);
   // On a small screen, or from far away, they look still. Closer, the same flowers may not
   let nearer = false;
   if (!moves) {

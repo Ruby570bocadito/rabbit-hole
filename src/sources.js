@@ -25,6 +25,9 @@ export const SOURCES = {
   canada: source('9-8-8 Canada', 'How to get help for someone else', 'https://988.ca/', /how to get help for someone else/i),
   line: source('Ministerio de Sanidad', 'Línea 024', 'https://www.sanidad.gob.es/linea024/home.htm', /familiares y allegados/i),
   rise: source('Snopes, 2024', 'Can the sit-to-stand test predict your longevity?', 'https://www.snopes.com/fact-check/sit-to-stand-test/', /2,002 people aged 51 to 80/i),
+  // What to write down for a doctor
+  gp: source('YoungMinds', 'How to speak to your GP', 'https://www.youngminds.org.uk/young-person/your-guide-to-support/how-to-speak-to-your-gp/', /when they happen, and how they affect your daily life/i),
+  tell: source('NIMH', 'Tips for talking with your health care provider', 'https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider', /be specific about when they started/i),
   // A yawn
   yawns: source('YourTango', 'You can immediately tell if someone is a psychopath just by doing this around them', 'https://www.yourtango.com/self/are-yawns-contagious-psychopaths-research-reveals-truth', /the psychopath will not .catch. a yawn/i),
   rundle: source('Baylor University, 2015', 'People with psychopathic traits are less likely to catch a contagious yawn', 'https://www.eurekalert.org/news-releases/874751', /the other person is a psychopath/i),

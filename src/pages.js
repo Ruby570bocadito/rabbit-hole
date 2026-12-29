@@ -107,7 +107,8 @@ export async function sheet({ stage, copy, attention, back }) {
     <p class="mine" aria-live="polite">${s.three.map(([q]) => q).join(' ')}</p>
     ${room ? `<p class="lead">${s.alone} <b>${where}</b></p>` : picks}
     <div class="foot"><button class="go other again" type="button">${back ?? s.again}</button>${room ? '' : `<button class="go copy" type="button" aria-live="polite">${s.copy}</button>`}</div>
-    <p class="help">${s.help}</p><details${room ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>`;
+    <p class="help">${s.help}</p><details${room ? ' open' : ''}><summary>${s.said[0]}</summary><p>${s.said[1]}</p></details>
+    <details><summary>${copy.why(s.sources.length)}</summary><p>${s.advice}</p>${cite(s.sources, copy)}</details>`;
   stage.append(paper);
   paper.focus({ preventScroll: true });
   if (!back) sound.bed('cave', 0, 2);
