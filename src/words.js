@@ -25,12 +25,15 @@ export class Words {
     said.classList.toggle('mole', mole);
     said.classList.toggle('none', !text);
     said.style.setProperty('--tail', `${Math.round(tail * 100)}%`);
-    $(box, 'h2').textContent = text;
+    const h2 = $(box, 'h2');
+    const lines = (text || '').split('\n');
+    h2.textContent = lines[0];
+    // Sentences with their own line are balanced one by one, so that no word ends up alone
+    if (lines[1]) h2.replaceChildren(...lines.flatMap((one) => [Object.assign(document.createElement('span'), { textContent: one }), ' ']));
     $(box, 'p').textContent = small;
     $(box, 'small').innerHTML = help;
     $(box, '.answers').replaceChildren();
     // The bubble is as wide as its words, also when they take two lines
-    const h2 = $(box, 'h2');
     h2.style.width = '';
     if (mole) {
       const range = document.createRange();
