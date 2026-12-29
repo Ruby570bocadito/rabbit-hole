@@ -56,8 +56,8 @@ test('no game says what it is until it is over', () => {
       assert.doesNotMatch(shown, /\btest|diagn|psic|psych|tdah|adhd/i, `${name} ${id}`);
     }
     // And in the dark nobody warns you either
-    const { dark, moves, stare, gone } = copy.story;
-    assert.doesNotMatch([dark, moves, stare, gone].join(' '), /\btest|tdah|adhd|atenci|attention/i, name);
+    const { dark, moves, stare, one, gone } = copy.story;
+    assert.doesNotMatch([dark, moves, stare, one, gone].join(' '), /\btest|tdah|adhd|atenci|attention/i, name);
   }
 });
 
@@ -72,7 +72,7 @@ test('everything in the hall hides a test, and there is no test without a place'
 
 test('the rock gets the papers that the rules give to a rock', () => {
   for (const copy of Object.values(LANGUAGES)) {
-    assert.deepEqual(copy.story.rock.map(([id]) => RULES[id](STONE)), ['fine', 'maybe', 'maybe']);
+    assert.deepEqual(copy.story.rock.map(([id]) => RULES[id](STONE)), ['fine', 'maybe']);
     for (const [id, line, answer] of copy.story.rock) assert.ok(copy.tests[id].papers[RULES[id](STONE)] && line && answer, id);
   }
 });

@@ -68,17 +68,29 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
     world.until((dt) => { past += dt; draw(Math.min(1, past / ms)); return past >= ms; }, Infinity).then(resolve);
   });
   const look = (x, y) => { eyes.x.target = x; eyes.y.target = y; };
+  // Anywhere on the screen. The first moment doesn't count: that finger was in a hurry
+  const touched = () => new Promise((resolve) => {
+    const from = lights.clock;
+    const touch = (e) => {
+      if (words.held || lights.clock - from < 2.5 || e.target.closest('button, a')) return;
+      stage.removeEventListener('pointerdown', touch);
+      if (lights.turning) resolve(1);
+    };
+    stage.addEventListener('pointerdown', touch);
+  });
   const pop = (i) => grow(260, (k) => { lights.on.yellow[i] = k < 0.7 ? k * 1.9 : 1.33 - (k - 0.7) * 1.1; }).then(() => { lights.on.yellow[i] = 1; });
 
   return {
     async play() {
       step('dark');
-      await pace.wait(650);
+      await pace.wait(400);
       eyes.open.target = 1;
       for (const [x, ms] of [[-1, 380], [1, 420], [0, 100]]) { look(x, 0); await pace.wait(ms); }
       look(0.9, 0.2);
-      await says(t.dark, { tail: 0.72 });
+      const hello = says(t.dark, { tail: 0.72 });
+      await pace.wait(1500); // the lights come on while he is still talking
       let skip = false;
+      if (still) await hello;
       if (still) skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
       // One after another
       look(0.8, -1);
@@ -95,15 +107,14 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
         eyes.still = true; // nothing else moves
         const from = lights.clock;
         const timer = setInterval(() => { lights.ring = (lights.clock - from) * 1000 / LONG; }, 60);
-        await pace.wait(3600, true);
-        words.hush();
-        await pace.wait(LONG - 3600, true);
+        // One of them goes out: you say so, without looking away
+        const seen = await Promise.race([words.answers([t.one]), touched(), pace.wait(LONG, true).then(() => null)]);
         clearInterval(timer);
         lights.ring = 0;
         eyes.still = false;
         sound.bed('scratch', 0, 0.4);
-        step('count');
-        gone = await words.ask(t.gone, ['0', '1', '2', '3']);
+        if (seen === null) step('count');
+        gone = seen === null ? await words.ask(t.gone, ['0', '1', '2', '3']) : 1;
       }
       /* ---- And its paper ---- */
       step('paper');
@@ -129,24 +140,23 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       lights.turning = false;
       grow(500, (k) => { lights.on.blue = 1 - k; });
       eyes.open.target = 1;
-      says(t.count, { tail: 0.72 });
+      const [big, small] = gone ? t.never : t.always;
+      words.say(big, { small });
       for (const i of [0, 1, 2]) {
         const [a, b] = lights.spots[i];
         claw.x.target = (a - lights.x) / lights.s;
         claw.y.target = (b - lights.y) / lights.s + 1.62;
         look(claw.x.target / 2, -1);
-        await pace.wait(430);
+        await pace.wait(330);
         counted[i].target = 1;
         claw.y.speed = still ? 0 : -5;
         sound.play('effect', { name: 'toc' });
         navigator.vibrate?.(12);
-        await pace.wait(330);
+        await pace.wait(240);
       }
       claw.x.target = 2.4;
       claw.y.target = AWAY;
-      await pace.wait(650);
-      const [big, small] = gone ? t.never : t.always;
-      await words.ask(big, [t.light], { small });
+      await words.answers([t.light]);
       return { gone, paper: note.text };
     },
     async out() {

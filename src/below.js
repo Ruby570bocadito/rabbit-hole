@@ -14,7 +14,6 @@ import { RULES, STONE } from './rules.js';
 import { slip, stone } from './slip.js';
 import { sound } from './sound.js';
 import { HOME } from './world.js';
-import { YAWN } from './yawn.js';
 
 // Where each paper stays on the rock: from its middle, how it is turned
 const PLACES = [[-22, 9, -11], [21, 3, 9], [1, 21, -3]];
@@ -66,38 +65,6 @@ export function below({ place, words, stage, copy, step, still }) {
   const stones = (id) => copy.tests[id].papers[RULES[id](STONE)];
   const inHands = () => ({ x: world.you.x, y: world.you.y - 7.5, w: 48 });
 
-  // What the mole does before each paper of the rock's.
-  const TRICKS = {
-    async breath() {
-      mole.holding = stopwatch;
-      mole.pose('show');
-      for (let i = 0; i < 4; i++) { sound.play('effect', { name: 'tick' }); await pace.wait(270); }
-    },
-    async yawn() {
-      mole.holding = null;
-      mole.pose('rest');
-      sound.play('yawn');
-      const his = world.tween(YAWN, (k) => { mole.yawning = still ? 0.63 : k; });
-      // Somebody catches it, and it is not the rock
-      await world.until(((left) => (ms) => { left -= ms; return left <= 0; })(still ? 900 : 2100));
-      world.look({ x: ASIDE + 44, y: FLOOR, w: 196, ay: BELOW.ay, beside: { ...BELOW.beside, x: ASIDE + 60, w: 176 } }, 14);
-      sound.play('yawn', { small: true });
-      await world.tween(1700, (k) => { rabbit.yawning = still ? 0.63 : k; });
-      if (still) await pace.wait(1200);
-      rabbit.yawning = 0;
-      await his;
-      mole.yawning = 0;
-      patient.wobble.speed = 40;
-      await pace.wait(350);
-      world.look(BELOW, 16);
-    },
-    async dots() {
-      mole.holding = (ctx) => miniDots(ctx, world.clock);
-      mole.pose('show');
-      await pace.wait(1300);
-    },
-  };
-
   return { story, ending, again, says, shout, stick, stones, read, up, down };
 
   /* ---- The dark, the light and the rock ---- */
@@ -126,48 +93,58 @@ export function below({ place, words, stage, copy, step, still }) {
     rabbit.n.turn.target = 0.5;
     mole.doctor = true;
     mole.pose('pat');
+    mole.holding = stopwatch;
+    mole.pose('show');
     await night.out();
-    await pace.wait(420);
-    await says(t.quiet, { tail: 0.9 });
+    await pace.wait(350);
 
-    /* ---- And him, talking to somebody ---- */
+    /* ---- Somebody has very good lungs ---- */
+    const [lungs, lights] = t.rock;
+    step('rock-breath');
+    says(lungs[1], { tail: 0.9 });
+    for (let i = 0; i < 4; i++) { sound.play('effect', { name: 'tick' }); await pace.wait(330); }
+
+    /* ---- And who he is talking to ---- */
     world.dark.target = 0;
     world.warm.target = 1;
-    mole.pose('pat');
     sound.play('seeing');
     sound.bed('cave', 1, 1.5);
     world.look(BELOW, 13);
     rabbit.n.turn.target = 0.85;
-    await pace.wait(850);
+    await pace.wait(900);
     rabbit.act('doubt');
-    await words.answers([t.here], { patience: PATIENCE });
-    await shout(t.here);
-    await says(t.sure, { pose: 'pat' });
+    mole.pose('cheer');
+    await pace.wait(350);
+    mole.holding = null;
+    await stick(stones(lungs[0]));
+    await words.answers([lungs[2]], { patience: PATIENCE });
+    await shout(lungs[2]);
 
-    for (const [i, [id, line, answer]] of t.rock.entries()) {
-      step(`rock-${id}`);
-      await TRICKS[id]();
-      const said = says(line, { pose: id === 'yawn' ? 'shrug' : id === 'breath' ? 'cheer' : 'think' });
-      await pace.wait(700);
-      mole.holding = null;
-      await stick(stones(id));
-      rabbit.act(['gasp', 'shake', 'gasp'][i]);
-      await words.answers([answer], { patience: PATIENCE });
-      await said;
-      await shout(answer, i < 2 ? 'wave' : 'point');
-    }
+    /* ---- The same test as yours, and the same paper ---- */
+    step('rock-dots');
+    mole.holding = (ctx) => miniDots(ctx, world.clock);
+    mole.pose('show');
+    says(lights[1]);
+    await pace.wait(1250);
+    mole.pose('think');
+    mole.holding = null;
+    await stick(stones(lights[0]));
+    rabbit.act('gasp');
+    await words.answers([lights[2]], { patience: PATIENCE });
+    await shout(lights[2], 'point');
 
     /* ---- A rock? ---- */
     step('knock');
-    await says(t.what, { pose: 'think' });
+    says(t.what, { pose: 'think' });
+    await pace.wait(650);
     mole.pose('pat');
-    for (const ms of [560, 320]) {
+    for (const ms of [420, 280]) {
       await pace.wait(ms);
       sound.play('effect', { name: 'toc' });
       patient.wobble.speed = 70;
       navigator.vibrate?.(14);
     }
-    await pace.wait(1100); // nobody says a word
+    await pace.wait(800); // nobody says a word
     mole.pose('oops');
     world.shake = 0.3;
     says(t.blind);

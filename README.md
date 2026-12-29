@@ -8,43 +8,45 @@ Then you take the yellow away, and the same test says the opposite. You haven't 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
 
-![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The ground opens, the rabbit falls into a big hall, and a mole gives an ADHD test to a rock. Five out of five: maybe ADHD.](docs/story.webp)
+![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock.](docs/story.webp)
 
-Rabbit Hole is a minute of play about the health tests that go around in chats and videos. It never explains one before you have
-taken it. You play, you get your paper like anybody would, and then you catch the test cheating.
+Rabbit Hole is a story of a minute and a half about the health tests that go around in chats and videos. It never says that
+something is a test before you have taken it. You get your paper like anybody would, and then you catch the test cheating.
 
-## Try it in one minute
+## Try it in two minutes
 
 It works in the browser of any phone from the last few years. No account, no camera, nothing to install, and nothing you do
 leaves the page.
 
-1. **Look at the flowers and answer.** Then press *Take the yellow away* and watch your result change without you.
-2. **Go down.** The mole is blind, he is not a doctor, and he hunts bad tests with a trick: he gives them to a rock. Tap everything that
-   fits the rock.
-3. **Pick another game.** Each one hides another test, just as bad. Or pass it on with a dare that doesn't say what it is: *Are the flowers moving for you?*
+1. **Look at the flowers and answer.** If they spin for you, press *Take the yellow away* and watch your result change without you.
+2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one. How many yellow ones went out?
+3. **Turn on the light.** The mole who hands out the papers can hardly see, and he has taken a rock for you. Look at what the rock gets.
+4. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
+   say what it is: *Are the flowers moving for you?*
 
-## Nine games, nine hidden tests
+## Nine hidden tests
 
-The names say nothing on purpose. You find out what it was when the paper comes out.
+There is no list of tests to choose from. Two of them catch you in the story, one is only for the rock, and the others are waiting behind
+the things in the burrow. You find out what it was when the paper comes out.
 
-| Game | What it was | What the test says | What you find out | Sources |
+| Where it hides | What it was | What the test says | What you find out | Sources |
 |---|---|---|---|---|
 | **The flowers** | Stress | They move: a lot of stress | They are still. Without the yellow they stop, and you are the same | [Conway](https://pubmed.ncbi.nlm.nih.gov/15944393/), [Lead Stories](https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html) |
-| **Five fingers** 🪨 | ADHD | Several fingers down: maybe ADHD | The rock gets five out of five. Sentences like these fit almost anybody | [34th Street](https://www.34st.com/article/2023/10/mental-health-awareness-neurodiversity-adhd-autism-anxiety), [Forer](https://skepdic.com/forer.html) |
+| **Lights in the dark** 🪨 | ADHD | One or two go out: maybe ADHD | They never went out. Your brain rubs them out, and it does it to most people | [Lead Stories](https://leadstories.com/hoax-alert/2022/06/fact-check-this-test-will-not-tell-you-if-you-have-adhd.html), [Bonneh](http://www.scholarpedia.org/article/Motion_induced_blindness) |
+| **Ten seconds** 🪨 | Lungs | It holds its breath: healthy lungs | Only the rock takes this one. Perfect lungs, says the test | [WHO](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters), [Full Fact](https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/) |
+| **A sleepy mole** 🪨 | Psychopathy | You don't yawn back: maybe a psychopath | The rock doesn't either, and 37 in 100 people don't | [Baylor](https://www.eurekalert.org/news-releases/874751), [Gallup](https://pubmed.ncbi.nlm.nih.gov/34893649/) |
 | **A letter** | Personality | The mole knows you very well | The letter was written to the rock | [Forer](https://skepdic.com/forer.html) |
-| **Fireflies** | Side of the brain | It turns this way: you are right-brained | The same lights turn both ways. In 1,011 brains there were no left-sided and right-sided people | [Live Science](https://www.livescience.com/9192-true-meaning-silhouette-illusion-revealed.html), [Nielsen](https://pubmed.ncbi.nlm.nih.gov/23967180/) |
-| **How many colours?** | Eyesight | More than 32: super vision | Go closer and the yellow isn't there. A screen only has red, green and blue | [Snopes](https://www.snopes.com/fact-check/people-4th-retinal-cone/), [Cleveland Clinic](https://my.clevelandclinic.org/health/articles/tetrachromacy) |
-| **Find the letter** 🪨 | Alzheimer's | You find it: no Alzheimer's | The rock doesn't find it, and it has no memory to lose | [Maldita.es](https://maldita.es/malditaciencia/20181206/no-este-mensaje-viral-no-predice-el-alzheimer-pero-todo-suma-para-entrenar-el-cerebro/) |
-| **Three dots** | ADHD | One or two vanish: maybe ADHD | They never left. Your brain rubs them out, and it does it to most people | [Lead Stories](https://leadstories.com/hoax-alert/2022/06/fact-check-this-test-will-not-tell-you-if-you-have-adhd.html), [Bonneh](http://www.scholarpedia.org/article/Motion_induced_blindness) |
-| **A yawn** 🪨 | Psychopathy | You don't yawn back: maybe a psychopath | The rock doesn't either, and 37 in 100 people don't | [Baylor](https://www.eurekalert.org/news-releases/874751), [Gallup](https://pubmed.ncbi.nlm.nih.gov/34893649/) |
-| **Ten seconds** 🪨 | Lungs | You hold your breath: healthy lungs | Perfect, says the test, about a rock | [WHO](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters), [Full Fact](https://fullfact.org/online/coronavirus-water-breath-test-bad-advice/) |
+| **A jar of fireflies** | Side of the brain | It turns this way: you are right-brained | The same lights turn both ways. In 1,011 brains there were no left-sided and right-sided people | [Live Science](https://www.livescience.com/9192-true-meaning-silhouette-illusion-revealed.html), [Nielsen](https://pubmed.ncbi.nlm.nih.gov/23967180/) |
+| **A picture on the wall** | Eyesight | More than 32 colours: super vision | Go closer and the yellow isn't there. A screen only has red, green and blue | [Snopes](https://www.snopes.com/fact-check/people-4th-retinal-cone/), [Cleveland Clinic](https://my.clevelandclinic.org/health/articles/tetrachromacy) |
+| **A letter on the eye chart** 🪨 | Alzheimer's | You find it: no Alzheimer's | The rock doesn't find it, and it has no memory to lose | [Maldita.es](https://maldita.es/malditaciencia/20181206/no-este-mensaje-viral-no-predice-el-alzheimer-pero-todo-suma-para-entrenar-el-cerebro/) |
+| **A lost phone** 🪨 | ADHD | Several fingers down: maybe ADHD | The rock gets five out of five. Sentences like these fit almost anybody | [34th Street](https://www.34st.com/article/2023/10/mental-health-awareness-neurodiversity-adhd-autism-anxiety), [Forer](https://skepdic.com/forer.html) |
 
-🪨 The rock takes it too. The others are tricks for the eyes, and they give themselves away.
+🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/games.jpg" height="440" alt="The list of games. You took a health test and never knew"> <img src="docs/truth.jpg" height="440" alt="The mole, the rock and the rabbit with their papers. ADHD is real. This test isn't"> <img src="docs/send.jpg" height="440" alt="A picture for the chat: I gave your test to a rock. It got this: maybe ADHD">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The mole, very pleased, and a rock on a stool with three papers: perfect lungs, maybe a psychopath, maybe ADHD"> <img src="docs/truth.jpg" height="440" alt="The paper turned over. ADHD is real. This test isn't">
 
-The first truth leaves you three questions that work with any test, including the one on your own phone: *Would a rock get the same?
-Who was it tested on? Does it send you to a doctor, or to another video?*
+Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
+same? Who was it tested on? Does it send you to a doctor, or to another video?*
 
 ## Who is better off
 
@@ -58,7 +60,9 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
   [the WHO warned](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters).
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
-still counts*. Every visit can end on one page: three questions that a professional will ask, ready to copy, and who to call.
+still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. And from any
+moment of the story, *Worried about something?* opens one page: three questions that a professional will ask, ready to copy, and
+who to call.
 
 ### How it reaches them
 
@@ -67,6 +71,8 @@ still counts*. Every visit can end on one page: three questions that a professio
    rock, one line that is true, and who says so. What it said about *you* is never in it. And if your friend is worried, or you can't tell?
    The page says *don't send a rock, ask them*, and gives you the words: open questions, and then listening, which is what
    [the NHS advises](https://www.nhs.uk/every-mind-matters/supporting-others/helping-others/).
+
+   <img src="docs/send.jpg" height="300" alt="A picture for the chat: I gave your test to a rock. It got this: maybe ADHD">
 2. **In class, in fifteen minutes.** Add `?class` to the address: one question with eyes closed, two tests for the whole class
    and for the rock, three questions that work with any test, and the first question again. It says from the start that not
    catching a yawn is normal, so nobody gets a nickname. The teacher counts the hands, and the page draws the before and after.
@@ -144,8 +150,8 @@ says it plainly: if a doctor gave you one, don't throw it away. Answer it for re
   [`src/sources.js`](src/sources.js). This is not medical advice.
 
 The joke is always on the test, never on whoever takes it or whoever has a diagnosis. ADHD is real, and the page says so next to
-the test that isn't. Nobody has to hold their breath: the rabbit can do it for you. If your phone is set to reduce motion, nothing
-bounces, and you can skip the moving dots. If you are short of breath, the page tells you to skip the test and get help.
+the test that isn't. Nobody is asked to hold their breath. If your phone is set to reduce motion, nothing bounces, and you can skip
+the moving lights.
 
 ## Run it
 
@@ -159,7 +165,7 @@ npm run sources   # opens every source and looks for the words we rely on
 npm run build     # one HTML file that also works offline
 ```
 
-`?test=yawn` starts with that test, `?class` is for a class, `?friend` asks before and after, and `?lang=es` is in Spanish.
+`?test=hall` starts in the burrow, `?test=yawn` with that test, `?class` is for a class, `?friend` asks before and after, and `?lang=es` is in Spanish.
 Browsers: Safari 16, Chrome 108 or Firefox 112, or later. So far we have only tried it in Chrome.
 
 No frameworks and no dependencies. The drawings, the illusions and the sounds are made in code. The published page is not allowed to
@@ -168,8 +174,10 @@ connect to anything (Content-Security-Policy), so "nothing leaves the page" is m
 | | |
 |---|---|
 | [`src/opening.js`](src/opening.js), [`src/garden.js`](src/garden.js) | the flowers, drawn once and never touched again |
+| [`src/dark.js`](src/dark.js), [`src/dots.js`](src/dots.js) | the lights that turn, and the yellow ones that never go out |
+| [`src/below.js`](src/below.js), [`src/things.js`](src/things.js) | what happens in the burrow, and what hides behind each thing |
 | [`src/practice.js`](src/practice.js), [`src/hall.js`](src/hall.js) | the hall, the mole, the stool and whoever sits on it |
-| [`src/tests.js`](src/tests.js), [`src/rules.js`](src/rules.js) | what you do in each game, and what each test says about it |
+| [`src/tests.js`](src/tests.js), [`src/rules.js`](src/rules.js) | what you do in each test, and what it says about you |
 | [`src/copy.en.js`](src/copy.en.js), [`src/copy.es.js`](src/copy.es.js) | every word, in two languages |
 | [`src/send.js`](src/send.js), [`src/lesson.js`](src/lesson.js), [`src/friend.js`](src/friend.js) | the picture for the chat, the class, and the questions before and after |
 

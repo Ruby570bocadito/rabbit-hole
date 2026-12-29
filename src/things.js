@@ -75,6 +75,7 @@ export function things({ place, words, stage, copy, step, still, tale }) {
       papers += 1;
     }
     // No games left. The rock is still there for whatever they send you
+    if (papers) await tale.says(hall.last, { pose: 'open' });
     if (await offer('own', []) === 0) await mine();
     return finish(papers);
   }
