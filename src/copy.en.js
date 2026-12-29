@@ -247,7 +247,7 @@ export const en = {
     who: 'Who can I tell?',
     about: 'Now that one is about you.',
     up: 'Up to the meadow',
-    end: (n, wrote) => (n ? `${['', 'One paper', 'Two papers', 'Three papers', 'Four papers', 'Five papers', 'Six papers', 'Seven papers', 'Eight papers'][Math.min(8, n)]} talked about you. ${wrote ? 'And you wrote one yourself.' : `${n === 1 ? 'It never' : n === 2 ? 'Neither' : 'None'} asked how you are.`}` : 'And you? How are you?'),
+    end: (n, wrote) => (n ? `${['', 'One paper', 'Two papers', 'Three papers', 'Four papers', 'Five papers', 'Six papers', 'Seven papers', 'Eight papers'][Math.min(8, n)]} talked about you.\n${wrote ? 'And you wrote one yourself.' : `${n === 1 ? 'It never' : n === 2 ? 'Neither' : 'None'} asked how you are.`}` : 'And you? How are you?'),
     fitted: 'And one even sounded like you.',
     next: 'Another test? Give it to a rock first.',
     pass: 'Pass it on, and don’t say what it is',

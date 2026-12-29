@@ -12,9 +12,9 @@ const BLUE = '#2f62ff';
 const LOOK = '#8cb8ff'; // the one in the middle
 
 export class Dots {
-  // `over` paints on top of it. `on` says how much of each light there is, from 0 to 1, and `ring` how long is left
-  constructor(canvas, { centre = 0.46, size = 1, over } = {}) {
-    Object.assign(this, { centre, size, over, canvas, ctx: canvas.getContext('2d', { alpha: false }), angle: 0, pace: 0, turning: false, clock: 0, alive: true });
+  // `under` paints behind the crosses, and `over` on top of everything. `on` says how much of each light there is, from 0 to 1, and `ring` how long is left
+  constructor(canvas, { centre = 0.46, size = 1, under, over } = {}) {
+    Object.assign(this, { centre, size, under, over, canvas, ctx: canvas.getContext('2d', { alpha: false }), angle: 0, pace: 0, turning: false, clock: 0, alive: true });
     this.on = { middle: 1, yellow: [1, 1, 1], blue: 1 };
     this.ring = 0;
     this.sizes = new ResizeObserver(() => this.#measure());
@@ -58,6 +58,7 @@ export class Dots {
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
+    this.under?.(ctx, this);
     Object.assign(ctx, { strokeStyle: BLUE, lineWidth: s * 0.075, lineCap: 'butt' });
     const [cos, sin] = [Math.cos(this.angle), Math.sin(this.angle)];
     if (on.blue > 0) for (const [i, j] of grid) {

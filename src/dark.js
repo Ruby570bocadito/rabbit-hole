@@ -2,7 +2,7 @@
 // asks you to look, and hands you a paper. Then it counts the lights without seeing them, and there were always three.
 
 import { Dots } from './dots.js';
-import { C, Spring, at, clamp, line, mix, oval } from './ink.js';
+import { C, Spring, at, clamp, fill, line, mix, oval } from './ink.js';
 import { RULES } from './rules.js';
 import { offer } from './slip.js';
 import { sound } from './sound.js';
@@ -10,6 +10,8 @@ import { RABBIT } from './world.js';
 
 const LONG = 11000; // with your eyes on the middle light
 const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
+// The rabbit against the dark, from between its eyes: one ear up, the other one down
+const SHAPE = 'M-22 -23C-35 -52 -39 -86 -27 -101C-16 -103 -5 -68 -4 -32H5C7 -54 16 -74 28 -76C43 -77 60 -63 64 -44C53 -45 43 -50 37 -55C35 -42 30 -31 25 -25C33 -20 40.500 -5 40.500 8C40.500 18 31 24 21 26C32 36 37 52 36 72H-36C-37 52 -32 36 -21 26C-31 24 -40.500 18 -40.500 8C-40.500 -5 -33 -18 -22 -23Z';
 
 // Gives how many lights went out for you (null, if you skipped it) and its paper. `out()` turns the light on.
 export async function inTheDark({ stage, place, words, copy, step, still, says }) {
@@ -17,20 +19,33 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   const { story: t, tests: { dots: test } } = copy;
   const root = Object.assign(document.createElement('section'), { className: 'dark', innerHTML: '<canvas aria-hidden="true"></canvas>' });
   const spring = (v, force = 150, brake = 15) => new Spring(v, force, brake);
-  // Everything goes in steps of the grid, from the middle light
-  // They are the last thing you see on the way down, where the rabbit is, and then they have a place under the lights
+  // Everything goes in steps of the grid, from the middle light. The eyes are the last thing you see on the way down
   const eyes = { open: spring(1.25, 420, 26), x: spring(0, 200, 20), y: spring(1, 200, 20), home: spring(still ? 1 : 0, 170, 15), from: null, next: 2.4, shut: 0 };
   const claw = { x: spring(1.9, 90, 15), y: spring(AWAY, 90, 14), lean: spring(0, 90, 7) };
   const note = { x: spring(1.9), y: spring(AWAY), k: spring(1), text: null, mine: false };
   const counted = [0, 1, 2].map(() => spring(0, 300, 13));
   const all = [eyes.open, eyes.x, eyes.y, eyes.home, ...Object.values(claw), note.x, note.y, note.k, ...counted];
 
-  const over = (ctx, { s, x, y, r, spots, h }, dt) => {
+  // Where the eyes are: they fall with the rabbit, and then they have their place
+  const face = ({ s, x, y }) => [x - s * 1.9, y + s * EYES].map((to, i) => (eyes.from ? mix(eyes.from[i ? 'y' : 'x'], to, eyes.home.value) : to));
+  // By the light of the middle one you can tell whose they are
+  const under = (ctx, dots) => {
+    if (dots.on.middle < 0.02) return;
+    const [ex, ey] = face(dots);
+    ctx.globalAlpha = dots.on.middle;
+    at(ctx, ex, ey, 0, dots.s * 0.021, dots.s * 0.021, () => {
+      const fur = ctx.createLinearGradient(20, -100, -10, 70);
+      for (const [k, colour] of [[0, '#2a3350'], [0.55, '#1a2034'], [1, '#000']]) fur.addColorStop(k, colour);
+      fill(ctx, fur, SHAPE);
+    });
+    ctx.globalAlpha = 1;
+  };
+  const over = (ctx, dots, dt) => {
+    const { s, x, y, r, spots, h } = dots;
     for (const one of all) if (still) one.set(one.target); else one.step(dt);
     eyes.next -= dt;
     if (!eyes.home.target) { const { you, view: { z, ox, oy } } = world; eyes.from = { x: you.x * z + ox, y: (you.y - 75 * RABBIT) * z + oy }; } // both cover the whole window
-    const home = eyes.home.value;
-    const [ex, ey] = [x - s * 1.9, y + s * EYES].map((to, i) => (eyes.from ? mix(eyes.from[i ? 'y' : 'x'], to, home) : to));
+    const [ex, ey] = face(dots);
     if (eyes.next < 0 && !eyes.still) { eyes.shut = 0.13; eyes.next = 1.6 + Math.random() * 2.6; }
     eyes.shut = Math.max(0, eyes.shut - dt);
     // The rabbit, or what you can see of it
@@ -63,7 +78,7 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   };
 
   stage.append(root);
-  const lights = new Dots(root.firstChild, { centre: 0.28, over });
+  const lights = new Dots(root.firstChild, { centre: 0.28, under, over });
   Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
   // It gets dark on the way down
   requestAnimationFrame(() => root.classList.add('in'));

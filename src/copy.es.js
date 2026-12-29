@@ -252,7 +252,7 @@ export const es = {
     who: '¿A quién se lo cuento?',
     about: 'Ese sí habla de usted.',
     up: 'Subir al prado',
-    end: (n, wrote) => (n ? `${['', 'Un papel hablaba', 'Dos papeles hablaban', 'Tres papeles hablaban', 'Cuatro papeles hablaban', 'Cinco papeles hablaban', 'Seis papeles hablaban', 'Siete papeles hablaban', 'Ocho papeles hablaban'][Math.min(8, n)]} de ti. ${wrote ? 'Y otro lo escribiste tú.' : `${n === 1 ? 'No' : 'Ninguno'} te preguntó cómo estás.`}` : '¿Y tú, cómo estás?'),
+    end: (n, wrote) => (n ? `${['', 'Un papel hablaba', 'Dos papeles hablaban', 'Tres papeles hablaban', 'Cuatro papeles hablaban', 'Cinco papeles hablaban', 'Seis papeles hablaban', 'Siete papeles hablaban', 'Ocho papeles hablaban'][Math.min(8, n)]} de ti.\n${wrote ? 'Y otro lo escribiste tú.' : `${n === 1 ? 'No' : 'Ninguno'} te preguntó cómo estás.`}` : '¿Y tú, cómo estás?'),
     fitted: 'Y uno hasta te cuadraba.',
     next: '¿Otro test? Házselo antes a una piedra.',
     pass: 'Pásaselo a alguien, sin decirle qué es',
