@@ -210,7 +210,7 @@ export const TESTS = {
       if (still) await pace.wait(900);
       rabbit.yawning = 0;
       world.look({ x: SEAT.x + 24, y: SEAT.y - 40, w: 240, ay: 0.58, beside: { x: SEAT.x + 24, w: 180, ay: 0.64 } }, 30);
-      await pace.wait(1500); // and the rock
+      await pace.wait(1000); // and the rock
       world.look(BELOW, 26);
     },
   },

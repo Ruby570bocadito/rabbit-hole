@@ -270,8 +270,7 @@ export function practice({ stage, copy, step, still }) {
     if (world.you.x !== ASIDE) await moveOver();
     if (!met) {
       met = true;
-      await say(words.hello, 'wave');
-      await say(words.doctor, 'secret');
+      await say(words.doctor, 'wave');
       await say(words.rock, 'point');
     }
     rabbit.feel('curious');
@@ -279,7 +278,7 @@ export function practice({ stage, copy, step, still }) {
     await say(test.exam[0], test.holding ? 'show' : 'point');
     const after = await test.during?.({ host, pace, world, patient, still, say, mole }, test);
     await say(test.exam[1]);
-    await pace.wait(850); // it takes its time. It is a rock
+    await pace.wait(600); // it takes its time. It is a rock
     after?.();
     await say(test.exam[2], 'cheer');
     // And out comes its paper
