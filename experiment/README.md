@@ -109,14 +109,21 @@ We wrote down what we want before asking anybody:
 
 - **The first one goes down, and the second one doesn't.** If good advice goes down too, the joke does harm, and we will say so here.
 - **Of those who didn't ask their friend how they are, at least half do it the second time. And nobody stops doing it.**
+- **Half of those still do it the next day.** The story shows you that question a minute before we ask, so the second answer may only be
+  memory. That is why the next day they get one more message, by chat: a third friend, with a test that isn't in the story. *"i did the
+  spoon on the tongue test. it says something is wrong with my liver 😟"*. What do you say?
+
+If fewer than six people start by not asking, there is nothing to improve and we will say that, not that it works. We also count who
+leaves halfway, and anybody whose trust in the good advice goes down by two points or more. (The last two paragraphs were added on 29 December 2026, with no
+answers yet.)
 
 Each person sends back one line, like `Rock 4-5 > 1-5 yes | AB | haha what | a test can't know that. how are you?`: before, after,
-whether they would send the page to somebody, which friend came first, and what they said to each one. No names.
+whether they would send the page to somebody, which friend came first, and what they said to each one. No names. What they say the next day goes at the end of their line.
 `node experiment/friends.mjs friends.txt` counts the numbers and writes all the answers, shuffled, in `answers.csv`. Somebody who
 has not seen the lines marks the ones that ask how the friend is, without knowing which came first, and the script puts them
 back together. The lines stay with us, because they carry what people wrote: only the counts go here.
 
 Its limits: these are people we know, there are only a few of them, there is no group that didn't play to compare them with,
-they answer right after the story, and saying is not doing.
+and saying is not doing.
 
 **Results: none yet.**
