@@ -14,7 +14,7 @@ const LOOK = '#8cb8ff'; // the one in the middle
 export class Dots {
   // `under` paints behind the crosses, and `over` on top of everything. `on` says how much of each light there is, from 0 to 1, and `ring` how long is left
   constructor(canvas, { centre = 0.46, size = 1, under, over } = {}) {
-    Object.assign(this, { centre, size, under, over, canvas, ctx: canvas.getContext('2d', { alpha: false }), angle: 0, pace: 0, turning: false, clock: 0, alive: true });
+    Object.assign(this, { centre, size, under, over, canvas, ctx: canvas.getContext('2d', { alpha: false }), angle: 0, pace: 0, turning: false, clock: 0, alive: true, asleep: false });
     this.on = { middle: 1, yellow: [1, 1, 1], blue: 1 };
     this.ring = 0;
     this.sizes = new ResizeObserver(() => this.#measure());
@@ -46,6 +46,7 @@ export class Dots {
     this.frame = requestAnimationFrame((t) => this.#loop(t));
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
+    if (this.asleep) return;
     this.clock += dt;
     this.pace += ((this.turning ? 1 : 0) - this.pace) * Math.min(1, dt * 6);
     this.angle += PER_MINUTE * (Math.PI / 30) * this.pace * dt;
@@ -84,6 +85,9 @@ export class Dots {
     }
     this.over?.(ctx, this, dt);
   }
+
+  // One picture, now
+  shoot() { this.#draw(0); }
 
   destroy() {
     this.alive = false;

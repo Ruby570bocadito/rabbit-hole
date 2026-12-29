@@ -37,7 +37,7 @@ export async function visit({ stage, copy, step, from, short }) {
     corner({ stage, copy, waiting });
     papers += await hall.visit(from);
   } else {
-    const up = await opening(scene);
+    const up = await opening({ ...scene, ready: tale.ready });
     muteButton(stage, copy);
     corner({ stage, copy, waiting });
     fitted = up.fits;

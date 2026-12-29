@@ -61,16 +61,19 @@ export function below({ place, words, stage, copy, step, still }) {
   // Everybody looks at a paper, and the light is only there
   const lit = (on) => { rabbit.lookUp(on); world.dark.target = on ? 0.55 : 0; world.light.target = on ? 60 : 200; if (on) mole.talking = false; };
 
-  return { story, ending, again, says, stick, stones, read, up, down };
+  // The dark is ready before you fall into it
+  let dark = null;
+  const ready = () => { dark ??= inTheDark({ stage, place, words, copy, step, still, says }); };
+
+  return { ready, story, ending, again, says, stick, stones, read, up, down };
 
   /* ---- The dark, the light and the rock ---- */
 
   async function story() {
-    let dark;
-    const black = () => { dark ??= inTheDark({ stage, place, words, copy, step, still, says }); };
-
-    await place.fall(() => { black(); });
-    const night = await dark;
+    ready();
+    const night = dark;
+    await place.fall(night.begin);
+    night.begin();
     const { gone, paper } = await night.play();
 
     /* ---- Only you ---- */

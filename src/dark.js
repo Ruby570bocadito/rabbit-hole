@@ -13,8 +13,9 @@ const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
 // The rabbit against the dark, from between its eyes: one ear up, the other one down
 const SHAPE = 'M-22 -23C-35 -52 -39 -86 -27 -101C-16 -103 -5 -68 -4 -32H5C7 -54 16 -74 28 -76C43 -77 60 -63 64 -44C53 -45 43 -50 37 -55C35 -42 30 -31 25 -25C33 -20 40.500 -5 40.500 8C40.500 18 31 24 21 26C32 36 37 52 36 72H-36C-37 52 -32 36 -21 26C-31 24 -40.500 18 -40.500 8C-40.500 -5 -33 -18 -22 -23Z';
 
-// Gives how many lights went out for you (null, if you skipped it) and its paper. `out()` turns the light on.
-export async function inTheDark({ stage, place, words, copy, step, still, says }) {
+// It gets ready while you are still up there, unseen, and `begin()` is when you fall into it. `play()` gives how many lights
+// went out for you (null, if you skipped it) and its paper. `out()` turns the light on.
+export function inTheDark({ stage, place, words, copy, step, still, says }) {
   const { world, pace } = place;
   const { story: t, tests: { dots: test } } = copy;
   const root = Object.assign(document.createElement('section'), { className: 'dark', innerHTML: '<canvas aria-hidden="true"></canvas>' });
@@ -44,7 +45,7 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
     const { s, x, y, r, spots, h } = dots;
     for (const one of all) if (still) one.set(one.target); else one.step(dt);
     eyes.next -= dt;
-    if (!eyes.home.target) { const { you, view: { z, ox, oy } } = world; eyes.from = { x: you.x * z + ox, y: (you.y - 75 * RABBIT) * z + oy }; } // both cover the whole window
+    if (!eyes.home.target && world.view) { const { you, view: { z, ox, oy } } = world; eyes.from = { x: you.x * z + ox, y: (you.y - 75 * RABBIT) * z + oy }; } // both cover the whole window
     const [ex, ey] = face(dots);
     if (eyes.next < 0 && !eyes.still) { eyes.shut = 0.13; eyes.next = 1.6 + Math.random() * 2.6; }
     eyes.shut = Math.max(0, eyes.shut - dt);
@@ -79,9 +80,16 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
 
   stage.append(root);
   const lights = new Dots(root.firstChild, { centre: 0.28, under, over });
-  Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
-  // It gets dark on the way down
-  requestAnimationFrame(() => root.classList.add('in'));
+  // Everything is painted once before anybody looks: the first time takes a phone a moment, and nobody wants it on the way down
+  Object.assign(note, { text: test.papers.maybe });
+  for (const s of [claw.y, note.y]) s.set(2);
+  for (const one of counted) one.set(1);
+  for (const middle of [1, 0.5]) { lights.on.middle = middle; lights.shoot(); }
+  Object.assign(note, { text: null });
+  for (const s of [claw.y, note.y]) s.set(AWAY);
+  for (const one of counted) one.set(0);
+  Object.assign(eyes, { from: null });
+  Object.assign(lights, { asleep: true, on: { middle: 0, yellow: [0, 0, 0], blue: 0 } });
   const grow = (ms, draw) => new Promise((resolve) => {
     if (still) { draw(1); resolve(); return; }
     let past = 0;
@@ -103,7 +111,8 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   const reach = (a, b) => { claw.x.target = a; claw.y.target = b + 1.62; };
   const tap = (name) => { claw.y.speed = still ? 0 : -5; sound.play('effect', { name }); };
   // You are still falling, and somebody is already busy down there: the hand that you know, one light after another
-  const lit = still ? null : (async () => {
+  let lit = null;
+  const light = async () => {
     says(t.stare, { tail: 0.72 });
     claw.x.set(1.7);
     claw.y.set(8.5);
@@ -122,9 +131,16 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
     claw.x.target = 2.4;
     claw.y.target = AWAY;
-  })();
+  };
 
   return {
+    // It gets dark on the way down
+    begin() {
+      if (!lights.asleep) return;
+      lights.asleep = false;
+      root.classList.add('in');
+      lit = still ? null : light();
+    },
     async play() {
       step('dark');
       // It lands, and shuts its eyes

@@ -3,6 +3,7 @@
 
 import { Burrow } from './burrow.js';
 import { $, page } from './dom.js';
+import { miniDots } from './dots.js';
 import { Garden } from './garden.js';
 import { C, Spring, at, clamp, ease } from './ink.js';
 import { Pace } from './pace.js';
@@ -11,7 +12,7 @@ import { openPanel } from './panel.js';
 import { Phone, shout } from './phone.js';
 import { ASIDE, BELOW, FLOOR, HOST, SEAT } from './plot.js';
 import { RULES, STONE } from './rules.js';
-import { slip, slipSvg, stone, stool } from './slip.js';
+import { offer, slip, slipSvg, stone, stool } from './slip.js';
 import { sound } from './sound.js';
 import { TESTS } from './tests.js';
 import { HOME, newPlace } from './world.js';
@@ -53,7 +54,7 @@ export function practice({ stage, copy, step, still }) {
   const slips = (id, did) => [did, STONE].map((who) => copy.tests[id].papers[RULES[id](who)]);
   const whole = (id) => ({ ...copy.tests[id], ...TESTS[id] });
 
-  const place = { world, pace, patient, indoors, outdoors, fall, seat, moveOver, hop, eat, play, take, whole, slips };
+  const place = { world, pace, patient, indoors, outdoors, fall, seat, moveOver, hop, eat, play, take, whole, slips, rehearse };
   return place;
 
   /* ---- Up and down ---- */
@@ -69,6 +70,27 @@ export function practice({ stage, copy, step, still }) {
     world.showPhone = true;
     patient.here = true;
     world.cut(BELOW);
+  }
+
+  // What comes later, painted once behind the first picture: the way down, the hall in the dark and with the light on
+  function rehearse() {
+    const down = (dark, light) => put([[world.hole, 1], [world.dark, dark], [world.warm, 1 - dark], [world.light, light], [den.rise, 1]]);
+    const hall = (dark) => () => {
+      down(dark, 60);
+      world.cut(BELOW);
+      Object.assign(world.you, { x: ASIDE, y: FLOOR });
+      Object.assign(patient, { here: true, papers: [{ text: copy.tests.dots.papers.maybe, ...Object.fromEntries(['x', 'y', 'turn', 'k'].map((k) => [k, new Spring(k === 'k' ? 0.4 : 0)])) }] });
+      place.over = (ctx) => { offer(ctx, null, true); miniDots(ctx, 1); };
+      return () => { Object.assign(patient, { here: false, papers: [] }); place.over = null; };
+    };
+    const shaft = () => {
+      down(0.4, 90);
+      world.cut({ x: HOME.x, y: 130, w: 172, ay: 0.46 });
+      Object.assign(world.you, { y: 110, spin: 7 });
+      Object.assign(loose, { text: copy.tests.flowers.papers.none, x: HOME.x, y: 80, turn: 20 });
+      return () => { loose.text = null; };
+    };
+    return world.rehearse([shaft, hall(0), hall(0.7)]);
   }
 
   // Up in the grass, as if there was nothing down there.

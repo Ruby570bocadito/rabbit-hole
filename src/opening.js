@@ -10,7 +10,8 @@ import { sound } from './sound.js';
 // The grass hangs down a little, and it ends above the words in any window
 export const above = (world, words, view) => ({ ...view, ay: Math.min(view.ay, (words.box.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
 
-export async function opening({ place, words, stage, copy, step, still }) {
+// `ready` prepares what is under the ground
+export async function opening({ place, words, stage, copy, step, still, ready }) {
   const { world, pace } = place;
   const { rabbit } = world;
   const f = copy.tests.flowers;
@@ -67,6 +68,7 @@ export async function opening({ place, words, stage, copy, step, still }) {
   const resized = new ResizeObserver(() => { if (world.frozen) far(); });
   resized.observe(stage);
   resized.observe(words.box);
+  document.fonts.ready.then(async () => { await place.rehearse(); if (!world.frozen) return; ready(); sound.build(); });
   const moves = 1 - await answer; // 1, they move; 0, they don't
   resized.disconnect();
   world.frozen = false;

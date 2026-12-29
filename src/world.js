@@ -242,6 +242,27 @@ export class World {
     this.#night(ctx, view);
   }
 
+  // The first time that a phone paints each kind of thing it has to get ready for it, and you see a jerk. So all of it is
+  // painted here once, on a sheet that nobody sees, while the first picture is still. `scenes` put things in their place
+  async rehearse(scenes) {
+    const sheet = page(this.canvas.width, this.canvas.height);
+    const hidden = sheet.getContext('2d', { alpha: false });
+    for (const scene of scenes) {
+      do await new Promise((resolve) => { setTimeout(resolve, 60); }); while (!this.drawn); // first, the one that you see
+      if (!this.frozen || !this.alive) return;
+      const { ctx, view, you } = this;
+      const springs = this.moving().map((s) => [s, s.value, s.target, s.speed]);
+      Object.assign(this, { ctx: hidden, you: { ...you } });
+      const undo = scene();
+      try { this.#draw(); } finally {
+        Object.assign(this, { ctx, view, you });
+        for (const [s, value, target, speed] of springs) Object.assign(s, { value, target, speed });
+        undo?.();
+      }
+      createImageBitmap(sheet, 0, 0, 1, 1).then((b) => b.close(), () => {}); // now it is really painted
+    }
+  }
+
   drawYou(ctx) {
     const { you } = this;
     // Seen from far away it grows a little: it must never get lost

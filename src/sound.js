@@ -218,9 +218,13 @@ const SOUNDS = {
 export const sound = {
   // Inside the first touch: browsers keep us quiet until then
   wake() {
-    if (ctx || !window.AudioContext) return ctx?.resume();
+    sound.build();
+    return ctx?.resume();
+  },
+  // It takes a moment, so it is better done before that touch
+  build() {
+    if (ctx || !window.AudioContext) return;
     ctx = new AudioContext();
-    ctx.resume();
     volume = gain(+!muted, ctx.destination);
     // Whatever happens, nothing goes over half
     const field = gain(.3, node('DynamicsCompressor', { threshold: -14, knee: 0, ratio: 20, attack: 0, release: .1 }, gain(.7, volume)));
