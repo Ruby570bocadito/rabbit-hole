@@ -5,7 +5,7 @@ import { C, Spring, at, clamp, fill, line, page } from './ink.js';
 import { Mole } from './mole.js';
 import { PHONE, Rabbit } from './rabbit.js';
 
-const RABBIT = 0.4; // the rabbit's size in the world
+const RABBIT = 0.5; // the rabbit's size in the world
 export const HOME = { x: 236, y: 0 }; // where you were sitting
 const FONT = '"Album", "Segoe UI Black", system-ui, sans-serif';
 
@@ -32,12 +32,14 @@ export class World {
     const on = (type, fn, capture = false) => addEventListener(type, fn, { signal: this.leaving.signal, capture });
     on('resize', () => this.#measure());
     on('pointerdown', (e) => this.#touch(e), true);
+    on('pointermove', (e) => { if (e.pointerType !== 'touch') this.#lean(e.clientX / innerWidth, e.clientY / innerHeight); });
 
     this.rabbit = new Rabbit();
     this.mole = new Mole();
     this.#measure();
     const calm = (v) => new Spring(v, 40, 12.6);
     this.camera = { x: calm(HOME.x), y: calm(0), w: calm(Math.log(300)), ay: calm(0.5), side: calm(0) };
+    this.tilt = { x: new Spring(0, 34, 11), y: new Spring(0, 34, 11) }; // where you lean to look, from -1 to 1
     this.you = { x: HOME.x, y: HOME.y + 2, vy: 0, where: 'grass', spin: 0 };
     this.den = { rise: new Spring(0, 60, 11), x: 0, y: 0, s: 0.5 }; // where the mole is, and how much of it shows
     this.dark = new Spring(0, 30, 11);
@@ -47,7 +49,15 @@ export class World {
   }
 
   // Every spring the loop has to move. A place adds its own, and draws itself in paint().
-  moving() { return [...Object.values(this.camera), this.den.rise, this.dark, this.light]; }
+  moving() { return [...Object.values(this.camera), ...(this.frozen ? [] : Object.values(this.tilt)), this.den.rise, this.dark, this.light]; }
+
+  // The mouse says where you lean. Until there is one, you sway a little by yourself.
+  #lean(x, y) {
+    if (this.still || this.frozen) return;
+    this.mouse ||= x !== undefined;
+    this.tilt.x.target = this.mouse ? clamp(x * 2 - 1, -1, 1) : Math.sin(this.clock * 0.23) * 0.6;
+    this.tilt.y.target = this.mouse ? clamp(y * 2 - 1, -1, 1) : Math.sin(this.clock * 0.17 + 1) * 0.5;
+  }
 
   #measure() {
     const box = this.host.getBoundingClientRect();
@@ -59,6 +69,8 @@ export class World {
     Object.assign(this.canvas.style, { left: `${-box.left}px`, top: `${-box.top}px`, width: `${wide}px`, height: `${high}px` });
     this.canvas.width = Math.round(wide * this.dpr);
     this.canvas.height = Math.round(high * this.dpr);
+    this.drawn = false;
+    this.garden?.grow();
   }
 
   /* ---- Camera and time ---- */
@@ -83,6 +95,7 @@ export class World {
 
   // On a wide window the text opens at one side, and the picture moves over.
   get split() { return this.size.wide >= 900 && this.size.wide > this.size.high; }
+  get wide() { return this.size.wide > this.size.high; }
   get beside() { return this.size.wide >= 900 && this.size.wide >= this.size.high * 1.5; }
 
   aside(px) {
@@ -114,18 +127,21 @@ export class World {
     // On a slow computer there are fewer pictures, but the story isn't any slower
     let left = Math.min(0.25, (now - this.last) / 1000) * this.speed;
     this.last = now;
+    if (this.frozen && this.drawn) return; // nothing at all moves on the whole page
     do { this.#step(Math.min(0.05, left)); left -= 0.05; } while (left > 0.001);
     // With the camera still, only ears and eyes move: half the frames are enough
     const { x, y, w, ay, side } = this.camera;
     const span = Math.exp(w.value);
     const quiet = Math.abs(side.target - side.value) < 0.2 && !this.shake && !this.crumbs.length && !this.onFrame && Math.abs(x.target - x.value) + Math.abs(y.target - y.value) < span * 0.001 && Math.abs(w.target - w.value) < 0.001 && Math.abs(ay.target - ay.value) < 0.001;
-    this.skip = quiet && !this.skip;
+    this.quiet = quiet;
+    this.skip = quiet && Math.abs(this.tilt.x.speed) + Math.abs(this.tilt.y.speed) < 0.3 && !this.skip;
     if (!this.skip) this.#draw();
     this.onFrame?.(this);
   }
 
   #step(dt) {
     if (!this.still) this.clock += dt;
+    if (!this.mouse) this.#lean();
     for (const task of [...this.tasks]) {
       task.left -= dt * 1000;
       let over = true; // an animation that breaks is over, and the story goes on
@@ -207,6 +223,7 @@ export class World {
   /* ---- Drawing ---- */
 
   #draw() {
+    this.drawn = true;
     const { ctx, dpr, size, camera } = this;
     const z = size.w / Math.exp(camera.w.value);
     const j = this.shake * 7;

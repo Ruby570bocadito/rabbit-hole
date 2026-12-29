@@ -1,9 +1,10 @@
 // The few measures of the ground that the drawing shares.
 
-export const DEN = { x: 236, y: 330, r: 112 }; // where the fall ends
-export const TOP = 176; // the depth where the layers of soil are measured from
-export const levelY = (share, scale) => TOP + share * scale; // the depth of a fraction (0 to 1) of the ground
+export const HOLE = 236; // where the hole is, from left to right
+export const FLOOR = 560; // of the hall: where everybody has their feet
+export const HALL = { x: HOLE, left: -110, right: 582, top: 236, floor: FLOOR }; // where the fall ends
 
-export const FLOOR = DEN.y + 78; // of the den, where you land
-export const SEAT = { x: DEN.x + 26, y: DEN.y + 80 }; // the stool
-export const BELOW = { x: DEN.x + 9, y: DEN.y + 6, w: 200, ay: 0.665, beside: { w: 154, ay: 0.6 } }; // where the camera looks down there
+export const SEAT = { x: HOLE, y: FLOOR }; // the stool
+export const ASIDE = HOLE - 86; // where whoever is waiting waits
+export const HOST = { x: HOLE + 88, y: FLOOR - 6, s: 0.4 }; // the mole
+export const BELOW = { x: HOLE + 6, y: FLOOR, w: 284, ay: 0.72, beside: { x: HOLE + 40, w: 215, ay: 0.8 } }; // where the camera looks down there

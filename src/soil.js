@@ -2,11 +2,12 @@
 // roots and worms, then lost things, then bones, then eyes that open.
 
 import { C, at, daisy, fill, leaf, line, oval, seededRandom } from './ink.js';
-import { DEN, TOP, levelY } from './plot.js';
+import { HOLE } from './plot.js';
 
 const LEFT = -1500;
 const RIGHT = 3300;
 const TREE = 1042;
+const LEVELS = [0, 126, 704, 860, 1010]; // where each layer begins. The hall is all inside the second one
 
 const wave = (y, seed, size) => {
   const random = seededRandom(seed);
@@ -16,7 +17,7 @@ const wave = (y, seed, size) => {
 };
 
 // Things in the ground. Each fits in a circle of radius 50 and uses two tones.
-const THINGS = {
+export const THINGS = {
   stones: (c, a, b) => { oval(c, a, -14, 6, 27, 19, -0.2); oval(c, b, -20, 0, 14, 7, -0.3); oval(c, a, 24, 16, 14, 10, 0.3); oval(c, a, 16, -18, 9, 7); },
   worm: (c, a, b) => { line(c, a, 15, 'M-40 14Q-26 -22 -8 4T26 6Q38 -4 40 -22'); line(c, b, 3, 'M-27 -9l7 -6M-14 -2l9 -3M4 12l1 -9M22 12l-4 -8M35 -1l-8 -4'); oval(c, '#0a2122', 37, -24, 1.8); oval(c, '#0a2122', 43, -23, 1.8); },
   bulb: (c, a, b) => { fill(c, a, 'M-2 -30C-6 -12 -34 -6 -30 20C-26 42 26 42 30 20C34 -6 8 -12 4 -30Z'); fill(c, b, 'M-3 -26C-8 -8 -24 0 -20 24C-14 34 -8 34 -6 34C-14 14 -8 -8 -1 -26Z'); line(c, a, 3, 'M-14 36q-4 10 -12 12M0 38q2 8 -2 14M13 36q8 6 8 14'); line(c, b, 5, 'M0 -28Q-2 -42 -12 -48M2 -28Q6 -40 14 -44'); },
@@ -36,34 +37,35 @@ const THINGS = {
   crystal: (c, a, b) => { fill(c, a, 'M-30 38L-34 0L-20 -16L-8 2L-10 38ZM-10 38L-12 -24L4 -46L18 -22L16 38ZM16 38L20 6L32 -6L42 12L36 38Z'); fill(c, b, 'M-12 -24L4 -46L4 38H-10ZM-34 0L-20 -16L-21 38H-30ZM20 6L32 -6L30 38H16Z'); },
   jaw: (c, a, b) => { fill(c, a, 'M-46 -18C-40 -40 -4 -40 10 -26L44 -18C50 -12 48 -4 40 -2L4 0L-8 8L42 12C48 20 40 28 30 27L-12 28C-36 28 -50 4 -46 -18Z'); oval(c, b, -18, -14, 9, 9); fill(c, b, 'M8 0l5 9 4 -9zM20 -1l5 9 4 -9zM31 -1l4 8 4 -9zM2 9l4 -7 5 8zM15 10l4 -7 5 8zM27 11l4 -7 5 8z'); },
 };
-// The ones worth finding: bigger, with colours of their own.
+// The ones worth finding: bigger, with colours of their own, and each one in its place. Right under the grass there are
+// none: that is where the words go.
 const GOLD = ['#e0b040', '#a87a24'];
 const BONE = ['#f1e4c3', '#b7a57e'];
 const LILAC = ['#b79ad6', '#7f63a3'];
 const FINDS = [
-  { layer: 0, r: 62, draw: (c) => { // a snail that left the light on
+  { x: 432, y: 150, s: 0.6, r: 62, draw: (c) => { // a snail that left the light on
     at(c, 0, 0, 0, 1.15, 1.15, () => { THINGS.snail(c, ...LILAC); oval(c, '#ffd84f', -12, -4, 7.5, 7.5); line(c, '#7f63a3', 2.2, 'M-12 -11V3M-19 -4H-5'); });
   } },
-  { layer: 0, r: 70, draw: (c) => { // two worms and one phone
+  { x: 60, y: 142, s: 0.6, r: 70, draw: (c) => { // two worms and one phone
     line(c, '#d9b8a6', 15, 'M-58 34Q-60 -4 -36 -8Q-22 -10 -20 -26'); line(c, '#c39d8a', 15, 'M52 36Q62 6 40 -4Q24 -10 24 -30');
     line(c, '#b98f7b', 2.6, 'M-62 14l12 2M-50 -8l4 9M50 14l11 -3M34 -14l9 -5'); oval(c, C.ink, -22, -30, 2.2); oval(c, C.ink, -14, -29, 2.2); oval(c, C.ink, 19, -33, 2.2); oval(c, C.ink, 27, -33, 2.2);
     fill(c, '#12141f', 'M-10 -14L12 -17L15 20L-7 23Z'); fill(c, '#c9f1ff', 'M-7 -11L10 -13L12 16L-5 18Z'); fill(c, '#7eae34', 'M-6 8L11 6L12 16L-5 18Z');
   } },
-  { layer: 1, r: 74, draw: (c) => { // ants stealing an earbud
+  { x: -56, y: 174, s: 0.74, r: 74, draw: (c) => { // ants stealing an earbud
     at(c, 0, -14, 62, 0.95, 0.95, () => THINGS.bud(c, '#f7f7f2', '#b9c3cc'));
     for (const [x, y] of [[-44, 24], [-14, 28], [18, 28], [48, 22]]) { line(c, '#0a2122', 2.4, `M${x - 8} ${y}l-5 9M${x} ${y}l0 10M${x + 8} ${y}l5 9M${x + 12} ${y - 4}l5 -8`); oval(c, '#0a2122', x - 9, y, 6.4, 5); oval(c, '#0a2122', x, y - 1, 4, 3.4); oval(c, '#0a2122', x + 9, y - 2, 5, 4.6); }
   } },
-  { layer: 1, r: 60, draw: (c) => at(c, 0, 0, -20, 1.15, 1.15, () => THINGS.key(c, ...GOLD)) },
-  { layer: 1, r: 60, draw: (c) => at(c, 0, 0, 14, 1.15, 1.15, () => THINGS.sock(c, ...LILAC)) },
-  { layer: 2, r: 56, draw: (c) => at(c, 0, 0, 20, 1.2, 1.2, () => THINGS.ball(c, '#f7f7f2', '#2b3040')) },
-  { layer: 2, r: 60, draw: (c) => at(c, 0, 0, -8, 1.2, 1.2, () => THINGS.cable(c, '#f1e4c3', '#b7a57e')) },
-  { layer: 3, r: 62, draw: (c) => at(c, 0, 0, 12, 1.25, 1.25, () => THINGS.shell(c, ...BONE)) },
-  { layer: 3, r: 62, draw: (c) => at(c, 0, 0, -14, 1.1, 1.1, () => THINGS.brick(c, ...BONE)) }, // somebody's first phone
-  { layer: 4, r: 92, draw: (c) => { // it also wanted one more video
+  { x: 528, y: 150, s: 0.66, r: 60, draw: (c) => at(c, 0, 0, -20, 1.15, 1.15, () => THINGS.key(c, ...GOLD)) },
+  { x: 610, y: 104, s: 0.72, r: 60, draw: (c) => at(c, 0, 0, 14, 1.15, 1.15, () => THINGS.sock(c, ...LILAC)) },
+  { x: 730, y: 150, s: 0.8, r: 56, draw: (c) => at(c, 0, 0, 20, 1.2, 1.2, () => THINGS.ball(c, '#f7f7f2', '#2b3040')) },
+  { x: -190, y: 118, s: 0.76, r: 60, draw: (c) => at(c, 0, 0, -8, 1.2, 1.2, () => THINGS.cable(c, '#f1e4c3', '#b7a57e')) },
+  { x: -30, y: 768, s: 0.8, r: 62, draw: (c) => at(c, 0, 0, 12, 1.25, 1.25, () => THINGS.shell(c, ...BONE)) },
+  { x: -330, y: 170, s: 0.76, r: 62, draw: (c) => at(c, 0, 0, -14, 1.1, 1.1, () => THINGS.brick(c, ...BONE)) }, // somebody's first phone
+  { x: 330, y: 794, s: 0.8, r: 92, draw: (c) => { // it also wanted one more video
     at(c, 0, 6, 0, 1.55, 1.55, () => { THINGS.jaw(c, ...BONE); line(c, '#2b3040', 7, 'M-40 -14C-44 -46 -6 -52 2 -26'); oval(c, '#2b3040', -36, -8, 9, 13, 0.1); oval(c, LILAC[0], -37, -8, 5, 9, 0.1); });
   } },
-  { layer: 4, r: 60, draw: (c) => at(c, 0, 0, 24, 1.2, 1.2, () => THINGS.trilobite(c, ...BONE)) },
-  { layer: 2, r: 60, draw: (c) => at(c, 0, 0, 30, 1.2, 1.2, () => THINGS.spoon(c, ...GOLD)) },
+  { x: 130, y: 780, s: 0.7, r: 60, draw: (c) => at(c, 0, 0, 24, 1.2, 1.2, () => THINGS.trilobite(c, ...BONE)) },
+  { x: 860, y: 210, s: 0.8, r: 60, draw: (c) => at(c, 0, 0, 30, 1.2, 1.2, () => THINGS.spoon(c, ...GOLD)) },
 ];
 const BY_LAYER = [
   ['stones', 'worm', 'bulb', 'snail', 'beetle', 'stones', 'worm'],
@@ -86,37 +88,22 @@ function tree(ctx, sway) {
 }
 
 export class Soil {
-  // `busy` says where not to bury anything; `scale`, how far down the last layer is.
-  constructor({ bottom, busy, scale }) {
-    Object.assign(this, { bottom, scale });
-    this.bands = [0.2, 0.4, 0.6, 0.8].map((s, i) => wave(levelY(s, scale), 31 + i * 7, 13));
+  // `busy` says where not to bury anything.
+  constructor(busy) {
+    this.bands = LEVELS.slice(1).map((y, i) => wave(y, 31 + i * 7, i > 1 ? 13 : 9));
     this.surface = wave(0, 9, 3);
     const random = seededRandom(23);
     const between = (a, b) => a + random() * (b - a);
-    this.things = [];
-    const near = [];
-    for (const find of FINDS) {
-      // Each one goes where there is most room for it in its layer
-      let best = null;
-      for (let k = 0; k < 70; k++) {
-        const x = between(40, 960);
-        const y = levelY(find.layer * 0.2, scale) + between(find.layer ? -10 : -90, scale * 0.2 - 6);
-        const s = between(0.72, 1);
-        if (y > bottom + 420 || busy(x, y, find.r * s + 6) || near.some((q) => Math.hypot(q.x - x, q.y - y) < q.r + find.r * s + 40)) continue;
-        if (!best || s > best.s) best = { x, y, s, r: find.r * s, layer: find.layer, draw: find.draw, kind: 'find', turn: 0, phase: 0 };
-      }
-      if (best) { near.push(best); this.things.push(best); }
-    }
+    this.things = FINDS.map((f) => ({ ...f, r: f.r * f.s, layer: 0, turn: 0 }));
+    const near = [...this.things];
     for (let k = 0; k < 900 && this.things.length < 190; k++) {
-      const main = k < 460;
-      const x = main ? between(-60, 1060) : between(LEFT + 200, RIGHT - 200);
-      const y = between(70, bottom + 700);
+      const x = k < 460 ? between(-260, 1060) : between(LEFT + 200, RIGHT - 200);
+      const y = between(44, 860);
       const layer = this.layerAt(y);
       const kind = BY_LAYER[layer][Math.floor(random() * BY_LAYER[layer].length)];
       const s = between(0.42, 0.86) * (kind === 'jaw' || kind === 'crystal' ? 1.5 : 1);
       const r = 52 * s;
-      if (busy(x, y, r)) continue;
-      if (near.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < (q.r + r + 26) ** 2)) continue;
+      if (y - r < 14 || busy(x, y, r) || near.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < (q.r + r + 26) ** 2)) continue;
       near.push({ x, y, r });
       this.things.push({ kind, x, y, r, s, layer, turn: kind === 'eyes' ? 0 : between(-34, 34), phase: random() * 9 });
     }
@@ -138,14 +125,14 @@ export class Soil {
     for (let x = RIGHT; x > LEFT;) { const step = between(5, 15); hem += `Q${(x - step / 2).toFixed(1)} ${between(7, 19).toFixed(1)} ${(x - step).toFixed(1)} ${between(5, 9).toFixed(1)}`; x -= step; }
     this.turf = new Path2D(`M${LEFT} -6H${RIGHT}V7${hem}V-6Z`);
     this.front = stretches(front);
-    this.flowers = Array.from({ length: 34 }, () => ({ x: between(LEFT, RIGHT), h: between(18, 34), r: between(6, 9), turn: between(-14, 14) })).filter((f) => Math.abs(f.x - 236) > 70 && Math.abs(f.x - TREE) > 60 && Math.abs(f.x - 1215) > 95);
+    this.flowers = Array.from({ length: 34 }, () => ({ x: between(LEFT, RIGHT), h: between(18, 34), r: between(6, 9), turn: between(-14, 14) })).filter((f) => Math.abs(f.x - 250) > 104 && Math.abs(f.x - TREE) > 60 && Math.abs(f.x - 1215) > 95);
     this.flowers.push({ x: 1112, h: 22, r: 6, turn: -9 }, { x: 1298, h: 26, r: 7, turn: 8 });
     this.flowers.push({ x: 203, h: 15, r: 4.6, turn: -8 }, { x: 268, h: 21, r: 5.4, turn: 9 }, { x: 277, h: 12, r: 3.8, turn: 16 });
     this.roots = Array.from({ length: 9 }, (_, i) => ({ x: TREE - 38 + i * 9.5, dx: (i - 4) * between(40, 74), dy: between(150, 400) - Math.abs(i - 4) * 26, w: between(6, 12) }));
   }
 
   // Which layer a depth belongs to, 0 to 4.
-  layerAt(y) { return Math.min(4, Math.max(0, Math.floor((y - TOP) / (this.scale * 0.2)))); }
+  layerAt(y) { return Math.max(0, LEVELS.filter((top) => y >= top).length - 1); }
 
   sky(ctx, view, clock) {
     if (view.top > 4) return;
@@ -162,20 +149,20 @@ export class Soil {
   // The layers, and everything buried in them.
   ground(ctx, view, clock) {
     if (view.bottom < -8) return;
-    // However wide the window is, there is ground
-    for (let i = 0; i < 5; i++) {
-      const y = i ? levelY(0.2 * i, this.scale) : 0;
+    // However wide the window is, there is ground. The layers that are further up are not painted under the rest
+    const first = this.layerAt(view.top - 16);
+    for (let i = first; i < 5; i++) {
+      const y = Math.max(LEVELS[i], view.top);
       if (y > view.bottom) break;
       ctx.fillStyle = C.soil[i];
-      ctx.fillRect(view.left, Math.max(y, view.top), view.right - view.left, view.bottom - Math.max(y, view.top));
+      ctx.fillRect(view.left, y, view.right - view.left, view.bottom - y);
     }
-    ctx.fillStyle = C.soil[0];
-    ctx.fill(this.surface);
+    if (view.top < 16) { ctx.fillStyle = C.soil[0]; ctx.fill(this.surface); }
     this.bands.forEach((band, i) => {
-      if (levelY(0.2 * (i + 1), this.scale) < view.bottom + 60) { ctx.fillStyle = C.soil[i + 1]; ctx.fill(band); }
+      if (i >= first && LEVELS[i + 1] < view.bottom + 60) { ctx.fillStyle = C.soil[i + 1]; ctx.fill(band); }
     });
     if (view.top < 460 && view.right > TREE - 330) for (const r of this.roots) leaf(ctx, C.vein[0], [r.x, -4], [r.x + r.dx * 0.2, r.dy * 0.6], [r.x + r.dx, r.dy], (t) => r.w * (1 - t) + 1);
-    if (view.top < DEN.y && view.left < 320 && view.right > 150) this.#nearby(ctx, clock);
+    if (view.top < 236 && view.left < HOLE + 84 && view.right > HOLE - 84) this.#nearby(ctx, clock);
     for (const o of this.things) {
       if (o.x + o.r < view.left || o.x - o.r > view.right || o.y + o.r < view.top || o.y - o.r > view.bottom) continue;
       if (o.kind === 'eyes') { this.#eyes(ctx, o, clock); continue; }
@@ -189,7 +176,7 @@ export class Soil {
     const light = C.vein[0];
     for (const [x, dx, y, w] of [[196, -8, 34, 1.7], [205, 5, 22, 1.2], [213, -4, 40, 1.8], [224, 7, 27, 1.3], [238, -6, 36, 1.7], [249, 6, 24, 1.3], [258, -3, 42, 1.9], [270, 8, 30, 1.4], [282, -5, 36, 1.6]]) leaf(ctx, light, [x, 6], [x + dx * 1.6, y * 0.5], [x + dx, y], (t) => w * (1 - t) + 0.2);
     for (const [x, y, r] of [[199, 50, 3.4], [206, 54, 2.2], [221, 60, 2.8], [264, 57, 3.8], [271, 52, 2.2], [246, 66, 2.4], [188, 74, 4], [287, 78, 3.4]]) { oval(ctx, light, x, y, r * 1.3, r); oval(ctx, dark, x + r * 0.3, y + r * 0.35, r * 0.8, r * 0.5); }
-    for (const [kind, x, y, s, turn] of [['worm', 178, 112, 0.34, 8], ['bulb', 297, 118, 0.34, -10], ['key', 176, 176, 0.32, 24], ['beetle', 299, 188, 0.28, -30], ['sock', 296, 236, 0.36, 14], ['snail', 172, 228, 0.3, 0]]) at(ctx, x, y + Math.sin(clock * 2 + x) * 0.6, turn, s, s, () => THINGS[kind](ctx, light, dark));
+    for (const [kind, x, y, s, turn] of [['worm', 177, 74, 0.34, 8], ['bulb', 296, 66, 0.34, -10], ['key', 176, 99, 0.3, 24], ['beetle', 297, 98, 0.26, -30]]) at(ctx, x, y + Math.sin(clock * 2 + x) * 0.6, turn, s, s, () => THINGS[kind](ctx, light, dark));
   }
 
   // Something down there that blinks.

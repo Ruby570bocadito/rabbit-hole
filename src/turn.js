@@ -1,5 +1,5 @@
-// Your turn again, and this time the patient is the rock. It never says a word, so you answer for it, with the same
-// buttons you had. Nobody has to: if you don't say anything either, the mole takes that for an answer.
+// Your turn. The rock never says a word, so you answer for it, and the mole asks you a couple of things too. Nobody has
+// to: if you don't say anything either, the mole takes that for an answer.
 
 import { sound } from './sound.js';
 
@@ -29,7 +29,7 @@ export class Turn {
   }
 
   // Which button, or null if nobody touches any
-  ask(answers, line = this.label, patience = 12000) {
+  ask(answers, line = this.label, patience = 14000) {
     return new Promise((resolve) => {
       const done = (i) => { clearTimeout(timer); this.hide(); resolve(i); };
       // With nobody looking, it waits

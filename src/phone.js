@@ -15,6 +15,7 @@ export class Phone {
   // `screen` is the page. From now on it stays stuck to the phone in the drawing.
   constructor(world, screen, turned = 0) {
     Object.assign(this, { world, screen, turned }); // turned: 0 shows the screen, 1 the back
+    world.rabbit.ready = true; // its paws are where the phone will be
     world.onFrame = () => this.#hold();
   }
 
@@ -46,8 +47,9 @@ export class Phone {
   }
 
   // The camera backs away to `view` while the phone turns its back on you.
-  async leave(view, ms = 1500) {
+  async leave({ beside, ...view }, ms = 1500) {
     const { world, screen } = this;
+    if (beside && world.beside) Object.assign(view, beside);
     const from = world.looking;
     screen.classList.add('phone');
     world.host.classList.add('widening');
@@ -60,12 +62,16 @@ export class Phone {
     world.showPhone = true;
     world.flip = 1;
     world.host.classList.remove('narrow');
+    world.rabbit.ready = false;
+    if (this.kept) world.rabbit.paper = this.kept;
     screen.remove();
   }
 
   // And back in: the phone turns around and the page is there again.
   async enter(ms = 1300) {
     const { world, screen } = this;
+    this.kept = world.rabbit.paper; // it puts its paper away meanwhile
+    world.rabbit.paper = null;
     const from = world.looking;
     const { side } = world.camera;
     const shifted = side.value;
@@ -81,5 +87,6 @@ export class Phone {
     world.onFrame = null;
     Object.assign(screen.style, { transform: '', visibility: '' });
     screen.classList.remove('phone');
+    world.rabbit.ready = false;
   }
 }

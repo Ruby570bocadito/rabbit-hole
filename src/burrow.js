@@ -1,25 +1,40 @@
-// The place itself: the meadow, the hole, the ground cut in half and the mole's den.
+// The place itself: the meadow, the hole, the shaft and the mole's hall, painted in their order.
 
-import { C, Spring, at, fill, line, loop, oval, seededRandom } from './ink.js';
+import { C, Spring, at, clamp, fill, line, mix, oval } from './ink.js';
+import { Hall, lit, nearHall } from './hall.js';
 import { hand } from './mole.js';
-import { DEN } from './plot.js';
 import { Soil } from './soil.js';
 import { HOME, World } from './world.js';
 
-const LAMPLIT = '#3a7f62'; // the den floor with the lamps on
+const TALL = 370; // the mole, from its feet to its flower, before it is scaled
 
-// The den was dug by hand: 100 units from the middle to the wall.
-const SHAPE = (() => {
-  const random = seededRandom(139);
-  const rough = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2 + (random() - 0.5) * 0.16;
-    const r = 100 * (1 + (random() - 0.5) * 0.15);
-    const y = Math.sin(a) * r;
-    return [Math.cos(a) * r, y > 66 ? 66 + (y - 66) * 0.42 : y];
-  });
-  const grow = (s) => loop(rough.map(([x, y]) => [x * s, y * s]));
-  return { room: grow(1), halo: grow(1.13), floor: loop(rough.map(([x, y]) => [x * 0.985, y < 40 ? 40 : y * 0.985])) };
-})();
+// Half of the shaft at each depth: it is wider inside than its mouth.
+const SIDES = [[-4, 31], [20, 29], [44, 33], [76, 39], [112, 41], [150, 37], [184, 34], [208, 32]];
+// The shaft down to `low`, a bit narrower than its walls.
+function well(low, inside) {
+  const p = new Path2D();
+  const rows = SIDES.filter(([y]) => y < low);
+  const half = SIDES.find(([y]) => y >= low)?.[1] ?? 32;
+  const right = [...rows, [low, half]].map(([y, w]) => [HOME.x + w - inside, y]);
+  const left = right.map(([x, y]) => [2 * HOME.x - x, y]).reverse();
+  p.moveTo(left.at(-1)[0], -4);
+  for (const side of [right, left]) {
+    side.forEach(([x, y], i) => {
+      const n = side[i + 1];
+      if (!i) p.lineTo(x, y);
+      else if (n) p.quadraticCurveTo(x, y, (x + n[0]) / 2, (y + n[1]) / 2);
+      else p.lineTo(x, y);
+    });
+    if (side === right) p.quadraticCurveTo(HOME.x, low + 14, left[0][0], low);
+  }
+  p.closePath();
+  return p;
+}
+// Daylight going down, step by step.
+const WELL = [[well(176, 0), '#35795a'], [well(150, 0), '#4c9670'], [well(106, 3), '#74b684'], [well(66, 5), '#a5d592'], [well(26, 6), '#d9efab']];
+const DEEP = well(214, 0);
+// Where each bit of earth ends up when the mole comes out, how big it is, and how high it jumps.
+const CLODS = [[-74, 5, 2.4, 44], [90, 2, 3, 56], [-66, 10, 1.7, 66], [80, 8, 2.2, 38], [98, 7, 1.7, 72], [-57, 9, 1.5, 30]];
 
 export class Burrow extends World {
   constructor(host, { still, chart }) {
@@ -27,34 +42,43 @@ export class Burrow extends World {
     this.chart = chart; // the letters on the wall
     this.claws = { left: new Spring(0, 300, 17), right: new Spring(0, 300, 17) };
     this.hole = new Spring(0, 240, 20);
-    this.warm = new Spring(0, 40, 12); // the den once the lamps are on
+    this.warm = new Spring(0, 40, 12); // the hall once the lamps are on
+    this.hall = new Hall();
   }
 
   moving() { return [...super.moving(), this.claws.left, this.claws.right, this.hole, this.warm]; }
 
-  // Plants the grass and buries things, away from where the hole and the den will be.
-  bare() {
-    const near = [{ ...DEN, r: 104 }, ...[40, 90, 140, 190].map((y) => ({ x: DEN.x, y, r: 44 }))];
-    this.soil = new Soil({ bottom: 760, scale: 1120, busy: (x, y, r) => near.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < (q.r + r + 16) ** 2) });
-  }
+  // Plants the grass and buries things, away from the shaft and from the hall.
+  bare() { this.soil = new Soil(nearHall); }
 
   /* ---- Drawing ---- */
 
   // Back to front.
   paint(ctx, view) {
     this.soil.sky(ctx, view, this.clock);
+    this.garden?.draw(ctx, view);
     this.#hands(ctx);
+    this.sprout?.(ctx);
     this.soil.ground(ctx, view, this.clock);
     // The two molehills beside you, until the ground gives way
     if (this.hole.value < 0.02 && view.top < 0) for (const [side, r] of [[-1, 10], [1, 13]]) this.soil.hill(ctx, HOME.x + side * 34, r);
     this.soil.grass(ctx, view, this.clock);
-    this.#shaft(ctx, view, true);
-    this.#shaft(ctx, view, false);
-    this.#den(ctx, view);
-    this.drawMole(ctx);
+    this.hall.prepare(view, this);
+    this.#shaft(ctx, view);
+    const open = this.hole.value;
+    const down = open > 0.01 && view.bottom > 200;
+    if (down) {
+      // The ground gives way from the end of the shaft outwards
+      ctx.save();
+      if (open < 0.98) { ctx.beginPath(); ctx.arc(HOME.x, 200, 560 * clamp((open - 0.66) / 0.32, 0, 1) ** 1.6, 0, Math.PI * 2); ctx.clip(); }
+      this.hall.back(ctx, this);
+      this.#mole(ctx, () => this.between?.(ctx));
+      ctx.restore();
+    }
     this.drawYou(ctx);
     this.soil.blade(ctx, view);
     this.over?.(ctx);
+    if (down) this.hall.front(ctx, view, this.clock);
   }
 
   // The claws that come up through the grass.
@@ -65,85 +89,94 @@ export class Burrow extends World {
     }
   }
 
-  // Dark edges first and light after, so that every tunnel opens into the next room.
-  #shaft(ctx, view, edge) {
+  #shaft(ctx, view) {
     const w = this.hole.value;
-    if (w < 0.01 || view.top > DEN.y + DEN.r * 1.3) return;
-    const warm = this.warm.value > 0.5;
-    const { x } = HOME;
-    const half = (edge ? 38 : 30) * w;
-    if (edge && !warm) return;
-    ctx.fillStyle = edge || !warm ? C.tunnelDark : C.tunnel;
-    ctx.beginPath();
-    ctx.moveTo(x - half - 5, -4);
-    ctx.bezierCurveTo(x - half + 4, 60, x - half - 6, 150, x - half - 4, DEN.y - 60);
-    ctx.lineTo(x + half + 4, DEN.y - 60);
-    ctx.bezierCurveTo(x + half + 5, 150, x + half - 5, 70, x + half + 4, -4);
-    ctx.closePath();
-    ctx.fill();
-    at(ctx, DEN.x, DEN.y, 0, DEN.r / 100, DEN.r / 100, () => {
-      fill(ctx, edge || !warm ? C.tunnelDark : C.tunnel, edge ? SHAPE.halo : SHAPE.room);
+    if (w < 0.01 || view.top > 214 || view.bottom < -10) return;
+    at(ctx, HOME.x, 0, 0, w, Math.min(1, w * 1.5), () => {
+      ctx.translate(-HOME.x, 0);
+      fill(ctx, this.hall.mouth, DEEP);
+      for (const [shape, colour] of WELL) fill(ctx, colour, shape);
+      if (view.top < 140) this.#goingBy(ctx);
     });
-    if (edge || view.top > 10) return;
+    if (view.top > 30) return;
     // The far rim, and the turf hanging over the near one
+    const { x } = HOME;
+    const half = 30 * w;
     fill(ctx, C.grassDark, new Path2D(`M${x - half - 8} -8Q${x} -4.500 ${x + half + 8} -8V-3Q${x} 2 ${x - half - 8} -3Z`));
     fill(ctx, C.grass, new Path2D(`M${x - half - 14} -7Q${x - half} -12 ${x - half + 5} -2Q${x - half + 9} 16 ${x - half + 3} 26Q${x - half - 1} 10 ${x - half - 14} 9ZM${x + half + 14} -7Q${x + half} -12 ${x + half - 6} -1Q${x + half - 8} 12 ${x + half - 3} 20Q${x + half + 1} 9 ${x + half + 14} 9Z`));
   }
 
-  #den(ctx, view) {
-    if (view.top > DEN.y + DEN.r * 1.3 || this.hole.value < 0.01) return;
-    const warm = this.warm.value > 0.5;
-    at(ctx, DEN.x, DEN.y, 0, DEN.r / 100, DEN.r / 100, () => {
-      fill(ctx, warm ? LAMPLIT : '#143a33', SHAPE.floor);
-      this.#livingRoom(ctx, warm);
+  // Somebody has been hanging things on the walls. You see them on your way down, and from the hall you don't.
+  #goingBy(ctx) {
+    const t = this.clock;
+    at(ctx, 0, -5, 0, 1, 1, () => {
+      line(ctx, '#6f4627', 2, 'M199 66L207 73');
+      fill(ctx, '#8a5a33', 'M196 62H220V65.500H196Z');
+      fill(ctx, '#e0b040', 'M200 62V53.500Q200 51 202 51H207Q209 51 209 53.500V62Z');
+      fill(ctx, '#fff6df', 'M201.500 51V48.500H207.500V51ZM211 56H218Q218 62 214.500 62T211 56Z');
+    });
+    at(ctx, 264, 73, 0, 1, 1, () => {
+      line(ctx, '#3d7a55', 1.4, 'M0 -10Q3 -17 11 -19');
+      oval(ctx, '#a87a24', 0, 0, 10.5);
+      oval(ctx, '#fff6df', -0.4, -0.4, 8.6);
+      at(ctx, 0, 0, -t * 340, 1, 1, () => line(ctx, C.ink, 1.3, 'M0 0V-6.500'));
+      at(ctx, 0, 0, -t * 90, 1, 1, () => line(ctx, C.ink, 1.7, 'M0 0V-4'));
+    });
+    at(ctx, 209, 91, -7, 1, 1, () => { // its mother
+      fill(ctx, '#b98a4a', 'M-11 -9H11V9H-11Z');
+      fill(ctx, '#f1e4c3', 'M-8.500 -6.500H8.500V6.500H-8.500Z');
+      fill(ctx, '#64496f', 'M-6 6.500C-7 -2 -3 -5 0 -5C3 -5 7 -2 6 6.500Z');
+      oval(ctx, '#f9b7c0', 0, 0.6, 2.6, 2);
+    });
+    at(ctx, 264, 104, 4, 1, 1, () => {
+      fill(ctx, '#8a5a33', 'M-10 -8H9V8H-10Z');
+      line(ctx, '#fff3d6', 2, 'M0 -4.500V3.500M-3.600 0.600L0 4.200L3.600 0.600');
     });
   }
 
-  // Where the mole lives. It hung the picture itself.
-  #livingRoom(ctx, warm) {
-    line(ctx, warm ? '#2f6f56' : '#1b4a40', 3, 'M-46 -84Q-52 -66 -44 -54M-30 -92Q-26 -78 -33 -70M52 -80Q46 -66 54 -52');
-    at(ctx, -58, -22, 187, 1, 1, () => {
-      fill(ctx, '#b98a4a', 'M-21 -16H21V16H-21Z');
-      fill(ctx, '#a4e2f7', 'M-17 -12H17V12H-17Z');
-      fill(ctx, '#ffd84f', 'M-9 -9a4 4 0 1 1 0 .1Z');
-      fill(ctx, '#7eae34', 'M-17 12V4Q-6 -4 4 4T17 2V12Z');
-    });
-    // The letters to read out loud. There are four of them, always the same
-    if (this.practice) {
-      fill(ctx, '#0003', 'M61 -84L95 -80L91 -33L58 -37Z');
-      fill(ctx, '#fff6df', 'M60 -86L94 -82L90 -35L57 -39Z');
-      Object.assign(ctx, { fillStyle: C.ink, textAlign: 'center' });
-      for (const [text, size, y] of this.chart.map((text, i) => [text, [15, 10, 7, 5][i], [-70, -59.5, -51, -44.5][i]])) at(ctx, 76, y, 6, 1, 1, () => { ctx.font = `800 ${size}px "Album", "Segoe UI Black", sans-serif`; ctx.fillText(text, 0, 0); });
-      ctx.textAlign = 'left';
+  // First it is a molehill, like the ones upstairs. Then its owner comes out, and the earth ends up at both sides.
+  #heap(ctx, up, tones) {
+    const { x, y } = this.den;
+    const out = clamp((up - 0.4) / 0.6, 0, 1);
+    const grow = clamp(up * 2.4, 0, 1);
+    for (const [cx, w, h] of [[0, 1, grow * (1 - out * 0.75)], [54, 0.44 * out, 0.42 * out], [-47, 0.36 * out, 0.3 * out]]) {
+      if (h > 0.01) at(ctx, x + cx, y + 2, 0, w, h, () => {
+        fill(ctx, tones[0], 'M-62 4C-56 -2 -50 -6 -43 -9C-38 -11 -36 -16 -30 -19C-25 -21 -22 -26 -15 -29C-9 -32 -2 -33 5 -32C12 -31 16 -27 21 -24C27 -21 30 -16 36 -13C43 -10 52 -4 62 4Q34 12 0 12T-62 4Z');
+        fill(ctx, tones[1], 'M-62 4C-56 -2 -50 -6 -43 -9C-38 -11 -36 -16 -30 -19C-25 -21 -22 -26 -15 -29C-9 -32 -2 -33 5 -32C-4 -27 -10 -20 -12 -12C-20 -12 -26 -6 -28 1C-40 0 -50 3 -62 4ZM13 -16a4.500 3.200 0 1 0 9 0a4.500 3.200 0 1 0 -9 0M26 -3a3.600 2.600 0 1 0 7 0a3.600 2.600 0 1 0 -7 0M-4 2a3.400 2.400 0 1 0 7 0a3.400 2.400 0 1 0 -7 0');
+      });
     }
-    // Its armchair, and a lamp it has never plugged in: what for
-    line(ctx, '#3a2646', 4, 'M-30 44V51M18 44V51');
-    fill(ctx, '#64496f', 'M-31 44V-2Q-31 -24 -6 -24Q19 -24 19 -2V44Z');
-    fill(ctx, '#7f6189', 'M-31 44V-2Q-31 -24 -6 -24Q-21 -18 -21 0V44Z');
-    fill(ctx, '#7f6189', 'M-27 20Q-6 14 15 20V32H-27Z');
-    fill(ctx, '#64496f', 'M-39 18Q-39 9 -31 9Q-22 9 -22 18V46H-39Z');
-    fill(ctx, '#472f54', 'M10 18Q10 9 19 9Q27 9 27 18V46H10Z');
-    line(ctx, '#0c2723', 2, 'M54 47Q44 56 38 48T27 53');
-    oval(ctx, '#a87a24', 58, 47, 11, 3.6);
-    line(ctx, '#a87a24', 3.4, 'M58 46V-22');
-    fill(ctx, '#f1e4c3', 'M46 -20L51 -42H65L71 -20Z');
-    fill(ctx, '#cdb98c', 'M61 -20L60 -42H65L71 -20Z');
+    // Some of it jumps, and stays where it falls
+    CLODS.forEach(([cx, cy, r, high], i) => {
+      const t = clamp((up - 0.06 - i * 0.04) / 0.62, 0, 1);
+      if (t) at(ctx, x + cx * mix(0.3, 1, t), y + 5 + cy * t - Math.sin(t * Math.PI) * high, t * 200, r, r * mix(1, 0.8, t), () => fill(ctx, tones[i % 2], 'M-1 0.300C-1.100 -0.600 -0.300 -1 0.400 -0.900C1.100 -0.700 1.200 0.300 0.700 0.800C0.100 1.100 -0.900 1 -1 0.300Z'));
+    });
   }
 
-  drawMole(ctx) {
-    const { rise, x, y, s, room, floor } = this.den;
-    if (rise.value < 0.01) return;
-    ctx.save();
-    // Inside its room, whatever sticks out belongs to the ground
-    if (room) { const box = new Path2D(); box.addPath(SHAPE.room, new DOMMatrix([room.r / 100, 0, 0, room.r / 100, room.x, room.y])); box.rect(room.x - 400, room.y - 500, 800, 512); ctx.clip(box); }
-    const sunk = (1 - rise.value) * 150 * s * 1.7;
-    const hands = () => { if (rise.value > 0.3) at(ctx, x, y + sunk, 0, s, s, () => this.mole.hands(ctx)); };
-    at(ctx, x, y + sunk, 0, s, s, () => this.mole.body(ctx));
-    if (!rise.target) hands(); // going away, it lets go of the floor
-    // The floor it leans on
-    if (floor) fill(ctx, floor.colour, new Path2D(`M${x - 118} ${floor.y + 60}V${floor.y + 5}Q${x - 74} ${floor.y - 5} ${x - 30} ${floor.y + 3}T${x + 50} ${floor.y - 1}T${x + 118} ${floor.y + 3}V${floor.y + 60}Z`));
-    ctx.restore();
-    this.between?.(ctx); // whatever is on the floor, in front of it and behind its hands
-    if (rise.target) hands();
+  // It comes up through the floor, and `between` goes behind its hands.
+  #mole(ctx, between) {
+    const { rise, x, y, s } = this.den;
+    const up = rise.value;
+    if (up < 0.01) return between();
+    const sunk = (1 - up) * TALL * s;
+    const tones = [lit('#5a4733', this.hall.all), lit('#7d6347', this.hall.all)];
+    this.#heap(ctx, up, tones);
+    // Until it is out, whatever is under the floor doesn't show
+    const above = (draw) => {
+      ctx.save();
+      if (up < 0.995) { ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, 402); ctx.clip(); }
+      ctx.translate(x, y + sunk);
+      ctx.scale(s, s);
+      draw();
+      ctx.restore();
+    };
+    above(() => this.mole.body(ctx));
+    // The rim of the hole, until there is nobody in it
+    const rim = clamp((1 - up) * 2, 0, 1) * clamp(up * 2.4, 0, 1);
+    if (rim > 0.01) at(ctx, x, y + 5, 0, 1, rim, () => {
+      fill(ctx, tones[0], 'M-62 1C-55 -6 -47 -7 -40 -10C-33 -14 -27 -11 -20 -13C-11 -17 -4 -12 4 -14C13 -17 20 -11 28 -12C36 -12 42 -7 48 -7C54 -5 59 -2 62 1Q34 10 0 10T-62 1Z');
+      fill(ctx, tones[1], 'M-62 1C-55 -6 -47 -7 -40 -10C-33 -14 -27 -11 -20 -13C-16 -15 -12 -15 -9 -14C-20 -10 -27 -3 -29 8Q-48 6 -62 1ZM10 -4a4.500 3 0 1 0 9 0a4.500 3 0 1 0 -9 0M32 0a3.400 2.400 0 1 0 7 0a3.400 2.400 0 1 0 -7 0');
+    });
+    between();
+    if (up > 0.3) above(() => this.mole.hands(ctx));
   }
 }
