@@ -65,14 +65,15 @@ export function below({ place, words, stage, copy, step, still }) {
   let dark = null;
   const ready = () => { dark ??= inTheDark({ stage, place, words, copy, step, still, says }); };
 
-  return { ready, story, ending, again, says, stick, stones, read, up, down };
+  const hello = () => says(t.me[0], { tail: 0.68, small: t.me[1] }); // up there you only see his hand
+
+  return { ready, hello, story, ending, again, says, stick, stones, read, up, down };
 
   /* ---- The dark, the light and the rock ---- */
 
   async function story() {
     ready();
     const night = dark;
-    says(t.me[0], { tail: 0.5, small: t.me[1] }); // you fall, and somebody answers you
     await place.fall(night.begin);
     night.begin();
     const paper = await night.play();

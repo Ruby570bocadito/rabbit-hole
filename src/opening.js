@@ -12,8 +12,8 @@ import { sound } from './sound.js';
 // The grass hangs down a little, and it ends above the words in any window
 export const above = (world, words, view) => ({ ...view, ay: Math.min(view.ay, (words.box.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
 
-// `ready` prepares what is under the ground, and `friend` is the chat
-export async function opening({ place, words, stage, copy, step, still, ready, friend }) {
+// `ready` prepares what is under the ground, `friend` is the chat, and `hello` says whose hand it is
+export async function opening({ place, words, stage, copy, step, still, ready, friend, hello }) {
   const { world, pace } = place;
   const { rabbit } = world;
   const f = copy.tests.flowers;
@@ -134,7 +134,7 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
     await pace.wait(300);
   }
 
-  /* ---- You know the trick, and somebody doesn't. And who gives out these papers? ---- */
+  /* ---- You know the trick, and somebody doesn't. And who makes these tests? ---- */
 
   step('down');
   await ask(moves ? f.now : f.still[2], f.spared, [f.tell]);
@@ -142,14 +142,13 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
   sinks();
   await friend(moves);
   world.look(near, 12);
-  waves = true; // «me!»
+  waves = true;
   await rises(claw.paper);
-  await pace.wait(480);
+  await hello(); // and his words stay there while you fall
   waves = false;
   rabbit.take(claw.paper);
   claw.paper = null;
   sound.play('page');
-  words.hush();
   await sinks();
   world.sprout = null;
   return { moves, papers, fits: moves && fits === 0 };

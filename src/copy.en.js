@@ -216,7 +216,7 @@ export const en = {
   story: {
     moves: 'Some lights are going to turn. If that makes you dizzy, skip it.',
     moving: ['Go ahead', 'Skip it'],
-    me: ['I hand out the papers!', 'Doctor Mole, at your service.'],
+    me: ['I do!', 'Doctor Mole, at your service.'],
     stare: 'Stare at the middle.\nDoes a light go out?',
     wait: 'It takes a few seconds.',
     one: 'One went out!',
@@ -271,13 +271,12 @@ export const en = {
     instead: 'Ask how they are',
     sorry: 'sorry. how are you doing?',
     told: 'not great, since september. and idk how to say it 😕',
-    gaps: 'Three gaps, and now Alex can say it.',
     // The same three things as in your own paper
     own: 'Alex writes this paper.',
     three: [['Like this since ….', 'September'], ['It happens ….', 'in class'], ['It’s hard to ….', 'sleep']],
     thanks: 'that helps. giving it to my mom tonight. thanks for asking',
     about: 'That paper really is about Alex.',
-    others: 'So who hands out the others?',
+    makes: 'So who makes these tests?',
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

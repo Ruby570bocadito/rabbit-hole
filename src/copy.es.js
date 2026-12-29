@@ -221,7 +221,7 @@ export const es = {
   story: {
     moves: 'Unas luces van a girar. Si eso le marea, no lo haga.',
     moving: ['Adelante', 'Me lo salto'],
-    me: ['¡Los papeles los reparto yo!', 'El doctor Topo, a su servicio.'],
+    me: ['¡Yo!', 'El doctor Topo, a su servicio.'],
     stare: 'Mire fijo al centro.\n¿Se apaga alguna luz?',
     wait: 'Tarda unos segundos.',
     one: '¡Se ha apagado una!',
@@ -276,13 +276,12 @@ export const es = {
     instead: 'Preguntarle cómo está',
     sorry: 'perdona. ¿y tú cómo estás?',
     told: 'regular, desde septiembre. y no sé cómo contarlo 😕',
-    gaps: 'Con tres huecos, ya puede contarlo.',
     // The same three things as in your own paper
     own: 'Este papel lo escribe Alex.',
     three: [['Llevo así desde ….', 'septiembre'], ['Me pasa ….', 'en clase'], ['Me cuesta ….', 'dormir']],
     thanks: 'así sí. se lo doy hoy a mi madre. gracias por preguntar',
     about: 'Ese papel sí habla de Alex.',
-    others: '¿Y quién reparte los otros?',
+    makes: '¿Y quién hace estos tests?',
   },
   hall: {
     order: ['letter', 'flies', 'colours', 'yawn', 'find', 'fingers'],

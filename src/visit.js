@@ -42,6 +42,7 @@ export async function visit({ stage, copy, step, from, short }) {
     const up = await opening({
       ...scene,
       ready: tale.ready,
+      hello: tale.hello,
       friend(moves) { // from here on, there is always somebody to ask for help
         muteButton(stage, copy);
         corner({ stage, copy, waiting });

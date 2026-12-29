@@ -83,22 +83,21 @@ export function chat({ place, words, stage, copy, step }) {
     await pace.wait(350);
     feels('');
     await says(c.told, 900);
-    await pace.wait(600);
+    await pace.wait(900);
     // You give the gaps, and Alex the words. The first one you already know: you asked
-    words.say(c.gaps);
     const own = bubble('me', `<span class="own"><b>${c.own}</b><span class="lines">${c.three.map(([line]) => `<span>${line.replace('…', '<i></i>')}</span>`).join('')}</span></span>`);
-    await pace.wait(700);
+    await pace.wait(450);
+    now.textContent = c.writing;
     for (const [i, gap] of own.querySelectorAll('i').entries()) {
-      if (i) { now.textContent = c.writing; await pace.wait(400); }
       await ink(world, gap, c.three[i][1]);
+      await pace.wait(170);
     }
     now.textContent = '';
-    await pace.wait(400);
-    await says(c.thanks, 800);
+    await says(c.thanks, 650);
     feels('glad');
     sound.play('seeing');
     rabbit.feel('happy');
-    await words.ask(c.about, [c.others]);
+    await words.ask(c.about, [c.makes]);
     words.hush();
     await paper.back(world.phone);
     world.showPhone = false;
