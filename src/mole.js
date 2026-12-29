@@ -76,13 +76,13 @@ function paw(ctx, s, lx, ly, what = 'all') {
 }
 
 // One hand on its own, for when only that comes out of the ground. About 90 wide and 110 tall.
-// `spread`: -1 closed on something, 0 at ease, 1 wide open.
-export function hand(ctx, spread = 0) {
+// `spread`: -1 closed on something, 0 at ease, 1 wide open. `point`: one finger out.
+export function hand(ctx, spread = 0, point = 0) {
   const shut = clamp(-spread, 0, 1);
   fill(ctx, DARK, 'M-29 38C-37 14 -36 -4 -29 -16H29C36 -4 37 14 29 38Z');
   fill(ctx, FUR, 'M-29 38C-37 14 -36 -4 -29 -16H15C22 -2 22 18 14 38Z');
   fill(ctx, LIGHT, 'M-29 38C-37 14 -36 -4 -29 -16H-19C-27 0 -27 18 -21 38Z');
-  at(ctx, 0, 0, 0, 1.8, 1.8, () => paw(ctx, { palm: 0, spread: clamp(0.5 + spread * 0.5, 0, 1.1), fold: shut * 0.42, index: shut * 0.42, grip: 0 }, LX, LY));
+  at(ctx, 0, 0, 0, 1.8, 1.8, () => paw(ctx, { palm: 0, spread: clamp(0.5 + spread * 0.5, 0, 1.1) * (1 - point), fold: Math.max(shut * 0.42, point), index: mix(shut * 0.42, -0.9, point), grip: 0 }, LX, LY));
   at(ctx, 0, 0, 0, 1.55, 1.55, () => cuff(ctx, LX));
 }
 
@@ -158,8 +158,9 @@ export function wide(t) {
 // other side. `palm`: 0 is its back. `body` and `head`: how much it moves with them.
 const BELLY = { x: 78, y: -74, turn: -106, elbow: -0.75, palm: 0, spread: 0.15, fold: 0, index: 0, grip: 0, body: 1, head: 0 };
 const UP = { x: 134, y: -190, turn: 6, elbow: 1, palm: 1, spread: 0.85, body: 0.4 };
+const EAR = { x: 104, y: -150, turn: 4, elbow: 0.9, palm: 1, spread: 0.15, body: 0, head: 1 }; // a hand behind it
 const CARRY = { x: 112, y: -86, turn: 6, elbow: 1, palm: 1, grip: 1, body: 0.8, spread: 0.4 };
-const STAND = { lean: 0, hip: 0, hop: 0, squash: 0, shrug: 0, turn: 0, own: 0, tilt: 0, nod: 0, sniff: 0, joy: 0, wink: 0, look: 0, brow: 0, smile: 0.35, open: 0, round: 0 };
+const STAND = { lean: 0, hip: 0, hop: 0, squash: 0, shrug: 0, turn: 0, own: 0, tilt: 0, nod: 0, sniff: 0, joy: 0, wink: 0, brow: 0, smile: 0.35, open: 0, round: 0 };
 
 const leap = (t, from, long, high) => (t > from && t < from + long ? 4 * high * ((t - from) / long) * (1 - (t - from) / long) : 0);
 
@@ -259,24 +260,32 @@ const POSES = {
     put(l, t < 0.2 ? { x: 118, y: -196, turn: 16 } : { x: 184, y: -122, turn: 92 }, { elbow: -0.5, palm: 1, grip: 1, body: 0 });
     put(b, t < 0.2 ? { lean: 5, hip: 5, squash: -0.05 } : { lean: -10, hip: -13, squash: t < 0.34 ? 0.1 : 0 }, { turn: -0.72, own: 1, tilt: -6, nod: 2, joy: 1, smile: 1.1 });
   }],
-  // It has run out of papers: two empty hands. So it bends down and, for once, it opens its eyes
+  // Next to something that shines, and it is all the same
+  dusk: [0, 1, (t, l, r, b) => { put(b, { turn: -0.5, own: 1, nod: 5, tilt: -5, lean: -3, smile: 0.7, brow: 0.5 }); }],
+  // What was that?
+  ear: [0, 1, (t, l, r, b) => {
+    put(l, EAR, { turn: EAR.turn + sin(t * 3.1) * 3 });
+    put(b, { lean: -9, hip: -5, turn: 0.4, own: 1, tilt: -17 + sin(t * 1.7) * 1.5, nod: -3, brow: 1.2, smile: 0.3 });
+  }],
+  // It can't see how you are: two empty hands. So it asks, comes down, and puts a hand behind its ear
   ask: [0, 1.8, (t, l, r, b) => {
     if (t < 0.8) {
       put(l, { x: 104, y: -96, turn: 34, elbow: 0.7, palm: 1, spread: 0.8, body: 0.5 });
+      put(r, l);
       put(b, { brow: 1.3, round: 1, open: 0.5, nod: 3, turn: -0.45, own: 1, shrug: 0.5 });
     } else {
-      put(l, { x: 58, y: -50, turn: -98, elbow: -0.6 });
-      put(b, { lean: -15, hip: -22, turn: -0.66, own: 1, tilt: -5, nod: -9, look: t > 1.05 ? 1 : 0, brow: 1, smile: 0.5 });
+      put(l, EAR, { turn: EAR.turn + sin(t * 3.1) * 3 });
+      put(b, { lean: -9, hip: -5, turn: 0.4, own: 1, tilt: -17 + sin(t * 1.7) * 1.5, nod: -3, brow: 1.2, smile: 0.7 });
     }
-    put(r, l);
   }],
   // Two small nods: it has heard you
   hear: [0, 1.4, (t, l, r, b) => {
-    if (t > 0.8) put(l, { x: 148 + max(0, sin(t * 2.2 - 1.4)) * 4, y: -62, turn: 58, elbow: 1, palm: 1, spread: 0.8, body: 0.2 });
-    put(b, { lean: -13, hip: -19, turn: -0.64, own: 1, tilt: -7, nod: -7 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), look: 1, brow: 0.9, smile: 0.6 });
+    if (t < 0.8) put(l, EAR);
+    else put(l, { x: 148 + max(0, sin(t * 2.2 - 1.4)) * 4, y: -62, turn: 58, elbow: 1, palm: 1, spread: 0.8, body: 0.2 });
+    put(b, { lean: -10, hip: t < 0.8 ? -5 : -16, turn: t < 0.8 ? 0.3 : -0.6, own: 1, tilt: t < 0.8 ? -14 : -7, nod: -5 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), brow: 0.9, smile: 0.6 });
   }],
   glad: [0, 1, (t, l, r, b) => {
-    put(b, { lean: -11, hip: -14, turn: -0.62, own: 1, tilt: 4, nod: -4 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), look: t < 0.2 ? 1 : 0, joy: t < 0.2 ? 0 : 1, brow: 0.8, smile: 1.2 });
+    put(b, { lean: -11, hip: -14, turn: -0.62, own: 1, tilt: 4, nod: -4 + (t < 0.75 ? sin(t * 16.8) * 9 : 0), joy: 1, brow: 0.8, smile: 1.2 });
   }],
   // Up you go
   toss: [2.6, 0.7, (t, l, r, b) => {
@@ -628,15 +637,6 @@ export class Mole {
         oval(ctx, which < 0 ? '#543a61' : '#3b2647', 0, 0, 23, 19);
         put(ctx, { strokeStyle: CLAW, lineWidth: 5.4, lineCap: 'round' });
         const [end, mid] = [mix(-1, 5, joy), mix(15, -14, joy)];
-        // Open, once: small, shiny, and on you
-        const look = b.look * (this.clock % 3.3 < 0.12 ? 0.15 : 1) * (1 - joy);
-        if (look > 0.12) {
-          oval(ctx, '#fffaf0', 0, 0, 17, 16.5 * look);
-          oval(ctx, '#1a1d2b', -4, 2.5 * look, 11, 11.8 * look);
-          oval(ctx, '#ffffff', -8, -3 * look, 4, 4 * look);
-          oval(ctx, '#ffffff', 0, 7.5 * look, 1.9, 1.9 * look);
-          return;
-        }
         ctx.beginPath();
         ctx.moveTo(-13.5, end);
         ctx.quadraticCurveTo(0, mid, 13.5, end);

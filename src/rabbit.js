@@ -204,16 +204,29 @@ const ACTS = {
     plus.turn = key(t, [1150, 0], [1230, 0.35], [1330, -0.35], [1430, 0.2], [1600, 0]);
     plus.tilt = key(t, [1150, 0], [1230, -8], [1330, 8], [1430, -4], [1600, 0]);
   }],
+  // Both cheeks full, and a strip that didn't fit. Somebody has asked something, and nobody moves
+  stuffed: [4000, 700, (t, to, plus) => {
+    const chewing = t < 420;
+    plus.strand = 1;
+    Object.assign(to, { puff: 1.55, lids: 0, wide: chewing ? 0.1 : 0.24, brow: chewing ? 0.6 : 1.1, grin: 0.1, open: 0, skew: chewing ? sin(t * 0.021) : 0, gx: chewing ? 0 : 0.95, gy: -0.15, look: chewing ? 0 : 0.2, lt: chewing ? -14 : -3, lb: 4, rt: chewing ? 18 : 6, rb: chewing ? 40 : 2, L: [-15, -27], R: [15, -27] });
+  }],
+  // In goes the strip, and down goes everything
+  slurp: [1620, 460, (t, to, plus) => {
+    if (t > 210) { ACTS.gulp[2](t - 120, to, plus); return; }
+    plus.strand = key(t, [0, 1], [190, 0]);
+    Object.assign(to, { puff: 1.6, oh: 1, open: 0.12, lids: 0.05, wide: 0.2, brow: 1, gx: 0.5, nod: -0.25, L: [-13, -28], R: [13, -28] });
+  }],
   // The paper goes down. It comes on its own when there is no paper left.
   gulp: [1500, 330, (t, to, plus) => {
-    plus.lump = key(t, [230, 0], [620, 1]);
+    plus.lump = key(t, [230, 0], [680, 1]);
+    plus.belly = key(t, [560, 0], [700, 0.13], [880, 0.05], [1060, 0.1], [1500, 0]);
     plus.squash = key(t, [0, 0], [200, 0.06], [340, -0.1], [560, 0.05], [700, 0], [860, -0.08], [940, 0.1], [1080, -0.05], [1250, 0]);
     plus.y = -9 * flight(t, 880, 1060);
     if (t < 230) Object.assign(to, { puff: 1.15, lids: 0.1, wide: 0.14, nod: -0.2, brow: 0.8 });
     else if (t < 560) Object.assign(to, { puff: 0, lids: 1, worry: 0.6, nod: 0.5, lt: -48, rt: 52, grin: -0.2 });
     else if (t < 860) Object.assign(to, { lids: 0, wide: 0.2, brow: 1, lt: -4, rt: 8, rb: 6, grin: 0.1 });
     else if (t < 1080) Object.assign(to, { open: 0.5, oh: 0.8, wide: 0.24, brow: 1, lt: -4, rt: 8, rb: 6 }); // hic
-    else Object.assign(to, { grin: 1, smile: 0.5, open: 0.3 });
+    else Object.assign(to, { grin: 1, smile: 0.7, open: 0.3, gx: 0, L: [-13, -20], R: [6, -24 + sin(t * 0.03) * 2.5] }); // and a pat on a full belly
   }],
 };
 
@@ -423,7 +436,7 @@ export class Rabbit {
     const { paper } = this;
     if (paper?.eating) {
       this.had = true;
-      const more = min(paper.eaten - this.bite, dt * 2.2);
+      const more = min(paper.eaten - this.bite, dt * 1.06); // a row, some 240 ms: it has to be seen
       this.biting = more > 0.0001;
       if (this.biting) {
         this.bite += more;
@@ -441,7 +454,7 @@ export class Rabbit {
 
   #crumb(push) {
     if (this.bits.length > 26) return;
-    this.bits.push({ x: LIPS.x, y: LIPS.y + 2, vx: (random() - 0.5) * 150 * push, vy: -(40 + random() * 90) * push, turn: random() * 360, spin: (random() - 0.5) * 900, r: 1.6 + random() * 1.8, colour: random() < 0.25 ? '#ff5a3d' : '#fffaf0', life: 0.9 });
+    this.bits.push({ x: LIPS.x, y: LIPS.y + 2, vx: (random() - 0.5) * 210 * push, vy: -(14 + random() * 52) * push, turn: random() * 360, spin: (random() - 0.5) * 900, r: 1.6 + random() * 1.8, colour: random() < 0.25 ? '#ff5a3d' : '#fffaf0', life: 0.9 });
   }
 
   /* ---- Where everything is going ---- */
@@ -466,12 +479,12 @@ export class Rabbit {
       to.legs = 1;
       to.tall = 0.03;
       if (eating) {
-        const chewing = !this.biting && this.bite > 0;
-        Object.assign(to, {
-          puff: this.bite, lids: 0, wide: 0.13, brow: 0.7, nod: 0.12, grin: 0.3, gy: 0, worry: 0, oh: 0, tall: 0.02,
-          gx: chewing ? (sin(c * 6) > 0 ? 0.9 : -0.9) : 0, // did anybody see that?
-          open: this.biting ? 0.28 + 0.24 * sin(c * 88) : 0, skew: chewing ? sin(c * 19) * 0.9 : 0,
-        });
+        if (!this.bite && !this.biting) Object.assign(to, { open: 1.2, oh: 0.12, grin: 0.8, nod: -0.55, wide: 0.2, lids: 0, brow: 1, gy: 0.9, lt: -24, lb: -8, rt: 26, rb: 22, tall: 0.06 }); // how big a bite? That big
+        else {
+          const shake = this.biting ? sin(c * 44) : 0;
+          Object.assign(to, { puff: this.bite * 1.4, lids: 0, wide: 0.1, brow: 0.7, nod: 0.12, grin: 0.3, gx: this.#teeth()[0] / 70, gy: 0.55, worry: 0, oh: 0, tall: 0.02, open: this.biting ? 0.28 + 0.24 * sin(c * 88) : 0 });
+          plus.tilt += shake * 1.5; plus.lt += shake * 4; plus.rt -= shake * 4;
+        }
       }
     }
     if (doing) ACTS[doing.name][2](doing.t, to, plus, holding && !paper);
@@ -488,7 +501,7 @@ export class Rabbit {
     const free = (side) => !(paper || holding)
       || (may && main === side && (side === 'L' ? L : R)[1] < -40) // it only lets go to reach up: lower, it would cross what it holds
       || (side === 'L' && !paper && this.mood === 'falling'); // one paw keeps the phone, the other one swims
-    Object.assign(to, { lx: L[0], ly: L[1], rx: R[0], ry: R[1], gl: free('L') ? 0 : 1, gr: free('R') ? 0 : 1, nib: eating ? 1 : 0, tuck: paper && !eating ? 1 : 0 });
+    Object.assign(to, { lx: L[0], ly: L[1], rx: R[0], ry: R[1], gl: free('L') ? 0 : 1, gr: free('R') ? 0 : 1, nib: eating ? (this.bite || this.biting ? 1 : 0.3) : 0, tuck: paper && !eating ? 1 : 0 });
     to.gx = clamp(gx + (to.gx ?? mood.gx), -1, 1);
     to.gy = clamp(gy + (to.gy ?? mood.gy), -1, 1);
     for (const name in CALM) if (name !== 'L' && name !== 'R') this.#target(name, to[name] ?? mood[name]);
@@ -555,6 +568,7 @@ export class Rabbit {
         if (this.paper) this.#paper(ctx, hold);
         if (v.nib > 0.5 && this.bite < 1) head(() => this.#muzzle(ctx, v)); // the paper goes behind the teeth
         if (phone && turn < 0.99) this.phone(ctx, turn);
+        if (v.strand > 0.04) head(() => this.#strand(ctx, v));
         this.#hands(ctx, v, hold);
         if (v.leg > 0.02) this.#hind(ctx, v);
       });
@@ -614,8 +628,9 @@ export class Rabbit {
     });
     // What it has just swallowed, on its way down
     if (v.lump > 0.02 && v.lump < 0.98) {
-      oval(ctx, SHADE, 1, mix(-48, -14, v.lump) + 1.5, 9, 7.5);
-      oval(ctx, '#ffffff', 0, mix(-48, -14, v.lump), 8.4, 6.6);
+      const y = mix(-47, -12, v.lump);
+      oval(ctx, '#b9c6d8', 0.8, y + 1.4, 15.6, 12.6);
+      oval(ctx, '#ffffff', 0, y, 13.8, 10.6);
     }
     // The head's shadow, and the fluff of the chest over it
     oval(ctx, SHADE, 1.5 + v.turn * 2.5, -50 + v.nod * 1.5, 22, 9);
@@ -691,9 +706,21 @@ export class Rabbit {
     const yaw = v.turn * 0.44;
     const on = (a, r) => [r * sin(a + yaw), clamp(cos(a + yaw) / cos(a), 0, 1.12)];
     for (const a of [-0.92, 0.92]) { const [x, k] = on(a, 37); if (k > 0.6) oval(ctx, BLUSH, x * (1 + v.puff * 0.12), -61.5 + v.nod * 4 + v.cheek * 0.8, (6.6 + v.puff * 1.6) * k, 4.2 + v.puff * 1.2); }
-    for (const s of [-1, 1]) { const [x, k] = on(s * 0.5, 37.5); this.#eye(ctx, x + v.gx * 2, -75 + v.nod * 5 + v.gy * 1.8, k, s, v); }
+    this.#eyes(ctx, v);
     this.#muzzle(ctx, v);
     this.#stars(ctx, v, true);
+  }
+
+  #eyes(ctx, v) {
+    const yaw = v.turn * 0.44;
+    for (const s of [-1, 1]) this.#eye(ctx, 37.5 * sin(s * 0.5 + yaw) + v.gx * 2, -75 + v.nod * 5 + v.gy * 1.8, clamp(cos(s * 0.5 + yaw) / cos(0.5), 0, 1.12), s, v);
+  }
+
+  // Its eyes and nothing else, for when there is no light
+  eyes(ctx) {
+    const v = this.#now();
+    const s = v.squash + sin(this.clock * 1.9) * 0.012;
+    at(ctx, v.x, v.y, 0, 1 - s * 0.7, 1 + s, () => at(ctx, 0, 0, v.lean, 1, 1 + v.tall, () => at(ctx, v.turn * 2, -50 + v.nod * 3.6, v.tilt, 1, 1, () => { ctx.translate(0, 50); this.#eyes(ctx, v); })));
   }
 
   // The outline: a round top, and cheeks that puff, sag and hide when it turns.
@@ -706,13 +733,14 @@ export class Rabbit {
     const cr = (40.5 + puff * 10) * r;
     const cl = (40.5 + puff * 10) * l;
     const c = v.cheek + puff * 1.5;
+    const f = max(0, puff); // full cheeks are round
     const p = new Path2D();
     p.moveTo(x, -108);
     p.bezierCurveTo(x + 17, -108.5, x + 31 * r, -102, x + 35 * r, -88);
-    p.bezierCurveTo(x + 36 * r, -84.5, x + cr, -80 + c, x + cr, -67 + c);
-    p.bezierCurveTo(x + cr, -54 + c, x + 25 + max(0, t) * 5, jaw, 8 * t, jaw);
-    p.bezierCurveTo(x - 25 + min(0, t) * 5, jaw, x - cl, -54 + c, x - cl, -67 + c);
-    p.bezierCurveTo(x - cl, -80 + c, x - 36 * l, -84.5, x - 35 * l, -88);
+    p.bezierCurveTo(x + 36 * r + f * 5, -84.5 + f * 2, x + cr, -80 + c - f * 1.5, x + cr, -67 + c);
+    p.bezierCurveTo(x + cr, -54 + c + f * 4.5, x + 25 + f * 10 + max(0, t) * 5, jaw + f * 1.6, 8 * t, jaw);
+    p.bezierCurveTo(x - 25 - f * 10 + min(0, t) * 5, jaw + f * 1.6, x - cl, -54 + c + f * 4.5, x - cl, -67 + c);
+    p.bezierCurveTo(x - cl, -80 + c - f * 1.5, x - 36 * l - f * 5, -84.5 + f * 2, x - 35 * l, -88);
     p.bezierCurveTo(x - 31 * l, -102, x - 17, -108.5, x, -108);
     p.closePath();
     return p;
@@ -858,6 +886,17 @@ export class Rabbit {
         fill(ctx, PINK, 'M-5 -1.800C-5 -3.500 -2.500 -3.500 -.5 -3.500C2 -3.500 4 -3.500 4 -1.900C4 .2 1 2 -.8 2C-2.500 2 -5 .2 -5 -1.800Z');
         oval(ctx, '#ffe6e9', -2.2, -2.2, 1.5, 0.8);
       });
+    });
+  }
+
+  // What didn't fit in its mouth
+  #strand(ctx, v) {
+    at(ctx, 39 * sin(v.turn * 0.44) + v.gx * 0.5 + 2, -56 + v.nod * 7, sin(this.clock * 4.6) * 6 - v.tilt - 4, 1, v.strand, () => {
+      fill(ctx, '#00000026', 'M-5.500 0H8.500L8 21L5 25L2 21.500L-1 25L-4.500 21Z');
+      fill(ctx, '#fffaf0', 'M-7 -1.500H7L6.500 19L3.500 23L.5 19.500L-2.500 23L-6 19Z');
+      Object.assign(ctx, { fillStyle: INK, textAlign: 'center', font: '800 14px "Album", Georgia, serif' });
+      ctx.fillText('A', 0, 14);
+      ctx.textAlign = 'left';
     });
   }
 

@@ -18,7 +18,7 @@ import { yours } from './yours.js';
 const PLACES = [[-22, 9, -11], [21, 3, 9], [1, 21, -3]];
 const PATIENCE = 12000; // if nobody shouts, the rabbit does
 
-export function below({ place, words, stage, copy, step, still }) {
+export function below({ place, words, stage, copy, step, still, short }) {
   const { world, pace, patient } = place;
   const { rabbit, mole, den } = world;
   const t = copy.story;
@@ -82,7 +82,7 @@ export function below({ place, words, stage, copy, step, still }) {
   const hello = () => says(t.me[0], { tail: 0.68, small: t.me[1] }); // up there you only see his hand
 
   const papers = () => (own.written ? 0 : low ? 1 : null); // yours, and what to do with it
-  return { ready, hello, story, says, stick, stones, read, ...ending({ place, words, copy, step, still, papers }) };
+  return { ready, hello, story, says, stick, stones, read, ...ending({ place, words, copy, step, still, short, papers }) };
 
   /* ---- The dark, the light and the rock ---- */
 
@@ -146,10 +146,11 @@ export function below({ place, words, stage, copy, step, still }) {
       patient.wobble.speed = 70;
       navigator.vibrate?.(14);
     }
+    says(t.blind);
     await pace.wait(260);
     mole.pose('listen'); // and what he hears is a rock
     rabbit.act('doubt');
-    await pace.wait(760);
+    await pace.wait(1750);
     sound.play('effect', { name: 'ting' });
     const second = award(stones('breath'));
     await pace.wait(300);
@@ -176,11 +177,23 @@ export function below({ place, words, stage, copy, step, still }) {
     mole.n.turn.target = -0.7;
     mole.pose('rest');
     await pace.wait(250);
-    const next = () => { // he takes off the mirror while you chew
-      world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
+    const lunch = async () => { // he takes off the mirror, and hears something
       mole.pose('doff');
+      const eating = place.eat(true);
+      await pace.wait(820);
+      mole.pose('ear');
+      await eating;
+      world.look({ ...BELOW, x: BELOW.x + 30, w: 178, beside: { x: BELOW.x + 24, w: 140, ay: 0.58 } }, 30);
+      says(t.crunch);
+      await pace.wait(1250);
+      rabbit.act('slurp');
+      sound.play('effect', { name: 'slurp' });
+      await pace.wait(330);
+      sound.play('effect', { name: 'gulp' });
+      setTimeout(() => sound.play('effect', { name: 'hic' }), still ? 0 : 670);
+      await pace.wait(420);
     };
-    await read({ text: paper, html: truth(), button: t.eat, meanwhile: next });
+    await read({ text: paper, html: truth(), button: t.eat, eat: lunch });
 
     /* ---- And you? He has run out of papers, so he has to ask ---- */
     step('how');
@@ -188,11 +201,12 @@ export function below({ place, words, stage, copy, step, still }) {
     world.look({ ...BELOW, x: BELOW.x + 34, w: 196, beside: { x: BELOW.x + 26, w: 158, ay: 0.58 } }, 9);
     let how = await words.answers(t.hows, { patience: PATIENCE });
     low = how === 1;
+    const bye = { small: short ? '' : t.left(copy.hall.order.length) }; // there is more where these came from
     mole.pose(how === 0 ? 'glad' : 'hear');
     rabbit.act(how === 0 ? 'nod' : 'doubt');
     if (how === 0) {
-      says(t.well);
-      await pace.wait(1000);
+      says(t.well, bye);
+      await pace.wait(short ? 1000 : 1900);
       return;
     }
     // If you are not that well, you can tell somebody
@@ -204,7 +218,7 @@ export function below({ place, words, stage, copy, step, still }) {
       lit(false);
       rabbit.feel('calm');
       step('how');
-      says(t.about);
+      says(t.about, bye);
       how = null;
     }
     if (how === null) await words.answers([t.up]);
@@ -220,7 +234,7 @@ export function below({ place, words, stage, copy, step, still }) {
   /* ---- A paper, both sides ---- */
 
   // Out of the rabbit's hands, over, and down its throat. `front`: it stays a moment on the side that you know.
-  async function read({ text, html, button, front, meanwhile }) {
+  async function read({ text, html, button, front, eat = place.eat }) {
     step('paper');
     words.hush();
     const paper = new Paper(stage, world, copy);
@@ -238,8 +252,6 @@ export function below({ place, words, stage, copy, step, still }) {
     words.hush();
     await paper.back(inHands());
     rabbit.take(text);
-    meanwhile?.();
-    const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
-    await (meanwhile ? pace.wait(700) : eating); // and he can talk while you chew
+    await eat();
   }
 }

@@ -350,29 +350,30 @@ export function practice({ stage, copy, step, still }) {
     await eat();
   }
 
-  // What a rabbit does with a paper that is no use.
+  // What a rabbit does with a paper that is no use. `wide`: it has company, and its mouth stays full
   async function eat(wide) {
     if (!rabbit.paper) return;
     step('eat');
     const { you } = world;
-    if (!wide) world.look({ x: you.x + 14, y: you.y - 44, w: 150, ay: 0.6 }, 40);
-    await pace.wait(260);
+    world.look({ x: you.x + 8, y: you.y - 38, w: 124, ay: 0.58 }, 60);
     const { paper } = rabbit;
     rabbit.feel('alert');
-    paper.eating = true;
-    for (let i = 1; i <= 4; i++) {
-      await pace.wait(150);
+    paper.eating = true; // first of all, a mouth that big
+    await pace.wait(330);
+    for (let i = 1; i <= 4; i++) { // a row, and back along the next one
       paper.eaten = i / 4;
-      sound.play('effect', { name: i % 2 ? 'rip' : 'snap' });
-      rabbit.kick({ squash: 1.9, lt: 130 * (i % 2 ? 1 : -1), rt: -120 });
-      await pace.wait(150);
+      sound.play('effect', { name: 'munch' });
+      rabbit.kick({ squash: 1.9, lt: 90 * (i % 2 ? 1 : -1), rt: -80 });
+      await pace.wait(245);
+      if (i < 4) sound.play('effect', { name: 'row' });
+      await pace.wait(30);
     }
     rabbit.paper = null;
-    if (wide) return rabbit.feel('calm'); // somebody is asking it something: no time to laugh
-    rabbit.feel('happy');
-    rabbit.act('laugh');
-    await pace.wait(700);
     rabbit.feel('calm');
+    if (wide) return rabbit.act('stuffed'); // somebody has heard it
+    await pace.wait(300);
+    sound.play('effect', { name: 'gulp' });
+    setTimeout(() => sound.play('effect', { name: 'hic' }), still ? 0 : 580); // on its way to the next thing
   }
 
   /* ---- A game ---- */
