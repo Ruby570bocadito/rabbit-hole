@@ -1,29 +1,33 @@
 # Rabbit Hole
 
-![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over and write one of your own. The rabbit eats the first one and keeps yours behind its ear, and the mole asks how you are.](docs/story.webp)
+![The flowers seem to spin and the paper says "a lot of stress". A finger rubs the yellow off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, a yellow one seems to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole with a stopwatch is testing a rock: perfect lungs. The rabbit eats its paper. Then a friend sends it a test from a video, and the answer that works is a question: how are you doing? The mole has never thought of that, and asks you too.](docs/story.webp)
 
 **Are the flowers moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
-Then you take the yellow away, and the same test says the opposite. You haven't changed. So who hands out these papers?
+Then you rub the yellow off with your finger, and the same test says the opposite. You haven't changed. So who hands out these papers?
 
 **[Play it](https://ruby570bocadito.github.io/rabbit-hole/)** · **[For a class](https://ruby570bocadito.github.io/rabbit-hole/?class)** · English and Spanish · HackTheCure 2026,
 Health Education & Misinformation
 
-Rabbit Hole is a story of a minute and a half about the health tests that go around in chats and videos. It never says that
-something is a test before you have taken it. You get your paper like anybody would, and then you catch the test cheating.
+Rabbit Hole is a two-minute story about the health tests that go around in chats and videos. It never says that something is a
+test before you have taken it. You get your paper like anybody would, and then you catch the test cheating. And when a friend
+sends you one of these tests, you already know what to say.
 
 ## Try it in two minutes
 
 It works in the browser of any phone from the last few years. No account, no camera, nothing to install, and nothing you do
 leaves the page.
 
-1. **Look at the flowers and answer.** If they spin for you, press *Take the yellow away* and watch your result change without you.
-2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and touch
-   the screen when a yellow one goes out.
-3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock, and it gets the same paper as
-   you. Now you know the trick, so try it: *ten seconds without breathing, healthy lungs. Does the rock pass?*
+1. **Look at the flowers and answer.** If they spin for you, rub one with your finger. Without the yellow it stops, and your result
+   changes without you.
+2. **Go down and see who hands out the papers.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and
+   touch a yellow one when it goes out.
+3. **Turn on the light.** Doctor Mole can hardly see. His next patient is a rock: the lights gave it the same paper as you, and now
+   it is about to pass *ten seconds without breathing, healthy lungs*.
 4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
    words, for a doctor or someone you trust. The rabbit eats the other one, and keeps yours behind its ear.
-5. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
+5. **Answer Alex.** A video has told your friend that they have anxiety. You can send the joke about the rock, or ask how they are.
+   Try the joke first, and see what Alex doesn't say.
+6. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
 ## Nine hidden tests
@@ -62,8 +66,12 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
   [the WHO warned](https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters).
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
-still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. If you are
-fine, the next button sends the question to somebody else.
+still counts*. And when it happens to a friend, not a joke and not a diagnosis, but a question. In the story Alex writes *"4 fingers
+down out of 5. it says i have anxiety"*. Send the rock, and Alex says *"haha ok"*, starts to write something, and deletes it. Ask
+*"how are you doing?"*, and Alex tells you, and then tells their mom. You don't have to fix anything: you only had to ask.
+
+The mole has been watching, and he asks you the one thing that no test asked: *How are you?* He doesn't write it down. If you are
+fine, the next button sends the flowers to somebody else.
 
 If you are not, or if the test could be right about you, **you write the next paper yourself**. It has three gaps. For how long? Where?
 What gets harder? Three taps, and it says it in your words: *It's been like this for months. It happens in class or at work. It's hard
@@ -94,12 +102,28 @@ In [two studies](https://doi.org/10.1177/20539517211013868) with 1,771 and 1,777
 noticing manipulation in posts about COVID-19, and a week later they still were. Reading infographics helped too, a bit less. So
 here you take the test first, and then you answer for the rock. That was another game: ours has not been measured like that yet.
 
+### Two illusions, built with the numbers of the studies
+
+They have to work on a phone, at arm's length, in a few seconds, or there is no story.
+
+- **The flowers** repeat four steps, black, colour, white and yellow, and each step is as bright as it is where
+  [the illusion was measured to be the strongest](https://pubmed.ncbi.nlm.nih.gov/28228928/): the colour has 20% of the white's light, and the yellow
+  60%. They are few, big and far from each other, because it is stronger where you are not looking.
+- **The lights** are 11 by 11 crosses, as big and as close together as in [this study](https://pubmed.ncbi.nlm.nih.gov/24658600/), and the yellow
+  ones are 0.2 degrees wide, with nothing blue around them, as in [this one](https://pubmed.ncbi.nlm.nih.gov/19271884/). Once they are on, no line of
+  the code moves, hides or dims them.
+
+Not everybody sees them. In [a study with a picture like our flowers](https://pubmed.ncbi.nlm.nih.gov/41891116/), it spun for 105 of 105 people in their
+twenties, and for 16 of 100 people over 65. As a stress test, it is quite good at telling your age. If they don't spin for you, the page asks
+you to come closer, and that is a result too: *far away, zero; up close, a lot*.
+
 ### By how much
 
 A joke about bad tests could go wrong: people could end up believing nothing at all. So we measure three things, not one. With
-`?friend` in the address, the page asks them before and after the flowers and the rock: do you believe a bad video, do you believe good
-advice, and would you tell somebody. **Only the first one should go down.** Each person sends back one line of numbers, and
-`node experiment/friends.mjs` counts them.
+`?friend` in the address, the page asks them before and after the story: do you believe a bad video, do you believe good advice, and
+what do you say to a friend who sends you a test. **The first one should go down, the second one shouldn't, and more people should ask
+how the friend is.** They answer in their own words, and whoever judges the answers doesn't know which ones came before. How it is
+done, and what we will accept, was [written down first](experiment/#3-before-and-after-with-people).
 
 ## Why a rock
 
@@ -183,7 +207,7 @@ connect to anything (Content-Security-Policy), so "nothing leaves the page" is m
 |---|---|
 | [`src/opening.js`](src/opening.js), [`src/garden.js`](src/garden.js) | the flowers, drawn once and never touched again |
 | [`src/dark.js`](src/dark.js), [`src/dots.js`](src/dots.js) | the lights that turn, and the yellow ones that never go out |
-| [`src/below.js`](src/below.js), [`src/things.js`](src/things.js) | what happens in the burrow, and what hides behind each thing |
+| [`src/below.js`](src/below.js), [`src/chat.js`](src/chat.js), [`src/things.js`](src/things.js) | what happens in the burrow, the friend who writes, and what hides behind each thing |
 | [`src/practice.js`](src/practice.js), [`src/hall.js`](src/hall.js) | the hall, the mole, the stool and whoever sits on it |
 | [`src/tests.js`](src/tests.js), [`src/rules.js`](src/rules.js) | what you do in each test, and what it says about you |
 | [`src/copy.en.js`](src/copy.en.js), [`src/copy.es.js`](src/copy.es.js) | every word, in two languages |

@@ -46,8 +46,8 @@ export const es = {
       lesson: 'Unas flores no saben si tienes estrés.',
       rule: () => 'El mensaje dice: si el dibujo se mueve, tienes mucho estrés.',
       truth: 'Quítales el amarillo: se paran, y tú sigues igual que antes.',
-      why: ['El dibujo que circula lo hizo un diseñador en 2016, no un neurólogo. Estas flores son nuestras y usan el mismo truco: el orden de los colores.', 'Si el estrés no se te pasa, se le cuenta a una persona, no a un dibujo.'],
-      sources: ['conway', 'wheels', 'stress'],
+      why: ['El dibujo que circula lo hizo un diseñador en 2016, no un neurólogo. Estas flores son nuestras y usan el mismo truco: el orden de los colores.', 'En un estudio, un dibujo así les giraba a 105 de 105 personas de veinte y tantos, y a 16 de 100 mayores de 65. Se le da mejor adivinar la edad.', 'Si el estrés no se te pasa, se le cuenta a una persona, no a un dibujo.'],
+      sources: ['conway', 'snakes', 'ages', 'wheels', 'stress'],
     },
     fingers: {
       kind: 'TDAH',
@@ -223,6 +223,7 @@ export const es = {
     moving: ['Adelante', 'Me lo salto'],
     me: '¡Yo! El doctor Topo.',
     stare: 'Mire fijo la luz del centro. Si se apaga una amarilla, tóquela.',
+    wait: 'Tarda unos segundos.',
     one: '¡Se ha apagado una!',
     none: 'No se apaga ninguna',
     was: 'Acabas de hacer otro test.',

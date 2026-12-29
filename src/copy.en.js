@@ -41,8 +41,8 @@ export const en = {
       lesson: 'Flowers can’t tell if you are stressed.',
       rule: () => 'The message says: if the picture moves, you are very stressed.',
       truth: 'Take the yellow away: they stop, and you are just the same as before.',
-      why: ['The picture that goes around was made by a designer in 2016, not by a neurologist. These flowers are ours and use the same trick: the order of the colours.', 'If your stress won’t go away, tell a person, not a picture.'],
-      sources: ['conway', 'wheels', 'stress'],
+      why: ['The picture that goes around was made by a designer in 2016, not by a neurologist. These flowers are ours and use the same trick: the order of the colours.', 'In one study a picture like this spun for 105 of 105 people in their twenties, and for 16 of 100 people over 65. It is better at telling your age.', 'If your stress won’t go away, tell a person, not a picture.'],
+      sources: ['conway', 'snakes', 'ages', 'wheels', 'stress'],
     },
     fingers: {
       kind: 'ADHD',
@@ -218,6 +218,7 @@ export const en = {
     moving: ['Go ahead', 'Skip it'],
     me: 'I do! Doctor Mole.',
     stare: 'Look straight at the middle light. If a yellow one goes out, touch it.',
+    wait: 'It takes a few seconds.',
     one: 'One went out!',
     none: 'None of them goes out',
     was: 'You just took another test.',

@@ -231,7 +231,7 @@ export function below({ place, words, stage, copy, step, still }) {
     rabbit.take(text);
     meanwhile?.();
     const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
-    await (meanwhile ? pace.wait(900) : eating); // and he can talk while you chew
+    await (meanwhile ? pace.wait(700) : eating); // and he can talk while you chew
   }
 
   /* ---- Up and down ---- */

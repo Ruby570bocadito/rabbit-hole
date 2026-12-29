@@ -46,6 +46,8 @@ export const SOURCES = {
   tfc: source('Taiwan FactCheck Center', 'Finding a C, a 6 and an N does not mean you can skip the neurologist (in Chinese)', 'https://tfc-taiwan.org.tw/?p=108131', /阿茲海默/),
   // The picture that moves
   conway: paper('Conway and others, 2005', 'Neural basis for a powerful static motion illusion', 15944393, /Most people see movement in Figure 1, although the image is static/i),
+  snakes: paper('Atala-Gérard and Bach, 2017', 'Rotating snakes illusion: quantitative analysis reveals a region in luminance space with opposite illusory rotation', 28228928, /are around \(20%, 60%\)/i),
+  ages: paper('Fujita and others, 2026', 'Age-related differences in perception of the rotating snakes illusion', 41891116, /105\/105.*16\/100/is),
   wheels: source('Lead Stories, 2024', 'Optical illusion is not a stress test designed by a Japanese neurologist', 'https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html', /no scientific evidence backing the claim that optical illusions are related to stress/i),
   stress: source('NIMH', 'I’m so stressed out!', 'https://www.nimh.nih.gov/health/publications/so-stressed-out-fact-sheet', /struggling to cope/i),
   // Any test: what comes out if nobody reads the questions

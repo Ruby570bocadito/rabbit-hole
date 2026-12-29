@@ -143,13 +143,14 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   return { moves, papers, fits: moves && fits === 0 };
 }
 
-// A finger, or a mouse, takes the yellow away from the flowers it goes over. `first` is when one of them has none left, and
-// with two it is `done`: you have seen it
+// A finger, or a mouse, takes the yellow away from the flowers it goes over. `first` is when one of them has none left. With
+// two it is `done`, and also when the finger rests: you have had time to look at the next one
 function rubbing({ world, stage, garden, still, first }) {
   const stop = new AbortController();
   const over = { signal: stop.signal, capture: true };
   let last = null;
   let heard = 0;
+  let rest;
   let end;
   const done = new Promise((resolve) => { end = resolve; });
   const point = (e) => world.toWorld(e.clientX - world.size.left, e.clientY - world.size.top);
@@ -159,6 +160,7 @@ function rubbing({ world, stage, garden, still, first }) {
     const way = last ? Math.hypot(now.x - last.x, now.y - last.y) : 0;
     last = now;
     if (e.timeStamp - heard > 110 && way > 1.5) { heard = e.timeStamp; sound.play('effect', { name: 'brush' }); }
+    if (garden.clean.size && way > 1.5) { clearTimeout(rest); rest = setTimeout(end, REST); }
     if (!clean) return;
     sound.play('effect', { name: 'ting' });
     navigator.vibrate?.(14);
@@ -170,8 +172,9 @@ function rubbing({ world, stage, garden, still, first }) {
   stage.addEventListener('pointerdown', (e) => { if (skip(e)) return; e.stopPropagation(); last = null; pass(e); }, over); // this touch hurries nobody
   stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || last) pass(e); }, over);
   for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, (e) => { if (e.pointerType !== 'mouse') last = null; }, over);
-  return { done, end() { stop.abort(); stage.classList.remove('rub'); } };
+  return { done, end() { clearTimeout(rest); stop.abort(); stage.classList.remove('rub'); } };
 }
 
 const WHERE = { x: HOLE + 52, y: 30 }; // the hand comes out here
+const REST = 3600;
 const LIP = 11; // how far the grass hangs

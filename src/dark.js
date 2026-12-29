@@ -8,8 +8,7 @@ import { offer } from './slip.js';
 import { sound } from './sound.js';
 import { RABBIT } from './world.js';
 
-const LONG = 14000; // with your eyes on the middle light: the first one goes after some five seconds (Bonneh and others, 2014)
-const NONE = 7000; // and from here on you can say that none does
+const LONG = 8000; // with your eyes on the middle light. The first one goes after some five seconds (Bonneh and others, 2014), and when the clock is over you can also say that none does
 const FONT = '800 #px "Album", "Segoe UI Black", system-ui, sans-serif';
 // The rabbit against the dark, from between its eyes: one ear up, the other one down
 const SHAPE = 'M-22 -23C-35 -52 -39 -86 -27 -101C-16 -103 -5 -68 -4 -32H5C7 -54 16 -74 28 -76C43 -77 60 -63 64 -44C53 -45 43 -50 37 -55C35 -42 30 -31 25 -25C33 -20 40.500 -5 40.500 8C40.500 18 31 24 21 26C32 36 37 52 36 72H-36C-37 52 -32 36 -21 26C-31 24 -40.500 18 -40.500 8C-40.500 -5 -33 -18 -22 -23Z';
@@ -140,7 +139,7 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
       await pace.wait(190);
       tap('pop');
       pop(i);
-      if (!i) says(t.stare, { tail: 0.72 }); // you have had time to read who it was
+      if (!i) says(t.stare, { tail: 0.72, small: t.wait }); // you have had time to read who it was
       await pace.wait(90);
     }
     for (const one of [claw.x, claw.y]) Object.assign(one, { force: 90, brake: 15 });
@@ -173,14 +172,14 @@ export function inTheDark({ stage, place, words, copy, step, still, says }) {
         step('lights');
         lights.turning = true;
         grow(900, (k) => { lights.on.blue = k; });
-        if (still) says(t.stare, { tail: 0.72 });
+        if (still) says(t.stare, { tail: 0.72, small: t.wait });
         sound.bed('scratch', 0.16, 4); // somebody is busy in there
         eyes.still = true; // nothing else moves
         const from = lights.clock;
         const timer = setInterval(() => { lights.ring = (lights.clock - from) * 1000 / LONG; }, 60);
         // One of them goes out, and you say so. Later on you can also say that none has
         const touch = touched();
-        const late = pace.wait(NONE, true).then(() => null);
+        const late = pace.wait(LONG, true).then(() => null);
         let seen = await Promise.race([words.answers([t.one]), touch, late]);
         if (seen === null) seen = await Promise.race([words.answers([t.one], { links: [t.none] }), touch]);
         clearInterval(timer);

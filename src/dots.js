@@ -80,7 +80,12 @@ export class Dots {
     light(LOOK, x, y, u * (4.2 + 0.7 * Math.sin(this.clock * 5)) * on.middle);
     // How long is left, where you are looking
     if (this.ring > 0) {
-      Object.assign(ctx, { strokeStyle: LOOK, lineWidth: 1.7 * u, lineCap: 'round' });
+      // A clock, right where you are looking
+      Object.assign(ctx, { strokeStyle: LOOK, lineWidth: 2.2 * u, lineCap: 'round', globalAlpha: 0.3 });
+      ctx.beginPath();
+      ctx.arc(x, y, 9.5 * u, 0, 7);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(x, y, 9.5 * u, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, this.ring));
       ctx.stroke();
