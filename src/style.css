@@ -149,6 +149,8 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .says button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d2a20; }
 .says .tall button { flex: 1 0 100%; }
 .says .pairs button { flex: 1 0 calc(50% - 5px); }
+#stage[data-step="chat"] .says .tall { gap: 8px; }
+#stage[data-step="chat"] .says .tall button { min-height: 50px; } /* three of them, under a phone */
 .says .answers .less { flex: 1 0 100%; min-height: 46px; padding: 2px 12px 4px; background: none; box-shadow: inset 0 0 0 2px #fff3d68c; color: var(--cream); font-size: 17px; }
 .says.in > .said { animation: say .36s cubic-bezier(.2, 1.3, .4, 1) both; }
 .says .answers > * { animation: say .3s cubic-bezier(.2, 1.3, .4, 1) both; }
