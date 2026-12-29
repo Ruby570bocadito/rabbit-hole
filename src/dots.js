@@ -9,14 +9,16 @@ const PER_MINUTE = 13; // turns of the grid
 const DOTS = [-135, -45, 90]; // where they are around it, in degrees
 const FAR = 160; // and how far from it, on a phone: the further, the sooner they go
 const YELLOW = '#ffe600';
+const WARM = '#ffc23a'; // what it lights around it
 const BLUE = '#2f62ff';
 const LOOK = '#8cb8ff'; // the one in the middle
+const [WHOLE, GONE] = [5, 8.4]; // in steps from the middle: up to where the crosses are whole, and where there are none. A wheel with no edge
 
 export class Dots {
   // `under` paints behind the crosses, and `over` on top of everything. `on` says how much of each light there is, from 0 to 1, and `ring` how long is left
   constructor(canvas, { centre = 0.46, size = 1, under, over } = {}) {
     Object.assign(this, { centre, size, under, over, canvas, ctx: canvas.getContext('2d', { alpha: false }), angle: 0, pace: 0, turning: false, clock: 0, alive: true, asleep: false });
-    this.on = { middle: 1, yellow: [1, 1, 1], blue: 1 };
+    this.on = { middle: 1, yellow: [1, 1, 1], blue: 1, glow: [1, 1, 1] };
     this.ring = 0;
     this.sizes = new ResizeObserver(() => this.#measure());
     this.sizes.observe(canvas);
@@ -37,12 +39,25 @@ export class Dots {
     const r = 3.2 * u;
     const [step, arm] = [35 * u, 11.5 * u];
     const grid = new Path2D();
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
-      if (!i && !j) continue;
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+      if ((!i && !j) || Math.hypot(i, j) > GONE) continue;
       const [a, b] = [i * step, j * step];
       grid.moveTo(a - arm, b); grid.lineTo(a + arm, b); grid.moveTo(a, b - arm); grid.lineTo(a, b + arm);
     }
-    Object.assign(this, { w, h, dpr, s, u, x, y, r, spots, grid });
+    const fade = (from, to, colour, a = 0, b = 0) => {
+      const soft = this.ctx.createRadialGradient(a, b, from, a, b, to);
+      soft.addColorStop(0, colour);
+      soft.addColorStop(1, `${colour.slice(0, 7)}00`);
+      return soft;
+    };
+    const wheel = fade(WHOLE * step, GONE * step, BLUE);
+    const halos = spots.map(([a, b]) => {
+      const halo = fade(r * 0.6, 30 * u, `${WARM}c8`, a, b);
+      halo.addColorStop(0.18, `${WARM}62`);
+      halo.addColorStop(0.5, `${WARM}1c`);
+      return halo;
+    });
+    Object.assign(this, { w, h, dpr, s, u, x, y, r, spots, grid, wheel, halos });
     this.#draw(0);
   }
 
@@ -59,7 +74,7 @@ export class Dots {
   }
 
   #draw(dt) {
-    const { ctx, w, h, dpr, u, x, y, r, spots, grid, on } = this;
+    const { ctx, w, h, dpr, u, x, y, r, spots, grid, wheel, halos, on } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
@@ -69,14 +84,23 @@ export class Dots {
     if (on.blue > 0) {
       const [cos, sin] = [dpr * Math.cos(this.angle), dpr * Math.sin(this.angle)];
       ctx.setTransform(cos, sin, -sin, cos, dpr * x, dpr * y);
-      Object.assign(ctx, { strokeStyle: BLUE, lineWidth: 3 * u, lineCap: 'butt', globalAlpha: clamp(on.blue, 0, 1) });
+      Object.assign(ctx, { strokeStyle: wheel, lineWidth: 3 * u, lineCap: 'butt', globalAlpha: clamp(on.blue, 0, 1) });
       ctx.stroke(grid);
       ctx.globalAlpha = 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // The crosses go behind these: the place of each light, and the black around it, never change
       for (const [a, b] of [...spots, [x, y]]) light('#000', a, b, 12 * u);
     }
-    spots.forEach(([a, b], i) => light(YELLOW, a, b, r * on.yellow[i]));
+    // A little light around each one, and none at all while you look at the middle: then they are as in the studies
+    const soft = 1 - Math.min(1, this.pace * 1.6);
+    spots.forEach(([a, b], i) => {
+      if (soft > 0.01 && on.yellow[i] > 0.01) {
+        ctx.globalAlpha = Math.min(1, soft * on.yellow[i] * on.glow[i] * 0.7);
+        light(halos[i], a, b, 30 * u);
+        ctx.globalAlpha = 1;
+      }
+      light(YELLOW, a, b, r * on.yellow[i]);
+    });
     light(LOOK, x, y, u * (4.2 + 0.7 * Math.sin(this.clock * 5)) * on.middle);
     // How long is left, where you are looking
     if (this.ring > 0) {
