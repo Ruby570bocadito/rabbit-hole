@@ -63,6 +63,8 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
   };
 
   stage.append(root);
+  // You hear him before you land
+  if (!still) setTimeout(() => says(t.dark, { tail: 0.72 }), 240);
   const lights = new Dots(root.firstChild, { centre: 0.28, over });
   Object.assign(lights.on, { middle: 0, yellow: [0, 0, 0], blue: 0 });
   // It gets dark on the way down
@@ -94,11 +96,12 @@ export async function inTheDark({ stage, place, words, copy, step, still, says }
       eyes.open.target = 1;
       look(-1, 0);
       await pace.wait(420);
-      const hello = says(t.dark, { tail: 0.72 });
-      for (const [x, ms] of [[1, 420], [0.9, 880]]) { look(x, 0.1); await pace.wait(ms); } // the lights come on while he is still talking
+      look(1, 0.1);
       let skip = false;
-      if (still) await hello;
-      if (still) skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
+      if (still) {
+        await says(t.dark, { tail: 0.72 });
+        skip = Boolean(await words.ask(t.moves, t.moving, { mole: true }));
+      } else await pace.wait(420);
       // One after another
       look(0.8, -1);
       sound.play('effect', { name: 'ting' });

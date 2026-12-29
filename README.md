@@ -22,7 +22,9 @@ leaves the page.
 2. **Go down and see.** It is dark, and some lights start to turn. Keep your eyes on the middle one, and touch
    the screen when a yellow one goes out.
 3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock. Look at what it gets.
-4. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
+4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
+   words, for a doctor or someone you trust.
+5. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
 ## Nine hidden tests
@@ -44,7 +46,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. A mole gives a rock the same paper as the rabbit: maybe ADHD"> <img src="docs/truth.jpg" height="440" alt="The paper turned over. ADHD is real. This test isn't">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. A mole gives a rock the same paper as the rabbit: maybe ADHD"> <img src="docs/yours.jpg" height="440" alt="This paper, you write. Three questions with answers to tap, and a slip of paper that says it in your own words">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -62,8 +64,9 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
 still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. And from any
-moment of the story, *Worried about something?* opens one page: three questions that a professional will ask, ready to copy, and
-who to call.
+moment of the story, *Worried about something?* opens **a paper that you write yourself**. For how long? Where? What does it stop
+you doing? Three taps, and it says it in your words: *It's been like this for months. It happens in class and at home. It's hard to
+sleep.* You can copy it for a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait.
 
 ### How it reaches them
 

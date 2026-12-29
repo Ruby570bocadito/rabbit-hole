@@ -1,6 +1,7 @@
 // What happens down there. You fall into the dark, somebody very polite gives you a test and a paper, and then the light
 // goes on: he has been giving his tests to a rock, and he is sure that it is you.
 
+import { stopwatch } from './breath.js';
 import { inTheDark } from './dark.js';
 import { wait } from './dom.js';
 import { miniDots } from './dots.js';
@@ -124,7 +125,26 @@ export function below({ place, words, stage, copy, step, still }) {
     mole.pose('oops');
     world.shake = 0.3;
     says(t.blind);
+    await words.answers([t.other], { patience: PATIENCE });
+
+    /* ---- Your turn: you know what a rock does ---- */
+    step('lungs');
+    words.hush();
+    mole.holding = stopwatch;
+    says(t.lungs, { pose: 'show' });
+    const fails = await words.answers(t.lung, { patience: PATIENCE });
+    words.hush();
+    step('ticking');
+    for (let i = 0; i < 4; i++) { sound.play('effect', { name: 'tick' }); await pace.wait(170); }
+    mole.holding = null;
+    mole.pose('think');
+    const second = stick(stones('breath')).then(() => mole.pose('cheer')); // his hands stay out of the way of the paper
+    await pace.wait(300);
+    step('perfect');
+    rabbit.act('laugh');
+    says(t.perfect[fails ? 1 : 0], { small: t.danger });
     await words.answers([t.mine], { patience: PATIENCE });
+    await second;
 
     /* ---- Now, you ---- */
     step('mine');
@@ -146,11 +166,10 @@ export function below({ place, words, stage, copy, step, still }) {
       world.look({ ...BELOW, x: BELOW.x + 30, w: 214 }, 16);
       mole.pose('doff');
     };
-    await read({ text: paper, html: `<h2>${copy.tests.dots.lesson}</h2><p>${t.doctor}</p><p>${copy.sheet.no} <b>${copy.sheet.yes}</b></p>${cite(['viral', 'mib', 'nimh'], copy)}`, button: t.eat, link: t.real, meanwhile: next });
+    await read({ text: paper, html: truth(), button: t.eat, link: t.real, meanwhile: next });
 
     /* ---- And you? ---- */
     step('how');
-    await pace.wait(250);
     says(t.how, { pose: 'rest' });
     let how = await words.answers(t.hows, { patience: PATIENCE });
     mole.pose('open');
@@ -161,6 +180,13 @@ export function below({ place, words, stage, copy, step, still }) {
       await stage.help?.({ straight: true });
     }
     return { gone };
+  }
+
+  // The back of your paper: little to read, and how we know it one touch away
+  function truth() {
+    const { tests: { dots, breath }, sheet: s } = copy;
+    const sources = [...dots.sources, breath.sentBy];
+    return `<h2>${dots.lesson}</h2><p>${s.no} <b>${s.yes}</b></p><details><summary>${copy.why(sources.length)}</summary>${dots.why.map((p) => `<p>${p}</p>`).join('')}<p><b>${breath.kind}.</b> ${breath.truth}</p>${cite(sources, copy)}</details>`;
   }
 
   /* ---- A paper, both sides ---- */
@@ -190,7 +216,8 @@ export function below({ place, words, stage, copy, step, still }) {
     await paper.back(inHands());
     rabbit.take(text);
     meanwhile?.();
-    await place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
+    const eating = place.eat(Boolean(meanwhile)); // somebody else is doing something: not so close
+    await (meanwhile ? pace.wait(900) : eating); // and he can talk while you chew
   }
 
   /* ---- Up and down ---- */
@@ -228,6 +255,7 @@ export function below({ place, words, stage, copy, step, still }) {
       for (const { text, x, y, turn, k } of rock.papers) at(ctx, x.value * 0.85, y.value * 0.85, turn.value, k.value * 0.85, k.value * 0.85, () => slip(ctx, text));
     });
     patient.here = false;
+    words.hide(false);
     await world.tween(760, (k) => { rock.x = HOME.x + 62 * k; rock.y = 30 - 46 * k - Math.sin(k * Math.PI) * 96; rock.turn = 360 * k; });
     Object.assign(rock, { x: HOME.x + 62, y: -15, turn: 0 });
     sound.play('effect', { name: 'thud' });
@@ -238,7 +266,6 @@ export function below({ place, words, stage, copy, step, still }) {
     bye.up.target = 1;
     world.sprout = (ctx) => at(ctx, HOME.x, 26 - bye.up.value * 34, still ? 0 : Math.sin(world.clock * 9) * 11, 0.3, 0.3, () => hand(ctx, 0.4));
     world.until((ms) => { if (still) bye.up.set(1); else bye.up.step(ms / 1000); return !world.alive; }, Infinity);
-    words.hide(false);
   }
 
   // Down again, with the lights on
