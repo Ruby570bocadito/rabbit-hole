@@ -34,6 +34,16 @@ export const SOURCES = {
   street: source('34th Street Magazine, 2023', 'Teens, TikTok and the mental health videos', 'https://www.34st.com/article/2023/10/mental-health-awareness-neurodiversity-adhd-autism-anxiety', /If you put more than six fingers down, you might have ADHD/i),
   forer: source('Forer, 1949, in the Skeptic’s Dictionary', 'The Forer effect', 'https://skepdic.com/forer.html', /average evaluation was 4\.26/i),
   nimh: source('NIMH, 2024', 'ADHD: what you need to know', 'https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know', /two or more settings/i),
+  // The ball that turns, and the two halves of the brain
+  dancer: source('Live Science, 2010', 'True meaning of the silhouette illusion revealed', 'https://www.livescience.com/9192-true-meaning-silhouette-illusion-revealed.html', /Kayahara/),
+  sides: source('Scienceline, 2007', 'The spinning girl, and the right and left sides of the brain', 'https://scienceline.org/2007/10/ask-hsu-spinning-girl-right-left-brain-hemispheres/', /language ability tends to be localized in the left/i),
+  nielsen: paper('Nielsen and others, 2013', 'An evaluation of the left-brain vs. right-brain hypothesis', 23967180, /not consistent with a whole-brain phenotype/i),
+  // How many colours
+  cones: source('Snopes, 2015', 'Do some people have a 4th retinal cone?', 'https://www.snopes.com/fact-check/people-4th-retinal-cone/', /impossible for an online test to investigate tetrachromacy/i),
+  tetra: source('Cleveland Clinic', 'Tetrachromacy', 'https://my.clevelandclinic.org/health/articles/tetrachromacy', /only a few confirmed cases/i),
+  // Find the letter
+  maldita: source('Maldita.es, 2018', 'No, this viral message does not predict Alzheimer’s (in Spanish)', 'https://maldita.es/malditaciencia/20181206/no-este-mensaje-viral-no-predice-el-alzheimer-pero-todo-suma-para-entrenar-el-cerebro/', /alzh[eé]imer/i),
+  tfc: source('Taiwan FactCheck Center', 'Finding a C, a 6 and an N does not mean you can skip the neurologist (in Chinese)', 'https://tfc-taiwan.org.tw/?p=108131', /阿茲海默/),
   // The picture that moves
   conway: paper('Conway and others, 2005', 'Neural basis for a powerful static motion illusion', 15944393, /Most people see movement in Figure 1, although the image is static/i),
   wheels: source('Lead Stories, 2024', 'Optical illusion is not a stress test designed by a Japanese neurologist', 'https://leadstories.com/hoax-alert/2024/08/fact-check-optical-illusion-is-not-stress-test-designed-by-japanese-neurologist-art-from-ukrainian-graphic-designer.html', /no scientific evidence backing the claim that optical illusions are related to stress/i),

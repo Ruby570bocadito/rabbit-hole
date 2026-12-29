@@ -1,6 +1,7 @@
 // Opens every source of every test and checks that
 // it still says what we rely on.
-//   node tools/check-sources.mjs
+//   node tools/check-sources.mjs            all of them
+//   node tools/check-sources.mjs who dancer  only those
 import { inflateSync } from 'node:zlib';
 import { SOURCES } from '../src/sources.js';
 
@@ -35,7 +36,7 @@ async function read({ url, pmid, from: page = url }) {
   }
 }
 
-const results = await Promise.all(Object.entries(SOURCES).map(async ([id, source]) => {
+const results = await Promise.all(Object.entries(SOURCES).filter(([id]) => process.argv.length < 3 || process.argv.includes(id)).map(async ([id, source]) => {
   try {
     return [id, source.check.test(await read(source)) ? 'ok' : 'CHANGED: it no longer says it'];
   } catch (error) {

@@ -1,19 +1,25 @@
-// The tests everybody shares, one by one: what you do, what the mole holds up for the stone, and what there is
-// to touch afterwards. The words are in copy.en.js, and what each result means, in rules.js.
+// The tests everybody shares, hidden in little games, one by one: what you do, what the mole holds up for the rock, and
+// what there is to touch afterwards. The words are in copy.en.js, and what each result means, in rules.js.
 
 import { Breath, stopwatch } from './breath.js';
 import { $, choice, page, tapped, wait } from './dom.js';
-import { Dots, band, holds, miniDots } from './dots.js';
+import { Colours } from './colours.js';
+import { Dots, band, holds } from './dots.js';
+import { boards, miniBoard } from './find.js';
 import { Paw, paw } from './fingers.js';
+import { Flies } from './flies.js';
+import { bunch } from './garden.js';
 import { at } from './ink.js';
 import { Phone, shout } from './phone.js';
-import { BELOW, DEN, SEAT } from './plot.js';
+import { BELOW, HOST, SEAT } from './plot.js';
+import { draw } from './picks.js';
 import { sound } from './sound.js';
-import { wheel, wheels } from './wheels.js';
 import { YAWN, Yawner } from './yawn.js';
 
 const LONG = 15; // seconds of dots
 const MORE = 8; // and some more for whoever has not seen anything yet
+const FOOT = '<h2 class="big" aria-live="assertive"></h2><div class="slip"></div>'; // where every game ends
+const buttons = (answers) => `<div class="answers">${answers.map((x, i) => `<button type="button" value="${i}">${x}</button>`).join('')}</div>`;
 
 // `play` says what you did, and nothing else: the slip of paper comes out of the rule. `holding` draws what the mole
 // holds up. The words of each test are added to these, so no name here can be a name there.
@@ -25,7 +31,7 @@ export const TESTS = {
       <div class="foot first"><ol class="how">${test.how.map((x) => `<li>${x}</li>`).join('')}</ol>${still ? `<p class="moves">${test.moves}</p>` : ''}<button class="go" type="button">${test.start}</button>${still ? `<button class="skip" type="button">${test.skip}</button>` : ''}</div>
       <p class="run">${test.hold}</p><div class="bar"><i></i></div>
       <div class="count"><h2>${test.count}</h2><div>${[0, 1, 2, 3].map((n) => `<button type="button" value="${n}">${n}</button>`).join('')}</div></div>
-      <h2 class="big" aria-live="assertive"></h2><div class="slip"></div>`, 'start'),
+      ${FOOT}`, 'start'),
     async play(root, test, { step }) {
       const dots = new Dots($(root, 'canvas'));
       this.off = () => dots.destroy();
@@ -40,38 +46,129 @@ export const TESTS = {
       step('count');
       return { gone: await howMany(root), ...seen };
     },
-    aloud: (test, { gone }) => (gone === null ? test.skipped : test.said[gone]),
-    holding: miniDots,
-    answer: (room, test) => silence(room, test, ['0', '1', '2', '3']),
     after: (place, test, did) => (did.gone === null ? null : proof(place, test.proof, did)),
   },
-  picture: {
-    async play(screen, test) {
-      const draw = () => wheels($(screen, 'canvas'), { top: 0.255, bottom: 0.7 });
-      draw();
-      const redraw = new ResizeObserver(draw);
-      redraw.observe(screen);
-      const answer = await choice(screen);
-      redraw.disconnect();
-      sound.play('tap');
-      return { moves: answer };
-    },
-    holding(ctx) {
-      ctx.fillStyle = '#fffaf0';
-      ctx.fillRect(-36, -36, 72, 72);
-      wheel(ctx, 0, 0, 31, 1, { rings: 4, units: 8 });
-    },
-    answer: silence,
-    // The same picture, with its colours in another order
-    show: (test) => `<div class="show"><canvas aria-hidden="true"></canvas><button class="trick" type="button">${test.trick.split('|')[0]}</button></div>`,
+  // The one in the meadow. Down here you can take the yellow away as many times as you like
+  flowers: {
+    show: (test) => `<div class="show"><canvas aria-hidden="true"></canvas><button class="switch" type="button">${test.toggle.split('|')[0]}</button></div>`,
     wire(panel, test) {
-      const [canvas, button] = [$(panel, '.show canvas'), $(panel, '.trick')];
-      const texts = test.trick.split('|');
+      const [canvas, button] = [$(panel, '.show canvas'), $(panel, '.switch')];
+      const texts = test.toggle.split('|');
       let trick = true;
-      const draw = () => { wheels(canvas, { columns: 3, trick }); button.textContent = texts[trick ? 0 : 1]; };
+      const draw = () => { bunch(canvas, trick); button.textContent = texts[trick ? 0 : 1]; };
       button.addEventListener('click', () => { trick = !trick; draw(); sound.play('tap'); });
       draw();
     },
+  },
+  letter: {
+    page: (test) => page(`<h1>${test.title}<small>${test.sub}</small></h1><h2 class="line" aria-live="polite"></h2>
+      <div class="note"><p class="to">${test.to}</p><i class="flap"></i>${test.lines.map((x) => `<p>${x}</p>`).join('')}<p class="sign">${test.sign}</p></div>
+      <div class="foot">${buttons(['', ''])}</div>${FOOT}`, 'ask'),
+    async play(screen, test, { ready }) {
+      const [said, foot, note] = ['.line', '.foot', '.note'].map((x) => $(screen, x));
+      await ready;
+      for (const [i, pair] of test.picks.entries()) {
+        shout(said, test.pick);
+        foot.innerHTML = buttons(pair.map((x) => `<canvas width="336" height="336" aria-hidden="true"></canvas>${x}`));
+        draw(foot, i);
+        await choice(screen);
+        sound.play('tap');
+      }
+      foot.replaceChildren();
+      shout(said, test.writing);
+      for (let i = 0; i < 3; i++) { sound.play('claw'); await wait(330); }
+      said.classList.remove('in');
+      screen.classList.add('written');
+      sound.play('page');
+      for (const line of [...note.children].slice(2)) { line.classList.add('in'); await wait(720); }
+      foot.innerHTML = `<h2>${test.ask}</h2>${buttons([1, 2, 3, 4, 5])}<p class="ends"><span>${test.ends[0]}</span><span>${test.ends[1]}</span></p>`;
+      const fits = 1 + await choice(screen);
+      sound.play('tap');
+      foot.replaceChildren();
+      await wait(260);
+      // The part that was folded
+      screen.classList.add('open-flap');
+      sound.play('page');
+      await wait(700);
+      sound.play('seeing');
+      navigator.vibrate?.([20, 40, 20]);
+      foot.innerHTML = `<h2>${test.turned}</h2><button class="go" type="button">${test.what}</button>`;
+      await tapped($(foot, '.go'));
+      return { fits };
+    },
+  },
+  flies: {
+    page: (test, still) => page(`<h1>${test.title}<small>${test.sub}</small></h1><div class="foot"><h2>${test.ask}</h2>${buttons(test.answers)}</div>${FOOT}`, 'ask'),
+    async play(screen, test, { still }) {
+      const ball = new Flies($(screen, 'canvas'), { still });
+      this.off = () => ball.end();
+      const side = await choice(screen);
+      sound.play('tap');
+      return { right: side === 1 };
+    },
+    // The same lights, both ways
+    async after({ world, pace, stage, step, still }, test) {
+      step('proof');
+      const again = page(`<h2 class="look" aria-live="polite"></h2><div class="bands"><p>${test.lines}</p><div class="pair"><button class="switch" type="button">${test.flip}</button><button class="go" type="button">${test.next}</button></div></div>`, 'proof');
+      again.classList.add('flies');
+      stage.append(again);
+      again.style.visibility = 'hidden';
+      const inside = new Phone(world, again, 1);
+      const ball = new Flies($(again, 'canvas'), { still, centre: 0.42, lines: 0.13 });
+      await inside.enter();
+      shout($(again, '.look'), test.both);
+      $(again, '.bands').classList.add('in');
+      const flip = $(again, '.switch');
+      flip.addEventListener('click', () => { ball.flip(); sound.play('sniff'); });
+      await pace.wait(700);
+      ball.flip();
+      await tapped($(again, '.go'));
+      await inside.leave(BELOW, 1000);
+      ball.end();
+    },
+  },
+  colours: {
+    page: (test) => page(`<h1>${test.title}<small>${test.sub}</small></h1><div class="foot">${buttons(test.answers)}</div>${FOOT}`, 'ask'),
+    async play(screen, test, { still }) {
+      const picture = new Colours($(screen, 'canvas'), { above: $(screen, 'h1'), below: $(screen, '.foot'), still });
+      this.off = () => picture.end();
+      const seen = await choice(screen);
+      sound.play('tap');
+      return { seen };
+    },
+    // Closer and closer, until the yellow is not there
+    async after({ world, pace, stage, step, still }, test) {
+      step('proof');
+      const again = page(`<h2 class="look" aria-live="polite"></h2><div class="bands"><button class="go" type="button">${test.closer[0]}</button></div>`, 'proof');
+      again.classList.add('colours');
+      stage.append(again);
+      again.style.visibility = 'hidden';
+      const inside = new Phone(world, again, 1);
+      const picture = new Colours($(again, 'canvas'), { still });
+      await inside.enter();
+      const [look, bands] = [$(again, '.look'), $(again, '.bands')];
+      for (const [i, text] of test.look.entries()) {
+        shout(look, text);
+        bands.innerHTML = `<button class="go" type="button">${test.closer[i]}</button>`;
+        bands.classList.add('in');
+        await tapped($(bands, '.go'));
+        bands.classList.remove('in');
+        if (i > 1) break;
+        look.classList.remove('in');
+        sound.play('sniff');
+        await picture.go(i + 1);
+        if (i) sound.play('seeing');
+        await pace.wait(150);
+      }
+      await inside.leave(BELOW, 1000);
+      picture.end();
+    },
+  },
+  find: {
+    page: (test) => page(`<h1>${test.boards[0]}</h1><div class="grid"></div><div class="foot">${buttons(test.answers)}</div>${FOOT}`, 'ask'),
+    play: async (screen, test, { ready }) => { const n = boards(screen, test, { sound, shout }); await ready; return { found: await n }; },
+    holding: miniBoard,
+    answer: silence,
   },
   breath: {
     async play(screen, test) {
@@ -99,11 +196,11 @@ export const TESTS = {
     },
     holding: stopwatch,
     // Somebody very patient. You say when it breathes, and somebody always does: never the stone
-    async during({ host, pace, world, say, yours }, test) {
+    async during({ host, pace, world, say, turn }, test) {
       const clock = Object.assign(document.createElement('p'), { className: 'years' });
-      if (yours) yours.box.querySelector('.line').after(clock); else host.append(clock);
+      if (turn) turn.box.querySelector('.line').after(clock); else host.append(clock);
       let heard = 0;
-      yours?.show(test.holds, [test.breathed], () => {
+      turn?.show(test.holds, [test.breathed], () => {
         const who = heard++ % test.oops.length;
         if (who === 0) world.mole.n.mouth.speed = 9;
         if (who === 1) world.rabbit.kick({ lt: -300, rt: 300, squash: 1.4 });
@@ -113,9 +210,9 @@ export const TESTS = {
         clock.classList.toggle('long', text.length > 12);
         shout(clock, text);
         sound.play('tap');
-        await pace.wait(text === test.years.at(-1) ? 1500 : yours ? 680 : 230);
+        await pace.wait(text === test.years.at(-1) ? 1500 : turn ? 680 : 230);
       }
-      yours?.hide();
+      turn?.hide();
       return () => clock.remove();
     },
   },
@@ -136,17 +233,12 @@ export const TESTS = {
       return { caught: Boolean(caught) };
     },
     answer: silence,
-    // Now in person. Somebody catches it, and it is not the stone
+    // Now in person. Somebody catches it, and it is not the rock
     async during({ pace, world, patient, still, say }) {
-      const { mole, rabbit, den } = world;
-      const { left, right, lean, mouth, noseX } = mole.n;
-      Object.assign(left, { target: 0.75 });
-      Object.assign(right, { target: 0.75 });
-      lean.target = mouth.target = noseX.target = 0;
-      den.rise.target = 1.13; // up, so that everybody can see it
-      world.light.target = 250;
+      const { mole, rabbit } = world;
+      mole.pose('rest');
       say.hush();
-      world.look({ x: DEN.x + 5, y: DEN.y - 16, w: 164, ay: 0.46, beside: { w: 158 } }, 16);
+      world.look({ x: HOST.x - 34, y: HOST.y - 62, w: 190, ay: 0.52, beside: { x: HOST.x - 34, w: 170, ay: 0.6 } }, 16);
       sound.play('yawn');
       let blown = false;
       await world.tween(YAWN, (t) => {
@@ -156,21 +248,18 @@ export const TESTS = {
         // It has not brushed its teeth since the Jurassic
         patient.wobble.speed = 210;
         rabbit.kick({ lt: -340, rt: 200, squash: 1.4 });
-        world.burst(DEN.x + 10, DEN.y + 2, 9, { size: 1.8, push: 80, up: 20 });
+        world.burst(HOST.x - 60, HOST.y - 70, 9, { size: 1.8, push: 80, up: 20 });
       });
       if (still) await pace.wait(1400);
       mole.yawning = 0;
-      den.rise.target = 1;
-      world.light.target = 200;
-      left.target = right.target = 0;
-      world.look({ x: DEN.x - 8, y: DEN.y + 34, w: 118, ay: 0.5 }, 26);
+      world.look({ x: world.you.x + 20, y: SEAT.y - 48, w: 150, ay: 0.52, beside: { x: world.you.x + 20, w: 140, ay: 0.6 } }, 26);
       await pace.wait(420);
       sound.play('yawn', { small: true });
       await world.tween(1700, (t) => { rabbit.yawning = still ? 0.63 : t; });
       if (still) await pace.wait(900);
       rabbit.yawning = 0;
-      world.look({ x: SEAT.x + 2, y: SEAT.y - 34, w: 104, ay: 0.5 }, 30);
-      await pace.wait(1500); // and the stone
+      world.look({ x: SEAT.x + 24, y: SEAT.y - 40, w: 240, ay: 0.58, beside: { x: SEAT.x + 24, w: 180, ay: 0.64 } }, 30);
+      await pace.wait(1500); // and the rock
       world.look(BELOW, 26);
     },
   },
@@ -200,37 +289,37 @@ export const TESTS = {
       ctx.fillRect(-32, -40, 64, 80);
       at(ctx, 0, 40, 0, 0.235, 0.235, () => paw(ctx, [0, 1, 2, 3, 4].map((i) => Number(i < folded))));
     },
-    // The same five, about the stone. All of them fit it
-    itself: true, // it asks everything on its own
-    alone(beat) { folded = Math.min(5, beat); }, // on the cover nobody asks: they go down one by one
-    async answer({ say, yours, pace }, test) {
-      let [doubts, quiet] = [0, false];
-      yours.box.classList.add('asks'); // on a phone the sentence goes up, where the mole talks
+    // The same five, about the rock. All of them are true
+    async answer({ say, turn, pace, patient, world }, test) {
+      let doubts = 0;
+      folded = 0;
       for (const [i, line] of test.hers.entries()) {
-        say.hush();
-        if (i === 2) quiet = true; // by now you know how it ends
-        let said = null;
-        if (quiet) yours.show(line, [], () => {});
-        while (!quiet && (said = await yours.ask(test.verdicts, line, 9000)) === 0) {
-          await say(test.oops[doubts++ % test.oops.length]);
-          say.hush();
+        Object.assign(patient, { about: i });
+        Object.assign(patient.idea, { value: 0.3, target: 1 });
+        say(line, i ? null : 'show');
+        let said;
+        while ((said = await turn.ask(test.verdicts, test.truths)) === 1) {
+          await say(test.oops[doubts++ % test.oops.length], 'shrug');
+          say(line, 'show');
         }
-        quiet ||= said === null;
         folded = i + 1;
+        patient.idea.target = 0;
+        patient.wobble.speed = 60 * (i % 2 ? 1 : -1);
+        world.rabbit.act('nod');
         sound.play('effect', { name: 'snap' });
-        await pace.wait(quiet ? 620 : 140);
+        await pace.wait(said === null ? 900 : 260);
       }
-      yours.hide();
+      say.hush();
     },
   },
 };
 
 let folded = 0; // fingers of the stone, on the mole's card
 
-// The mole asks and the stone doesn't say a word. Whatever you say for it that isn't nothing, was somebody else.
-async function silence({ say, yours }, test, answers = test.answers) {
-  say(test.exam[1]);
-  for (let i = 0; await yours.ask(answers); i++) await say(test.oops[i % test.oops.length]);
+// The mole asks and the rock doesn't say a word. Whatever you say for it that isn't nothing, was somebody else.
+async function silence({ say, turn }, test) {
+  say(test.exam[1], 'think');
+  for (let i = 0; await turn.ask(test.nothing); i++) await say(test.oops[i % test.oops.length], 'shrug');
 }
 
 /* ---- The dots ---- */
@@ -291,10 +380,7 @@ async function proof({ world, pace, stage, step, copy }, p, { gone: count, gaps,
   bands.classList.add('in');
   await tapped($(bands, '.go'));
   step('back');
-  // The lamps go on
-  world.dark.target = 0;
-  world.warm.target = 1;
   bands.classList.remove('in');
-  await inside.leave({ x: DEN.x + 4, y: DEN.y + 14, w: 240, ay: 0.3 }, 1100);
+  await inside.leave(BELOW, 1100);
   real.destroy();
 }

@@ -2,7 +2,7 @@
 
 import { clamp, oval } from './ink.js';
 
-export const HOLD = 10; // seconds, as the message says
+const HOLD = 10; // seconds, as the message says
 
 // One line: down the throat, round one lung, round the other
 const SIDE = [[-6, -34, -16, -30, -22, -26], [-26, -62, -40, -78, -52, -74], [-78, -64, -92, -10, -90, 40], [-90, 72, -74, 80, -54, 70], [-38, 62, -24, 56, -22, 34], [-20, 10, -22, -10, -22, -26]];
