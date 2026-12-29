@@ -10,7 +10,8 @@ const stage = document.querySelector('#stage');
 const step = (name) => { stage.dataset.step = name; };
 
 stage.addEventListener('click', (e) => { if (e.target.closest('.go, .link')) sound.play('tap'); });
-addEventListener('pointerup', () => sound.wake());
+// Not every phone takes the same touch as a yes to sound
+for (const type of ['pointerup', 'touchend', 'click']) addEventListener(type, () => sound.wake());
 document.documentElement.lang = lang;
 document.querySelector('#tilt').textContent = copy.intro.tilt;
 

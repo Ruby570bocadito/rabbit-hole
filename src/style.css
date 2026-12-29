@@ -17,7 +17,11 @@ body { background: #0a2122; transition: background-color .5s; display: grid; pla
 #stage.open { overflow: visible; background: none; }
 @media (min-width: 560px) { :root { --tall: min(100dvh, 1200px); } #stage { width: min(100vw, calc(var(--tall) * .5)); height: var(--tall); } }
 /* A phone on its side has no room for this */
-#tilt { display: none; }
+#tilt, #old { display: none; }
+@supports not (width: 1cqw) {
+  #stage { display: none; }
+  #old { display: block; max-width: 30em; margin: 20vh auto; padding: 0 8vw; font: 700 20px/1.4 system-ui, sans-serif; }
+}
 @media (orientation: landscape) and (max-height: 470px) { #tilt { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 8vw; background: #0a2122; font: 800 26px/1.1 var(--display); text-align: center; text-wrap: balance; } }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--seen); outline-offset: 3px; }

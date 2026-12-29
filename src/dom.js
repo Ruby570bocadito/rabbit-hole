@@ -31,12 +31,11 @@ export const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); 
 
 // A message with the way here. True if it had to be copied.
 export async function send(message) {
-  const url = location.href.split(/[?#]/)[0];
+  const text = `${message} ${location.href.split(/[?#]/)[0]}`; // all in one: some apps take the words or the link, not both
   try {
-    await navigator.share({ text: message, url });
+    await navigator.share({ text });
     return false;
   } catch (error) { if (calledOff(error)) return false; }
-  const text = `${message} ${url}`;
   try { await navigator.clipboard.writeText(text); } catch { byHand(text); }
   return true;
 }
