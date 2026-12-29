@@ -21,7 +21,7 @@ leaves the page.
 1. **Look at the flowers and answer.** Then press *Take the yellow away* and watch your result change without you.
 2. **Go down.** The mole is blind, he is not a doctor, and he hunts bad tests with a trick: he gives them to a rock. Tap everything that
    fits the rock.
-3. **Pick another game.** Each one hides another test. Or pass it on with a dare that doesn't say what it is: *Are the flowers moving for you?*
+3. **Pick another game.** Each one hides another test, just as bad. Or pass it on with a dare that doesn't say what it is: *Are the flowers moving for you?*
 
 ## Nine games, nine hidden tests
 
