@@ -4,6 +4,7 @@
 const all = (x) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x.at(-1)}` : x[0]);
 
 export const en = {
+  name: 'English',
   intro: { tilt: 'Turn your phone upright.' },
   sound: { on: 'Turn the sound on', off: 'Turn the sound off', better: 'Better with sound' },
   next: 'Next',

@@ -71,6 +71,21 @@ test('everything in the hall hides a test, and there is no test without a place'
   }
 });
 
+test('the language is the one in the address, or the first one of the browser that we speak', async () => {
+  const visits = [
+    ['', ['es-ES'], 'es'], ['', ['ca-ES', 'es-ES', 'en'], 'es'], ['', ['en-GB', 'es'], 'en'], ['', ['fr-FR'], 'en'],
+    ['?lang=en', ['es-ES'], 'en'], ['?lang=es', ['en-US'], 'es'], ['?lang=fr', ['es-ES'], 'es'],
+    ['?class', ['en-US'], 'en'], ['?clase', ['en-US'], 'es'], ['?amigo', ['en-US'], 'es'], ['?amigo=&lang=en', ['es-ES'], 'en'],
+  ];
+  for (const [i, [search, languages, expected]] of visits.entries()) {
+    globalThis.location = { search };
+    Object.defineProperty(globalThis, 'navigator', { value: { languages }, configurable: true });
+    const { lang, others } = await import(`../src/copy.js?${i}`);
+    assert.equal(lang, expected, `${search} ${languages}`);
+    assert.deepEqual(others, lang === 'es' ? [['en', 'English']] : [['es', 'Español']]);
+  }
+});
+
 test('the rock gets the papers that the rules give to a rock', () => {
   for (const copy of Object.values(LANGUAGES)) {
     // In the story, the same one as yours. In the hall, one for each test it takes

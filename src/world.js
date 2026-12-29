@@ -175,7 +175,7 @@ export class World {
 
   // Two animals that notice when you touch them. `poked` tells the others that this touch was theirs.
   #touch(e) {
-    this.poked = !e.target.closest?.('.panel, .dots, .keep, .says button, .paper, .corner') && this.poke(...this.#here(e));
+    this.poked = !e.target.closest?.('.panel, .dots, .keep, .says button, .paper, .corner, .tongues') && this.poke(...this.#here(e));
   }
 
   // The mole sneezes. The rabbit moves an ear and goes on with its things.

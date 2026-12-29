@@ -8,6 +8,7 @@ import { HOLE } from './plot.js';
 import { RULES } from './rules.js';
 import { offer } from './slip.js';
 import { sound } from './sound.js';
+import { tongues } from './tongues.js';
 
 // The grass hangs down a little, and it ends above the words in any window
 export const above = (world, words, view) => ({ ...view, ay: Math.min(view.ay, (words.box.offsetTop - 14 - ((LIP - view.y) * world.size.w) / view.w) / world.size.h) });
@@ -64,6 +65,8 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
   step('start');
   const from = Object.assign(document.createElement('p'), { className: 'ping', innerHTML: `${ALEX.replace('>', ' data-mood="glad">')}<span><b>${copy.chat.name}</b>${copy.chat.look}</span>` });
   stage.prepend(from); // it is the first thing that you read
+  const other = tongues();
+  stage.append(other);
   let far = () => world.cut(above(world, words, world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
   const answer = ask(f.ask, f.small, f.answers, true);
   far();
@@ -75,8 +78,10 @@ export async function opening({ place, words, stage, copy, step, still, ready, f
   resized.observe(words.box);
   document.fonts.ready.then(async () => { await place.rehearse(); if (!world.frozen) return; ready(); sound.build(); });
   let moves = 1 - await answer; // 1, they move; 0, they don't
-  from.classList.add('gone');
-  setTimeout(() => from.remove(), 400);
+  for (const one of [from, other]) {
+    one.classList.add('gone');
+    setTimeout(() => one.remove(), 400);
+  }
   // On a small screen, or from far away, they look still. Closer, the same flowers may not
   let nearer = false;
   if (!moves) {

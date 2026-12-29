@@ -6,6 +6,7 @@ const all = (x) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} y ${x.at(-1)}` 
 const SAID = [[' and others', ' y otros'], [' and ', ' y '], ['WHO', 'OMS'], [', in the ', ', en el '], ['(page ', '(página '], ['US health survey', 'Encuesta de salud de EE. UU.'], ['MSD Manual', 'Manual MSD']];
 
 export const es = {
+  name: 'Español',
   intro: { tilt: 'Pon el móvil de pie.' },
   sound: { on: 'Poner el sonido', off: 'Quitar el sonido', better: 'Mejor con sonido' },
   next: 'Sigue',

@@ -246,7 +246,7 @@ export const sound = {
     places = { field, screen: gain(1, field), cave: gain(1, field, node('Convolver', { buffer }, gain(.4, field))) };
     for (const name in BEDS) beds[name] = { next: 0, g: gain(0, places[name] ?? field) };
     setInterval(tick, 90);
-    document.addEventListener('visibilitychange', () => ctx[document.hidden ? 'suspend' : 'resume']());
+    document.addEventListener('visibilitychange', () => ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})); // the page may be closing
   },
   mute(on) {
     muted = !!on;

@@ -224,6 +224,13 @@ html, body, #stage, .keep { touch-action: pan-y; }
 .ping { position: absolute; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: 50%; translate: -50%; display: flex; align-items: center; gap: 11px; padding: 6px 22px 6px 7px; border-radius: 29px 32px 28px 31px; background: #1a1d2b; box-shadow: 0 5px 0 #1a1d2b40; font-size: 17px; font-weight: 600; line-height: 1.15; white-space: nowrap; transition: opacity .25s, transform .3s; }
 .ping b { display: block; color: #cfe7a0; font-size: 14px; }
 .ping.gone { opacity: 0; transform: translateY(-30px); }
+/* The other language, where the sound button comes later */
+.tongues { position: absolute; z-index: 7; right: 3cqw; top: 20px; display: flex; gap: 6px; transition: opacity .3s; }
+.tongues.gone { opacity: 0; pointer-events: none; }
+.tongues a:any-link { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 20px 23px 19px 22px; background: #1a1d2bd9; color: var(--cream); font: 700 15px/1 var(--text); text-decoration: none; }
+@media (max-width: 379px) { .ping { left: 3cqw; translate: 0; } } /* one at each side */
+@media (max-width: 559px) { .ask > .tongues { position: static; align-self: flex-end; margin: -12px 0 -4px; } }
+@media (min-width: 560px) { #stage > .tongues { right: calc(50cqw - 50vw + 16px); top: calc(50cqh - 50vh + 16px); } .keep > .tongues { right: 16px; top: 16px; } }
 .alex { flex: none; width: 46px !important; height: 46px; margin: -1px 0; border-radius: 50%; }
 .alex * { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; transform-box: fill-box; transform-origin: center; }
 .alex .up, .alex[data-mood="glad"] .down { opacity: 0; }

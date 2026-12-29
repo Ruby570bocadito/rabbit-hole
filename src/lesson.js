@@ -8,6 +8,7 @@ import { sheet } from './pages.js';
 import { practice } from './practice.js';
 import { stone } from './slip.js';
 import { sound } from './sound.js';
+import { tongues } from './tongues.js';
 
 export async function lesson({ stage, copy, step }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,6 +35,7 @@ export async function lesson({ stage, copy, step }) {
   const over = async (paper) => { await tapped($(paper, '.go')); paper.remove(); };
 
   const first = await show('class', `<canvas width="440" height="300" aria-hidden="true"></canvas><h1>${l.title}</h1><p class="lead">${l.lead}</p>`, [[l.start, 'go'], [l.print, 'link print']]);
+  first.append(tongues());
   at($(first, 'canvas').getContext('2d'), 220, 176, 0, 8, 8, () => stone($(first, 'canvas').getContext('2d')));
   const guide = Object.assign(document.createElement('section'), { className: 'teacher', innerHTML: l.teacher });
   document.body.append(guide);

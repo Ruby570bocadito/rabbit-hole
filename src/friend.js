@@ -10,12 +10,14 @@ import { at } from './ink.js';
 import { cite } from './paper.js';
 import { stone } from './slip.js';
 import { sound } from './sound.js';
+import { tongues } from './tongues.js';
 import { visit } from './visit.js';
 
 export async function friend({ stage, copy, step }) {
   const { friend: f } = copy;
   stage.replaceChildren();
 
+  let first = true;
   const show = (name, inner, foot) => {
     step(name);
     stage.classList.add('open'); // the whole window: on a computer, nobody has opened it yet
@@ -23,6 +25,8 @@ export async function friend({ stage, copy, step }) {
     paper.innerHTML = `${inner}<div class="rock"><canvas width="440" height="300" aria-hidden="true"></canvas></div><div class="foot">${foot}</div>`;
     const ctx = $(paper, 'canvas').getContext('2d');
     at(ctx, 220, 176, 0, 8, 8, () => stone(ctx));
+    if (first) paper.prepend(tongues());
+    first = false;
     stage.append(paper);
     paper.focus({ preventScroll: true });
     return paper;
