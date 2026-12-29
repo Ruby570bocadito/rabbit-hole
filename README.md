@@ -1,6 +1,6 @@
 # Rabbit Hole
 
-![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over, write one of your own, and the mole asks how you are.](docs/story.webp)
+![The flowers seem to spin and the paper says "a lot of stress". The yellow falls off, they stop, and it says "zero stress". The rabbit falls down a hole, into the dark. Lights turn, the yellow ones seem to go out, and a hand gives it another paper: maybe ADHD. The light comes on, and a mole is giving the same test to a rock. Another test says that the rock has perfect lungs. Then you turn your paper over and write one of your own. The rabbit eats the first one and keeps yours behind its ear, and the mole asks how you are.](docs/story.webp)
 
 **Are the flowers moving?** You answer, and out of the ground comes a slip of paper: you just took a stress test. Nobody told you.
 Then you take the yellow away, and the same test says the opposite. You haven't changed. So who hands out these papers?
@@ -22,7 +22,7 @@ leaves the page.
 3. **Turn on the light.** The mole who hands out the papers can hardly see. His next patient is a rock, and it gets the same paper as
    you. Now you know the trick, so try it: *ten seconds without breathing, healthy lungs. Does the rock pass?*
 4. **Turn your paper over.** ADHD is real, and that test isn't. If it is true for you, write a paper of your own: three taps, in your
-   words, for a doctor or someone you trust.
+   words, for a doctor or someone you trust. The rabbit eats the other one, and keeps yours behind its ear.
 5. **Go down again** if you want more: behind each thing in the burrow there is another test. Or pass it on with a dare that doesn't
    say what it is: *Are the flowers moving for you?*
 
@@ -45,7 +45,7 @@ the things in the burrow. You find out what it was when the paper comes out.
 
 🪨 The rock takes it too, and you see its paper. The others give themselves away.
 
-<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/yours.jpg" height="440" alt="You write this paper. Three questions with answers to tap, and a slip of paper that says it in your own words">
+<img src="docs/dark.jpg" height="440" alt="In the dark, lights that turn, the eyes of the rabbit and a hand with a paper: maybe ADHD. You just took another test"> <img src="docs/rock.jpg" height="440" alt="The light is on. The mole gives another test to the rock, which already has the same paper as the rabbit: perfect lungs. It has no lungs"> <img src="docs/yours.jpg" height="440" alt="Down in the burrow, a paper that you write: I want to talk about my attention, it has been like this for months, it happens in class or at work, and one gap left. What gets harder?">
 
 Before you leave, one page has three questions that work with any test, including the one on your own phone: *Would a rock get the
 same? Who was it tested on? Does it send you to a doctor, or to another video?*
@@ -63,9 +63,12 @@ Teenagers who get their health advice from a feed. These tests fail them in two 
 
 What changes is what they do next. Not "it's all lies", but *this test can't tell me yes, it can't tell me no, and my question
 still counts*. At the end the mole asks the one thing that no test asked, *How are you?*, and he doesn't write it down. If you are
-fine, the next button sends the question to somebody else. If you are not, it helps you to say so. And from any moment of the story, *Worried about something?* opens **a paper that you write yourself**. For how long? Where? What does it stop
-you doing? Three taps, and it says it in your words: *It's been like this for months. It happens in class and at home. It's hard to
-sleep.* You can copy it for a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait.
+fine, the next button sends the question to somebody else.
+
+If you are not, or if the test could be right about you, **you write the next paper yourself**. It has three gaps. For how long? Where?
+What gets harder? Three taps, and it says it in your words: *It's been like this for months. It happens in class or at work. It's hard
+to sleep.* You can send it to a doctor, a school counsellor or someone you trust, and it says who to call if you can't wait. It is
+the only paper that nobody eats. The same three questions are behind *Worried about something?*, on every screen.
 
 ### How it reaches them
 
