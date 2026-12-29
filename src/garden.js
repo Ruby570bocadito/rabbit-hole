@@ -5,19 +5,20 @@ import { C, at, fill, leaf, line, oval, page, seededRandom } from './ink.js';
 import { HOLE } from './plot.js';
 import { wheel } from './wheels.js';
 
-const COLOURS = ['#2a4fd0', '#7a35c9', '#c02468', '#1c7f4a'];
+const COLOURS = ['#3f73ff', '#9457f5', '#e0357a', '#1f8f50']; // each one, as bright as a fifth of the white
 const PETALS = 12;
 export const TALL = 300; // from the grass to the top of the highest one
 
-// Three rows, each one between the flowers of the next. In the first there is a gap for a rabbit.
+// Few and very big: they spin more the further they are from where you look, so on a phone the next one has to be a hand
+// away. Two rows, each one between the flowers of the other. The one in the middle is higher: under it there is a rabbit.
 const FLOWERS = (() => {
   const random = seededRandom(8);
   const all = [];
-  for (const [row, [y, r, shift]] of [[-252, 45, 0], [-166, 43, 42], [-84, 36, 0]].entries()) {
-    for (let i = -9; i <= 9; i++) {
-      const x = HOLE + i * 86 + shift;
-      if (row === 2 && !i) continue;
-      all.push({ x: x + (random() - 0.5) * 9, y: y + (random() - 0.5) * 12, r: r * (0.95 + random() * 0.08), dir: (i + row) % 2 ? -1 : 1, colour: COLOURS[(((i * 2 + row * 3) % 4) + 4) % 4] });
+  for (const [row, [y, r, shift]] of [[-234, 62, 63], [-103, 53, 0]].entries()) {
+    for (let i = -7; i <= 7; i++) {
+      const middle = row && !i;
+      const x = HOLE + i * 126 + shift - (row ? Math.sign(i) * 11 : 0);
+      all.push({ x: x + (random() - 0.5) * 6, y: (middle ? -127 : y) + (random() - 0.5) * 8, r: middle ? 46 : r * (0.97 + random() * 0.06), dir: (i + row) % 2 ? -1 : 1, colour: COLOURS[(((i + row * 2) % 4) + 4) % 4] });
     }
   }
   return all;
@@ -37,8 +38,8 @@ const bloom = (r) => {
 
 function stem(ctx, { x, y, r }, i) {
   const lean = (i % 3) - 1;
-  line(ctx, '#5f9a2c', 5, new Path2D(`M${x + lean * 9} 6Q${x - lean * 7} ${y * 0.45} ${x} ${y + r * 0.6}`));
-  line(ctx, '#8dbb3a', 1.8, new Path2D(`M${x + lean * 9 - 1.2} 6Q${x - lean * 7 - 1.2} ${y * 0.45} ${x - 1.2} ${y + r * 0.6}`));
+  line(ctx, '#5f9a2c', 6.5, new Path2D(`M${x + lean * 9} 6Q${x - lean * 7} ${y * 0.45} ${x} ${y + r * 0.6}`));
+  line(ctx, '#8dbb3a', 2.2, new Path2D(`M${x + lean * 9 - 1.5} 6Q${x - lean * 7 - 1.5} ${y * 0.45} ${x - 1.5} ${y + r * 0.6}`));
   const side = i % 2 ? 1 : -1;
   const [ax, ay] = [x - lean * 1.5, y * 0.33];
   leaf(ctx, '#7eae34', [ax, ay], [ax + side * 17, ay - 19], [ax + side * 34, ay - 11], (t) => 6.6 * Math.sin(Math.PI * Math.min(1, t * 0.94 + 0.05)));
@@ -56,10 +57,19 @@ export function flower(ctx, { x, y, r, dir, colour }, trick) {
   });
 }
 
+// Around a flower, and how far a point is from the way of a finger
+const SPOTS = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * 0.66, Math.sin(i * Math.PI / 4) * 0.66])];
+const away = (a, b, p, q) => {
+  const [dx, dy] = [q.x - p.x, q.y - p.y];
+  const t = Math.max(0, Math.min(1, ((a - p.x) * dx + (b - p.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(a - p.x - dx * t, b - p.y - dy * t);
+};
+
 export class Garden {
   constructor(world) {
     this.world = world;
     this.yellow = 1; // how much of the yellow is left
+    this.clean = new Set(); // the flowers that a finger has cleaned
   }
 
   // Everything is drawn once, for the window there is now
@@ -77,7 +87,13 @@ export class Garden {
       this.near.forEach((f) => flower(ctx, f, trick));
       return sheet;
     };
-    this.sheet = { ...box, z, sheets: [true, false].map((trick) => (trick ? this.yellow > 0 : this.yellow < 1) && draw(trick)), draw };
+    this.sheet = { ...box, z, sheets: [true, false].map((trick) => (trick ? this.yellow > 0 : this.yellow < 1 || this.clean.size) && draw(trick)), draw };
+    // The ones that were clean, still are
+    if (this.clean.size && this.yellow > 0) {
+      const were = [...this.clean];
+      this.clean.clear();
+      for (const f of were) { f.left = null; this.rub(f, f, f.r); }
+    }
   }
 
   // The window is another size, and so are the flowers
@@ -87,9 +103,47 @@ export class Garden {
   async shed(ms = 1100) {
     const { world } = this;
     this.sheet.sheets[1] ||= this.sheet.draw(false);
-    for (const f of this.near) for (let i = 0; i < 3; i++) world.burst(f.x + (Math.random() - 0.5) * f.r, f.y + (Math.random() - 0.5) * f.r, 1, { colours: ['#f2dc2a', '#ffe96a'], size: 4.4, push: 26, up: 16, g: 0.32, floor: 0 });
+    for (const f of this.near) if (!this.clean.has(f)) this.#pollen(f.x, f.y, 3, f.r);
     await world.tween(ms, (t) => { this.yellow = 1 - t; });
     this.sheet.sheets[0] = null;
+  }
+
+  #pollen(x, y, n, wide) {
+    for (let i = 0; i < n; i++) this.world.burst(x + (Math.random() - 0.5) * wide, y + (Math.random() - 0.5) * wide, 1, { colours: ['#f2dc2a', '#ffe96a'], size: 4.4, push: 26, up: 16, g: 0.32, floor: 0 });
+  }
+
+  // The yellow comes off where a finger goes, from one point to another. The flowers don't notice: they stay as they are.
+  // Gives the flower that has just lost the last of it, if there is one
+  rub(from, to, reach) {
+    const { sheets, x, y, w, draw } = this.sheet;
+    if (!sheets[0]) return null;
+    sheets[1] ||= draw(false);
+    const ctx = sheets[0].getContext('2d');
+    const k = sheets[0].width / w;
+    ctx.setTransform(k, 0, 0, k, -x * k, -y * k);
+    Object.assign(ctx, { globalCompositeOperation: 'destination-out', lineWidth: reach * 2, lineCap: 'round' });
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x + 0.01, to.y);
+    ctx.stroke();
+    let done = null;
+    for (const f of this.near) {
+      if (this.clean.has(f) || Math.hypot(to.x - f.x, to.y - f.y) > f.r + reach) continue;
+      f.left ??= SPOTS.map(([a, b]) => [f.x + a * f.r, f.y + b * f.r]);
+      const before = f.left.length;
+      f.left = f.left.filter(([a, b]) => away(a, b, from, to) > reach);
+      if (f.left.length < before) this.#pollen(to.x, to.y, 2, reach);
+      if (f.left.length > SPOTS.length / 2) continue;
+      // The rest of it falls by itself
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * 1.14, 0, 7);
+      ctx.fill();
+      this.#pollen(f.x, f.y, 9, f.r * 1.5);
+      this.clean.add(f);
+      done = f;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    return done;
   }
 
   draw(ctx, view) {
@@ -117,5 +171,5 @@ export function bunch(canvas, trick) {
   ctx.fillStyle = C.sky;
   ctx.fillRect(0, 0, w, h);
   const n = Math.max(3, Math.round(w / h));
-  for (let i = 0; i < n; i++) flower(ctx, { x: (w * (i + 0.5)) / n, y: h / 2, r: Math.min(h * 0.47, (w / n) * 0.49), dir: i % 2 ? -1 : 1, colour: ['#2a4fd0', '#c02468', '#1f7a3a', '#7a35c9'][i % 4] }, trick);
+  for (let i = 0; i < n; i++) flower(ctx, { x: (w * (i + 0.5)) / n, y: h / 2, r: Math.min(h * 0.47, (w / n) * 0.49), dir: i % 2 ? -1 : 1, colour: COLOURS[i % 4] }, trick);
 }

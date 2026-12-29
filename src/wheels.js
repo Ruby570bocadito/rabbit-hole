@@ -1,10 +1,11 @@
 // A picture that is still, and does not look it. Four shades one after another, always in the same order: black, a
 // dark colour, white, yellow. Most people see the wheels turn that way (Conway and others, 2005).
+// It works best with the dark one as bright as a fifth of the white, and the yellow, three fifths (Atala-Gérard and Bach, 2017).
 // It is drawn once. Without the yellow it reads the same from both sides, and nobody sees anything move.
 
-const BLACK = '#05060a';
-const BLUE = '#2a4fd0';
-const YELLOW = '#f2dc2a';
+const BLACK = '#000000';
+const BLUE = '#3f73ff';
+const YELLOW = '#e8ce1f';
 const PART = [0.16, 0.34, 0.16, 0.34]; // the dark and the white ones are thin
 const TURN = Math.PI * 2;
 

@@ -59,7 +59,7 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   /* ---- A picture that doesn't move at all ---- */
 
   step('start');
-  const far = () => world.cut(above(world, words, world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
+  let far = () => world.cut(above(world, words, world.wide ? { x: HOLE, y: -132, w: (world.size.w * 372) / world.size.h, ay: 0.36 } : { x: HOLE, y: -124, w: Math.max(236, (world.size.w * 505) / world.size.h), ay: 0.35 }));
   const answer = ask(f.ask, f.small, f.answers, true);
   far();
   rabbit.lookUp(true);
@@ -69,8 +69,21 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   resized.observe(stage);
   resized.observe(words.box);
   document.fonts.ready.then(async () => { await place.rehearse(); if (!world.frozen) return; ready(); sound.build(); });
-  const moves = 1 - await answer; // 1, they move; 0, they don't
+  let moves = 1 - await answer; // 1, they move; 0, they don't
+  // On a small screen, or from far away, they look still. Closer, the same flowers may not
+  let nearer = false;
+  if (!moves) {
+    step('closer');
+    words.page.classList.add('deep'); // the camera goes up, and the words need some ground
+    far = () => world.cut({ x: HOLE, y: -168, w: world.wide ? (world.size.w * 290) / world.size.h : Math.max(180, (world.size.w * 400) / world.size.h), ay: 0.33 });
+    const again = ask(f.closer, f.brighter, f.nows, true);
+    far();
+    world.drawn = false; // one more picture, and it is as still as the other
+    moves = 1 - await again;
+    nearer = Boolean(moves);
+  }
   resized.disconnect();
+  words.page.classList.remove('deep');
   world.frozen = false;
   sound.wake();
   sound.bed('meadow', 1, 1);
@@ -96,31 +109,30 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   /* ---- Without the yellow ---- */
 
   // Nothing moves for you: the yellow has nothing to show you
-  let last = [f.still[2], f.spared];
   if (moves) {
     step('trick');
-    await ask(f.still[fits], f.trick, [f.take]);
+    const all = ask(nearer ? f.nearer : f.still[fits], f.trick, [f.take]);
     rabbit.lookUp(true);
-    world.look({ ...near, y: near.y - 26, w: near.w * 1.32 }, 16);
+    world.look(above(world, words, world.wide ? { x: HOLE + 22, y: -100, w: (world.size.w * 300) / world.size.h, ay: 0.36 } : { x: HOLE + 6, y: -118, w: Math.max(222, (world.size.w * 475) / world.size.h), ay: 0.35 }), 16);
+    const hand = rubbing({ world, stage, garden, still, first: () => words.note(f.one) });
+    await Promise.race([all, hand.done]);
+    hand.end();
+    words.hush();
     sound.play('sniff');
-    await garden.shed();
+    await garden.shed(garden.clean.size ? 800 : 1100);
     rabbit.lookUp(false);
+    world.look(near, 16);
     await sinks();
     await rises(papers[1]);
     rabbit.act('gasp');
-    world.look(near, 16);
     await pace.wait(300);
-    const who = await ask(f.now, f.who, f.whos);
-    rabbit.feel('happy');
-    rabbit.act(who ? 'yay' : 'nod');
-    last = [f.right[who], f.next];
   }
 
   /* ---- Who gives out these papers? ---- */
 
   step('down');
   waves = true;
-  await ask(...last, [f.down]);
+  await ask(moves ? f.now : f.still[2], f.spared, [f.who]);
   waves = false;
   rabbit.take(claw.paper);
   claw.paper = null;
@@ -129,6 +141,36 @@ export async function opening({ place, words, stage, copy, step, still, ready })
   await sinks();
   world.sprout = null;
   return { moves, papers, fits: moves && fits === 0 };
+}
+
+// A finger, or a mouse, takes the yellow away from the flowers it goes over. `first` is when one of them has none left, and
+// with two it is `done`: you have seen it
+function rubbing({ world, stage, garden, still, first }) {
+  const stop = new AbortController();
+  const over = { signal: stop.signal, capture: true };
+  let last = null;
+  let heard = 0;
+  let end;
+  const done = new Promise((resolve) => { end = resolve; });
+  const point = (e) => world.toWorld(e.clientX - world.size.left, e.clientY - world.size.top);
+  const pass = (e) => {
+    const now = point(e);
+    const clean = garden.rub(last ?? now, now, (e.pointerType === 'mouse' ? 30 : 36) / world.view.z);
+    const way = last ? Math.hypot(now.x - last.x, now.y - last.y) : 0;
+    last = now;
+    if (e.timeStamp - heard > 110 && way > 1.5) { heard = e.timeStamp; sound.play('effect', { name: 'brush' }); }
+    if (!clean) return;
+    sound.play('effect', { name: 'ting' });
+    navigator.vibrate?.(14);
+    if (garden.clean.size === 1) first();
+    if (garden.clean.size >= 2) setTimeout(end, still ? 0 : 700);
+  };
+  const skip = (e) => e.target.closest('button, a');
+  stage.classList.add('rub');
+  stage.addEventListener('pointerdown', (e) => { if (skip(e)) return; e.stopPropagation(); last = null; pass(e); }, over); // this touch hurries nobody
+  stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || last) pass(e); }, over);
+  for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, (e) => { if (e.pointerType !== 'mouse') last = null; }, over);
+  return { done, end() { stop.abort(); stage.classList.remove('rub'); } };
 }
 
 const WHERE = { x: HOLE + 52, y: 30 }; // the hand comes out here
