@@ -11,7 +11,7 @@ export const SOURCES = {
   // The yellow dots
   viral: source('Lead Stories, 2022', 'This test will not tell you if you have ADHD', 'https://leadstories.com/hoax-alert/2022/06/fact-check-this-test-will-not-tell-you-if-you-have-adhd.html', /ADHD cannot be diagnosed in the way this test describes/i),
   bonneh: paper('Bonneh and others, 2001', 'Motion-induced blindness in normal observers', 11459058, /normal-sighted observers/i),
-  mib: source('Bonneh and Donner, 2011', 'Motion induced blindness', 'http://www.scholarpedia.org/article/Motion_induced_blindness', /Most observers experience the phenomenon from the first exposure/i),
+  mib: source('Bonneh and Donner, 2011', 'Motion induced blindness', 'https://web.archive.org/web/20261107082440/http://www.scholarpedia.org/article/Motion_induced_blindness', /Most observers experience the phenomenon from the first exposure/i),
   mcewen: paper('McEwen and others, 2020', 'Motion-induced blindness and attention-deficit/hyperactivity traits', 31999150, /MIB illusion increased with more ADH traits/i),
   // Ten seconds without air
   who: source('WHO, 2020', 'Myth busters', 'https://web.archive.org/web/20200501202423/https://www.who.int/emergencies/diseases/novel-coronavirus-2019/advice-for-public/myth-busters', /can even be dangerous/i),
