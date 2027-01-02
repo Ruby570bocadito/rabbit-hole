@@ -18,7 +18,7 @@ const FLOWERS = (() => {
     for (let i = -7; i <= 7; i++) {
       const middle = row && !i;
       const x = HOLE + i * 126 + shift - (row ? Math.sign(i) * 11 : 0);
-      all.push({ x: x + (random() - 0.5) * 6, y: (middle ? -127 : y) + (random() - 0.5) * 8, r: middle ? 46 : r * (0.97 + random() * 0.06), dir: (i + row) % 2 ? -1 : 1, colour: COLOURS[(((i + row * 2) % 4) + 4) % 4] });
+      all.push({ n: all.length, x: x + (random() - 0.5) * 6, y: (middle ? -127 : y) + (random() - 0.5) * 8, r: middle ? 46 : r * (0.97 + random() * 0.06), dir: (i + row) % 2 ? -1 : 1, colour: COLOURS[(((i + row * 2) % 4) + 4) % 4] });
     }
   }
   return all;
@@ -83,7 +83,7 @@ export class Garden {
       const ctx = sheet.getContext('2d');
       ctx.scale(scale, scale);
       ctx.translate(-box.x, -box.y);
-      this.near.forEach((f, i) => stem(ctx, f, i));
+      for (const f of this.near) stem(ctx, f, f.n); // its own number: counting only the ones in view, they would turn round when the camera moves
       this.near.forEach((f) => flower(ctx, f, trick));
       return sheet;
     };
