@@ -10,6 +10,8 @@ find out what to say to the friend who sent it.
 
 ### [▶ Play it](https://ruby570bocadito.github.io/rabbit-hole/) · two minutes, on your phone, nothing to install
 
+### [🎬 Watch the video](https://youtu.be/UvZyjWJU1h0) · 2:24
+
 [The lesson for a class](https://ruby570bocadito.github.io/rabbit-hole/?class) · English and Spanish, with a button to change · HackTheCure 2026,
 Health Education & Misinformation
 
