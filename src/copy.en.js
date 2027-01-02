@@ -225,7 +225,7 @@ export const en = {
     skipped: 'You didn’t take it, and you get a paper anyway.',
     // It counts them: none went out for you, or some did. And what the video says about that
     counts: ['I count them by touch: one, two, three. That’s right!', 'I count them by touch: one, two, three. All there!'],
-    viral: ['A viral video says losing one means ADHD. But most people lose one.', 'A viral video says that’s ADHD, an attention disorder. But most people see one go out.'],
+    viral: ['A viral video says: only one or two, maybe ADHD. But it’s just an optical illusion.', 'A viral video says: only one or two, maybe ADHD, an attention disorder. But it’s just an optical illusion.'],
     light: 'Turn on the light',
     rock: 'Next! Ten seconds without breathing: healthy lungs.',
     same: 'No light went out for it. ADHD too, just in case.',

@@ -59,7 +59,7 @@ export const SOURCES = {
   nchs: source('US health survey, 2019', 'Symptoms of generalized anxiety disorder among adults', 'https://www.cdc.gov/nchs/products/databriefs/db378.htm', /9\.5%, 3\.4%, and 2\.7% of adults/i),
   // Why a stone, and how the idea can be misused
   water: source('CDC, 2020 (page 34)', 'The control with water in a COVID test', 'https://www.fda.gov/media/134922/download', /nuclease ?- ?free water in the[\s\S]*Invalidate the run/i),
-  leber: { ...source('Dorsch and Kolt, 2019', 'The meat loaf test (in German)', 'https://doi.org/10.1007/s15007-019-1859-0', /Leberk\S{1,6}se-Test/i), from: 'https://api.crossref.org/works/10.1007/s15007-019-1859-0' },
+  leber: { ...source('Dorsch and Kolt, 2019', 'The meat loaf test (in German)', 'https://link.springer.com/article/10.1007/s15007-019-1859-0', /Leberk\S{1,6}se-Test/i), from: 'https://api.crossref.org/works/10.1007/s15007-019-1859-0' },
   meat: source('20 Minuten, 2020', 'Devices cannot tell a corpse from a meat loaf (in German)', 'https://www.20min.ch/story/bioresonanz-geraete-unterscheiden-nicht-zwischen-leiche-und-fleischkaese-793104102704', /sogar besser als derjenige von Studienautor Dorsch/i),
   papaya: source('SBS News, 2020', 'Tanzania says tests showed coronavirus in a goat and a pawpaw', 'https://www.sbs.com.au/news/tanzania-says-faulty-who-test-kits-showed-coronavirus-in-a-goat-and-a-pawpaw', /have been rejected by the World Health Organization/i),
   // How much of this there is on TikTok

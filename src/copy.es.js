@@ -230,7 +230,7 @@ export const es = {
     skipped: 'No lo has hecho, y te da papel igual.',
     // It counts them: none went out for you, or some did. And what the video says about that
     counts: ['Las cuento con el dedo: una, dos y tres. ¡Eso es!', 'Las cuento con el dedo: una, dos y tres. ¡Están todas!'],
-    viral: ['Un vídeo viral dice que, si se te apaga una, es TDAH. Pero a la mayoría se le apaga.', 'Un vídeo viral dice que eso es TDAH, déficit de atención. Pero a la mayoría se le apaga alguna.'],
+    viral: ['Un vídeo viral dice: si solo se apagan una o dos, quizá es TDAH. Pero es una ilusión óptica.', 'Un vídeo viral dice: si solo se apagan una o dos, quizá es TDAH, déficit de atención. Pero es una ilusión óptica.'],
     light: 'Encender la luz',
     rock: '¡Siguiente! Diez segundos sin respirar: pulmones sanos.',
     same: 'No se le apagó ninguna luz. TDAH también, por si acaso.',
