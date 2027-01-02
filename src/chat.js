@@ -99,7 +99,7 @@ export function chat({ place, words, stage, copy, step }) {
     feels('glad', 'happy');
     sound.play('seeing');
     rabbit.kick({ squash: 3.2, lt: 220, rt: -220 });
-    await pace.wait(1350); // it is good news, and there is time to read it
+    await pace.wait(2400); // it is good news, and there is time to read it and be glad
     // There is something else. And right then somebody calls the next one, and there goes the phone
     dots();
     rabbit.reading(850);
